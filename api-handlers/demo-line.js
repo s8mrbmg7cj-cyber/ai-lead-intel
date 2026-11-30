@@ -118,6 +118,43 @@ async function admin(req, res) {
     if (c.ok && c.json?.id) await vapi(`/assistant/${c.json.id}`, { method: 'DELETE' });
     return res.status(200).json({ vapiAccepted: c.ok, status: c.status, detail: c.ok ? 'ok' : c.text.slice(0, 400) });
   }
+  if (action === 'selftest') {
+    // Place a REAL call into the demo line from another of our Vapi numbers,
+    // with a temporary lead row so the line should answer as "Selftest Plumbing".
+    const list = await vapi('/phone-number?limit=100');
+    const from = (list.json || []).find((p) => last10(p.number) !== last10(DEMO_NUMBER) && p.provider);
+    if (!from) return res.status(500).json({ error: 'no second Vapi number to call from', numbers: (list.json || []).length });
+    const ins = await fetch(`${SUPABASE_URL}/rest/v1/leads`, {
+      method: 'POST',
+      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify({ contact_name: 'Selftest', business_name: 'Selftest Plumbing', phone: from.number, source: 'selftest', status: 'test' }),
+    });
+    if (!ins.ok) return res.status(500).json({ error: 'lead insert ' + ins.status + ' ' + (await ins.text()).slice(0, 200) });
+    const c = await vapi('/call', { method: 'POST', body: JSON.stringify({
+      phoneNumberId: from.id,
+      customer: { number: DEMO_NUMBER },
+      assistant: {
+        name: 'Demo selftest caller',
+        firstMessage: 'Hi, my kitchen sink is leaking. Can someone come out today?',
+        firstMessageMode: 'assistant-waits-for-user',
+        model: { provider: 'openai', model: 'gpt-4o-mini', messages: [{ role: 'system', content: 'You are a customer calling a plumber about a leaking kitchen sink. Your name is Sam, number 555-0100, you live in Springfield. Answer questions briefly. After 3 exchanges say thanks, goodbye.' }] },
+        voice: { provider: 'openai', voiceId: 'alloy' },
+        maxDurationSeconds: 75,
+        serverMessages: [],
+      },
+    }) });
+    return res.status(c.ok ? 200 : 500).json(c.ok ? { started: true, callId: c.json?.id, from: from.number } : { error: c.text.slice(0, 400) });
+  }
+  if (action === 'selftest-result') {
+    const id = String(req.query.id || '');
+    const c = await vapi(`/call/${encodeURIComponent(id)}`);
+    if (!c.ok) return res.status(500).json({ error: c.text.slice(0, 300) });
+    // clean up the temporary lead once the call is over
+    if (c.json?.status === 'ended') {
+      await fetch(`${SUPABASE_URL}/rest/v1/leads?source=eq.selftest`, { method: 'DELETE', headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } });
+    }
+    return res.status(200).json({ status: c.json?.status, endedReason: c.json?.endedReason, transcript: c.json?.transcript || c.json?.artifact?.transcript || null });
+  }
   if (action === 'revert') {
     if (!FALLBACK_ASSISTANT_ID) return res.status(409).json({ error: 'no fallback id' });
     const r = await vapi(`/phone-number/${n.id}`, { method: 'PATCH', body: JSON.stringify({ assistantId: FALLBACK_ASSISTANT_ID }) });
