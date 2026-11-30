@@ -97,7 +97,7 @@ async function findDemoNumber() {
 
 async function admin(req, res) {
   const action = String(req.query.action || 'status');
-  if (!['status', 'selftest-result', 'callinfo'].includes(action)) {
+  if (!['status', 'selftest-result', 'callinfo', 'twiliorec'].includes(action)) {
     const rl = rateLimit('demo-line-admin:' + getClientIp(req), 6, 3600);
     if (rl && rl.ok === false) return res.status(429).json({ error: 'slow down' });
   }
@@ -157,6 +157,41 @@ async function admin(req, res) {
       await fetch(`${SUPABASE_URL}/rest/v1/leads?source=eq.selftest`, { method: 'DELETE', headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } });
     }
     return res.status(200).json({ status: c.json?.status, endedReason: c.json?.endedReason, transcript: c.json?.transcript || c.json?.artifact?.transcript || null, recordingUrl: c.json?.artifact?.recordingUrl || c.json?.recordingUrl || null, stereoRecordingUrl: c.json?.artifact?.stereoRecordingUrl || c.json?.stereoRecordingUrl || null });
+  }
+  if (action === 'twiliotest' || action === 'twiliorec') {
+    // Real PSTN call into the demo line placed by Twilio (not Vapi), recorded.
+    const sid = process.env.TWILIO_ACCOUNT_SID || '', tok = process.env.TWILIO_AUTH_TOKEN || '';
+    const auth = 'Basic ' + Buffer.from(`${sid}:${tok}`).toString('base64');
+    const FROM = '+14057169533';
+    if (action === 'twiliorec') {
+      const csid = String(req.query.sid || '');
+      const call = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Calls/${encodeURIComponent(csid)}.json`, { headers: { Authorization: auth } }).then((r) => r.json());
+      const recs = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Calls/${encodeURIComponent(csid)}/Recordings.json`, { headers: { Authorization: auth } }).then((r) => r.json());
+      const rec = (recs.recordings || [])[0];
+      if (call.status === 'completed') {
+        await fetch(`${SUPABASE_URL}/rest/v1/leads?source=eq.selftest`, { method: 'DELETE', headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } });
+      }
+      if (req.query.mp3 === '1' && rec) {
+        const a = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Recordings/${rec.sid}.mp3`, { headers: { Authorization: auth } });
+        res.setHeader('Content-Type', 'audio/mpeg');
+        return res.status(200).send(Buffer.from(await a.arrayBuffer()));
+      }
+      return res.status(200).json({ status: call.status, duration: call.duration, recording: rec ? { sid: rec.sid, duration: rec.duration, status: rec.status } : null });
+    }
+    const biz = String(req.query.biz || 'Selftest Plumbing').slice(0, 60);
+    await fetch(`${SUPABASE_URL}/rest/v1/leads`, {
+      method: 'POST',
+      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify({ contact_name: 'Selftest', business_name: biz, phone: FROM, source: 'selftest', status: 'test' }),
+    });
+    const esc = (t) => String(t).replace(/[<>&"']/g, '');
+    const lines = String(req.query.lines || "Hi, my furnace just stopped working and it's freezing in here. Can someone come out tonight?|It's Sarah, five five five, zero one four two.|Seven forty two Oak Street.|Okay, thank you so much.").split('|').slice(0, 6);
+    const v = 'Polly.Joanna-Neural';
+    const twiml = `<Response><Pause length="5"/>` + lines.map((l) => `<Say voice="${v}">${esc(l)}</Say><Pause length="7"/>`).join('') + `<Pause length="6"/><Hangup/></Response>`;
+    const form = new URLSearchParams({ From: FROM, To: DEMO_NUMBER, Twiml: twiml, Record: 'true', RecordingChannels: 'dual' });
+    const r = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Calls.json`, { method: 'POST', headers: { Authorization: auth, 'Content-Type': 'application/x-www-form-urlencoded' }, body: form });
+    const j = await r.json().catch(() => ({}));
+    return res.status(r.ok ? 200 : 500).json(r.ok ? { started: true, sid: j.sid } : { error: j.message || r.status });
   }
   if (action === 'callinfo') {
     const id = String(req.query.id || '');
