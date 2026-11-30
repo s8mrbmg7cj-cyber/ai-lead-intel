@@ -129,7 +129,7 @@ async function admin(req, res) {
     const ins = await fetch(`${SUPABASE_URL}/rest/v1/leads`, {
       method: 'POST',
       headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-      body: JSON.stringify({ contact_name: 'Selftest', business_name: 'Selftest Plumbing', phone: from.number, source: 'selftest', status: 'test' }),
+      body: JSON.stringify({ contact_name: 'Selftest', business_name: String(req.query.biz || 'Selftest Plumbing').slice(0, 60), phone: from.number, source: 'selftest', status: 'test' }),
     });
     if (!ins.ok) return res.status(500).json({ error: 'lead insert ' + ins.status + ' ' + (await ins.text()).slice(0, 200) });
     const c = await vapi('/call', { method: 'POST', body: JSON.stringify({
@@ -137,11 +137,12 @@ async function admin(req, res) {
       customer: { number: DEMO_NUMBER },
       assistant: {
         name: 'Demo selftest caller',
-        firstMessage: 'Hi, this is Sam, my kitchen sink pipe is leaking. My number is 555-0100 and I am in Springfield. Can someone come today?',
+        firstMessage: req.query.line ? String(req.query.line).slice(0, 300) : 'Hi, this is Sam, my kitchen sink pipe is leaking. My number is 555-0100 and I am in Springfield. Can someone come today?',
         firstMessageMode: 'assistant-waits-for-user',
-        model: { provider: 'openai', model: 'gpt-4o-mini', messages: [{ role: 'system', content: 'You are a customer calling a plumber about a leaking kitchen sink. Your name is Sam, number 555-0100, you live in Springfield. Answer each question in a few words. Never ask questions back. When they say the owner will contact you, just say okay thanks.' }] },
-        voice: { provider: 'openai', voiceId: 'alloy' },
+        model: { provider: 'openai', model: 'gpt-4o-mini', messages: [{ role: 'system', content: (req.query.persona ? String(req.query.persona).slice(0, 400) : 'You are a customer calling a plumber about a leaking kitchen sink. Your name is Sam, number 555-0100, you live in Springfield.') + ' Answer each question in a few words. Never ask questions back. When they say the owner will contact you, just say okay thanks.' }] },
+        voice: { provider: 'openai', voiceId: req.query.voice === 'f' ? 'shimmer' : 'alloy' },
         maxDurationSeconds: 150,
+        artifactPlan: { recordingEnabled: req.query.rec === '1' },
         serverMessages: [],
       },
     }) });
@@ -155,7 +156,7 @@ async function admin(req, res) {
     if (c.json?.status === 'ended') {
       await fetch(`${SUPABASE_URL}/rest/v1/leads?source=eq.selftest`, { method: 'DELETE', headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } });
     }
-    return res.status(200).json({ status: c.json?.status, endedReason: c.json?.endedReason, transcript: c.json?.transcript || c.json?.artifact?.transcript || null });
+    return res.status(200).json({ status: c.json?.status, endedReason: c.json?.endedReason, transcript: c.json?.transcript || c.json?.artifact?.transcript || null, recordingUrl: c.json?.artifact?.recordingUrl || c.json?.recordingUrl || null, stereoRecordingUrl: c.json?.artifact?.stereoRecordingUrl || c.json?.stereoRecordingUrl || null });
   }
   if (action === 'revert') {
     if (!FALLBACK_ASSISTANT_ID) return res.status(409).json({ error: 'no fallback id' });
