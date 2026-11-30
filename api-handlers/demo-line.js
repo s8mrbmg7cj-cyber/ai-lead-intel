@@ -162,7 +162,11 @@ async function admin(req, res) {
     // Real PSTN call into the demo line placed by Twilio (not Vapi), recorded.
     const sid = process.env.TWILIO_ACCOUNT_SID || '', tok = process.env.TWILIO_AUTH_TOKEN || '';
     const auth = 'Basic ' + Buffer.from(`${sid}:${tok}`).toString('base64');
-    const FROM = '+14057169533';
+    let FROM = String(req.query.from || '');
+    if (!FROM) {
+      const pr = await fetch(`${SUPABASE_URL}/rest/v1/phone_pool?client_id=is.null&select=phone_number&limit=1`, { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } });
+      FROM = ((await pr.json().catch(() => []))[0] || {}).phone_number || '';
+    }
     if (action === 'twiliorec') {
       const csid = String(req.query.sid || '');
       const call = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Calls/${encodeURIComponent(csid)}.json`, { headers: { Authorization: auth } }).then((r) => r.json());
@@ -191,7 +195,7 @@ async function admin(req, res) {
     const form = new URLSearchParams({ From: FROM, To: DEMO_NUMBER, Twiml: twiml, Record: 'true', RecordingChannels: 'dual' });
     const r = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Calls.json`, { method: 'POST', headers: { Authorization: auth, 'Content-Type': 'application/x-www-form-urlencoded' }, body: form });
     const j = await r.json().catch(() => ({}));
-    return res.status(r.ok ? 200 : 500).json(r.ok ? { started: true, sid: j.sid } : { error: j.message || r.status });
+    return res.status(r.ok ? 200 : 500).json(r.ok ? { started: true, sid: j.sid, from: FROM } : { error: j.message || r.status, from: FROM });
   }
   if (action === 'callinfo') {
     const id = String(req.query.id || '');
