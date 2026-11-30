@@ -90,16 +90,34 @@ async function checkRecentCalls() {
   } catch (e) { return { ok: false, detail: String(e.message || e) }; }
 }
 
+// Can the Stripe key actually CANCEL a subscription? The live key is a
+// restricted rk_ key; if it lacks subscription write, every customer cancel
+// 502s. Probes with a DELETE on a subscription id that cannot exist: a
+// permitted key gets resource_missing (404), a restricted one gets 403.
+async function checkStripeCancel() {
+  const k = process.env.STRIPE_SECRET_KEY || '';
+  if (!k) return { ok: false, detail: 'STRIPE_SECRET_KEY not set' };
+  try {
+    const r = await fetch('https://api.stripe.com/v1/subscriptions/sub_healthprobe_doesnotexist', {
+      method: 'DELETE', headers: { Authorization: `Bearer ${k}` },
+    });
+    const j = await r.json().catch(() => ({}));
+    const code = (j.error && j.error.code) || null;
+    return { ok: r.status === 404 || code === 'resource_missing', http: r.status, code, key_type: k.slice(0, 3), detail: j.error ? String(j.error.message || '').slice(0, 200) : null };
+  } catch (e) { return { ok: false, detail: String(e.message || e) }; }
+}
+
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   try {
-    const [paypal, pool, twilio, vapi_calls] = await Promise.all([
+    const [paypal, pool, twilio, vapi_calls, stripe_cancel] = await Promise.all([
       Promise.resolve(checkPaypal()),
       checkPool(),
       checkTwilioBalance(),
       checkRecentCalls(),
+      checkStripeCancel(),
     ]);
-    return res.status(200).json({ paypal, pool, twilio, vapi_calls });
+    return res.status(200).json({ paypal, pool, twilio, vapi_calls, stripe_cancel });
   } catch (e) {
     return res.status(200).json({
       paypal: { ok: false, detail: 'check error' },
