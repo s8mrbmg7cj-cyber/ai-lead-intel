@@ -95,7 +95,7 @@ async function findDemoNumber() {
 
 async function admin(req, res) {
   const action = String(req.query.action || 'status');
-  if (action !== 'status') {
+  if (action !== 'status' && action !== 'selftest-result') {
     const rl = rateLimit('demo-line-admin:' + getClientIp(req), 6, 3600);
     if (rl && rl.ok === false) return res.status(429).json({ error: 'slow down' });
   }
