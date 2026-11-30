@@ -86,7 +86,7 @@ async function checkRecentCalls() {
   try {
     const r = await fetch('https://api.vapi.ai/call?limit=6', { headers: { Authorization: `Bearer ${k}` } });
     const j = await r.json().catch(() => []);
-    return { ok: r.ok, calls: (Array.isArray(j) ? j : []).map((c) => ({ at: c.createdAt, type: c.type, status: c.status, ended: c.endedReason || null })) };
+    return { ok: r.ok, calls: (Array.isArray(j) ? j : []).map((c) => ({ id: c.id, at: c.createdAt, type: c.type, status: c.status, ended: c.endedReason || null })) };
   } catch (e) { return { ok: false, detail: String(e.message || e) }; }
 }
 
