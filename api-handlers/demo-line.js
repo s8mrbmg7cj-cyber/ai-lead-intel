@@ -97,7 +97,7 @@ async function findDemoNumber() {
 
 async function admin(req, res) {
   const action = String(req.query.action || 'status');
-  if (action !== 'status' && action !== 'selftest-result') {
+  if (!['status', 'selftest-result', 'callinfo'].includes(action)) {
     const rl = rateLimit('demo-line-admin:' + getClientIp(req), 6, 3600);
     if (rl && rl.ok === false) return res.status(429).json({ error: 'slow down' });
   }
@@ -157,6 +157,16 @@ async function admin(req, res) {
       await fetch(`${SUPABASE_URL}/rest/v1/leads?source=eq.selftest`, { method: 'DELETE', headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } });
     }
     return res.status(200).json({ status: c.json?.status, endedReason: c.json?.endedReason, transcript: c.json?.transcript || c.json?.artifact?.transcript || null, recordingUrl: c.json?.artifact?.recordingUrl || c.json?.recordingUrl || null, stereoRecordingUrl: c.json?.artifact?.stereoRecordingUrl || c.json?.stereoRecordingUrl || null });
+  }
+  if (action === 'callinfo') {
+    const id = String(req.query.id || '');
+    const c = await vapi(`/call/${encodeURIComponent(id)}`);
+    const j = c.json || {};
+    if (req.query.cancel === '1' && j.status === 'queued') {
+      const d = await vapi(`/call/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      return res.status(200).json({ cancelled: d.ok, status: d.status });
+    }
+    return res.status(200).json({ status: j.status, type: j.type, endedReason: j.endedReason, createdAt: j.createdAt, phoneCallProviderId: j.phoneCallProviderId || null, costs: j.cost, monitor: !!j.monitor, keys: Object.keys(j) });
   }
   if (action === 'revert') {
     if (!FALLBACK_ASSISTANT_ID) return res.status(409).json({ error: 'no fallback id' });
