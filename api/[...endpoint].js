@@ -27,6 +27,7 @@ import adminMetrics from '../api-handlers/admin-metrics.js';
 import adminScanner from '../api-handlers/admin-scanner.js';
 import authLinkUser from '../api-handlers/auth-link-user.js';
 import createPaymentLink from '../api-handlers/create-payment-link.js';
+import demoLine from '../api-handlers/demo-line.js';
 import dispatchLeads from '../api-handlers/dispatch-leads.js';
 import dispatchSend from '../api-handlers/dispatch-send.js';
 import fbLeadsWebhook from '../api-handlers/fb-leads-webhook.js';
@@ -57,6 +58,7 @@ const routes = {
   'admin-scanner': adminScanner,
   'auth-link-user': authLinkUser,
   'create-payment-link': createPaymentLink,
+  'demo-line': demoLine,
   'dispatch-leads': dispatchLeads,
   'dispatch-send': dispatchSend,
   'fb-leads-webhook': fbLeadsWebhook,
