@@ -150,7 +150,7 @@ const SUPABASE_URL = window.SUPABASE_URL;
 const SUPABASE_ANON_KEY = window.SUPABASE_ANON_KEY;
 const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-const PLAN_LABELS = { starter: 'Starter — $49/mo', pro: 'AI Front Desk Pro — $149/mo' };
+const PLAN_LABELS = { starter: 'AI Lead Intel — $79/mo', pro: 'AI Lead Intel — $79/mo' };   // single $79 plan since Nov 2026
 
 function esc(s) { if (s === null || s === undefined) return ''; return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function prettyNumber(n) {
