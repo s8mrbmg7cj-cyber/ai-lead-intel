@@ -7,7 +7,7 @@ const NTFY_TOPIC = process.env.NTFY_TOPIC || "mcr-leads-andrew-2025";
 // MUST match the prices advertised on public/index.html and public/onboarding.html
 // AND the Stripe prices pointed at by STRIPE_STARTER_PRICE_ID / STRIPE_PRO_PRICE_ID.
 // This value is only what we RECORD; Stripe charges whatever the price id says.
-const PLAN_PRICING = { starter: { amount: 49.00 }, pro: { amount: 149.00 } };
+const PLAN_PRICING = { starter: { amount: 79.00 }, pro: { amount: 79.00 } };   // single plan since Nov 2026
 const INDUSTRY_LABELS = { self_storage: "Self Storage", hvac: "HVAC", plumbing: "Plumbing", electrician: "Electrician", landscaping: "Landscaping / Lawn Care", auto_detailing: "Auto Detailing", auto_repair: "Auto Repair", salon: "Salon / Spa", pest_control: "Pest Control", cleaning: "Cleaning Services", roofing: "Roofing", locksmith: "Locksmith", real_estate: "Real Estate", dental: "Dental / Medical", other: "Other" };
 const PERSONALITY_LABELS = { warm: "Warm & Conversational — friendly, approachable, talks like a real person", professional: "Professional — polished, corporate, formal", direct: "Direct — efficient, to-the-point, no fluff" };
 const PRICING_LABELS = { yes_specific: "Give exact prices when asked", yes_ranges: "Give price ranges only — never exact figures", no_quote: "Never quote prices — say 'I'll have someone send you a quote'", no_transfer: "Never quote prices — transfer pricing questions to the owner" };
@@ -52,7 +52,7 @@ function normalizeData(data) {
     services_offered: data.services_offered || "",
     service_area: data.service_area || "",
     offer_urgent_transfer: data.offer_urgent_transfer || "",
-    plan: data.plan === "pro" ? "pro" : "starter",
+    plan: "pro",   // Nov 2026: single $79/mo plan — every client gets the full feature set (internal key "pro")
     client_slug_from_form: data.client_slug || "",
     report_frequency: data.report_frequency || "",
     report_email: data.report_email || "",

@@ -67,8 +67,10 @@ const PRO_VOICE_MAP = {
 };
 function pickVoice(client) {
   const style = client.voice_style || 'professional_female';
-  const isPro = (client.plan || '').toLowerCase() === 'pro';
-  if (isPro) {
+  // Nov 2026 single $79 plan: everyone gets the standard OpenAI voice (~1/3 the per-minute cost
+  // of ElevenLabs). The premium ElevenLabs voice is an opt-in add-on: client.premium_voice = true.
+  const premium = client.premium_voice === true;
+  if (premium) {
     const v = PRO_VOICE_MAP[style] || PRO_VOICE_MAP.professional_female;
     // Pro (ElevenLabs): tuned for a clear, natural, low-latency phone voice.
     // turbo_v2_5 = fast + crisp; stability/similarity keep it consistent and

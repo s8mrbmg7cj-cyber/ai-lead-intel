@@ -274,10 +274,10 @@
       <div class="plan-banner-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
       <div class="plan-banner-text">
         <div class="plan-banner-label">Selected plan</div>
-        <div class="plan-banner-name" id="plan-banner-name">Starter</div>
+        <div class="plan-banner-name" id="plan-banner-name">AI Lead Intel — everything included</div>
       </div>
       <div class="plan-banner-price">
-        <span id="plan-banner-price">$49 / month</span>
+        <span id="plan-banner-price">$79 / month</span>
         <span class="trial-tag">After 7-day free trial</span>
       </div>
     </div>
@@ -495,8 +495,7 @@
 
     const urlParams = new URLSearchParams(window.location.search);
     const selectedPlan = (function () {
-      const raw = (urlParams.get('plan') || '').toLowerCase().trim();
-      return raw === 'pro' ? 'pro' : 'starter';
+      return 'pro';   // Nov 2026: one $79/mo plan for everyone (internal key "pro" = full feature set)
     })();
     const IS_STARTER = selectedPlan === 'starter';
 
@@ -504,8 +503,7 @@
       const banner = document.getElementById('plan-banner');
       const name = document.getElementById('plan-banner-name');
       const price = document.getElementById('plan-banner-price');
-      if (selectedPlan === 'pro') { name.textContent = 'AI Front Desk Pro'; price.textContent = '$149 / month'; }
-      else { name.textContent = 'Starter'; price.textContent = '$49 / month'; }
+      name.textContent = 'AI Lead Intel — everything included'; price.textContent = '$79 / month';
       banner.style.display = 'flex';
     })();
 

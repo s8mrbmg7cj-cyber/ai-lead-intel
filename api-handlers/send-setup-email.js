@@ -113,7 +113,7 @@ export default async function handler(req, res) {
   const toEmail = customer.notify_email;   // the email entered during onboarding
   const businessName = customer.business_name || 'your business';
   const plan = (customer.plan || 'starter').toLowerCase();
-  const planLabel = plan === 'pro' ? 'AI Front Desk Pro' : 'Starter';
+  const planLabel = 'AI Lead Intel';   // single $79 plan since Nov 2026
   const createPasswordUrl = `${SITE_URL}/create-password?slug=${encodeURIComponent(clientSlug)}`;
   const dashboardUrl = plan === 'pro' ? `${SITE_URL}/dashboard/${encodeURIComponent(clientSlug)}` : null;
   if (!toEmail) {

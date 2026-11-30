@@ -246,8 +246,9 @@ async function saveToSupabase(callData) {
 // customer's lead is not.
 
 const USAGE_CAPS = {
-  starter: { minutes: 250, calls: 100 },
-  pro: { minutes: 600, calls: 240 },
+  // Nov 2026 single $79 plan: 200 talk minutes (~100 calls) for everyone.
+  starter: { minutes: 200, calls: 100 },
+  pro: { minutes: 200, calls: 100 },
 };
 
 async function checkUsageCap({ client, callData }) {

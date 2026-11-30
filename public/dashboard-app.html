@@ -803,7 +803,7 @@ function renderBilling(client) {
   const container = document.getElementById('billing-section');
   if (!container || !client) return;
   const plan = (client.plan || 'starter').toLowerCase();
-  const planLabel = plan === 'pro' ? 'AI Front Desk Pro' : 'Starter';
+  const planLabel = 'AI Lead Intel';   // single $79 plan since Nov 2026
   const planPrice = plan === 'pro' ? '$149 / month' : '$49 / month';
   const status = (client.status || 'pending').toLowerCase();
   const paymentStatus = (client.payment_status || 'unpaid').toLowerCase();
