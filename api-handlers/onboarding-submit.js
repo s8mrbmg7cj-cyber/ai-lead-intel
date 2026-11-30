@@ -183,7 +183,7 @@ async function saveOnboardingToSupabase(data, supabaseUrl, supabaseKey) {
         call_reasons: data.topics, payment_link: data.payment_link, booking_link: data.booking_link,
         info_link: data.website, tone: data.personality, notes: data.notes,
         services_offered: data.services_offered, service_area: data.service_area,
-        offer_urgent_transfer: parseUrgentTransfer(data.offer_urgent_transfer),
+        offer_urgent_transfer: parseUrgentTransfer(data.offer_urgent_transfer) === true,   // column is NOT NULL
         status: "new", raw_data: data.raw_data,
       }),
     });
@@ -195,7 +195,7 @@ async function saveOnboardingToSupabase(data, supabaseUrl, supabaseKey) {
 async function createClientRow(data, onboardingId, finalSlug, supabaseUrl, supabaseKey) {
   const phoneNumber = data.business_phone || null;
   const pricing = PLAN_PRICING[data.plan] || PLAN_PRICING.starter;
-  const urgentBool = parseUrgentTransfer(data.offer_urgent_transfer);
+  const urgentBool = parseUrgentTransfer(data.offer_urgent_transfer) === true;   // NOT NULL column: unanswered = false, never null
   const aiConfig = generateAiConfig(data);
   console.log("[onboarding] AI prompt generated:", aiConfig.ai_prompt.length, "chars");
   const adminNotes = [
