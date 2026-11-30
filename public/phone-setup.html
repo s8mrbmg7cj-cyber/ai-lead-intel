@@ -393,7 +393,12 @@ h1.title .accent{font-family:'Instrument Serif',serif;font-style:italic;font-wei
   function show(name){ Object.values(screens).forEach(s=>s.style.display='none'); screens[name].style.display='block'; window.scrollTo(0,0); }
 
   async function saveMethod(method){
-    try { await sb.from('clients').update({ phone_setup_method: method }).eq('client_slug', SLUG); }
+    try {
+      const { data:{ session } } = await sb.auth.getSession();
+      if (!session) return;
+      const r = await fetch('/api/save-setup', { method:'POST', headers:{ 'Content-Type':'application/json', Authorization:'Bearer '+session.access_token }, body: JSON.stringify({ client_slug: SLUG, phone_setup_method: method }) });
+      if (!r.ok) console.warn('save method failed', r.status);
+    }
     catch(e){ console.warn('save method failed', e); }
   }
 

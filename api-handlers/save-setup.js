@@ -56,6 +56,24 @@ export default async function handler(req, res) {
     const clientSlug = body.client_slug;
     if (!clientSlug) { res.status(400).json({ error: 'Missing client_slug' }); return; }
 
+    // phone-setup.html saves only the owner's call-routing choice. Handle it on
+    // its own so it doesn't mark setup complete or re-run provisioning.
+    if (body.phone_setup_method !== undefined && Object.keys(body).length === 2) {
+      const m = String(body.phone_setup_method || '');
+      if (!['forward', 'dedicated'].includes(m)) { res.status(400).json({ error: 'bad method' }); return; }
+      const k = SUPABASE_SERVICE_ROLE_KEY || SUPABASE_ANON_KEY;
+      const pr = await fetch(`${SUPABASE_URL}/rest/v1/clients?client_slug=eq.${encodeURIComponent(clientSlug)}`
+        + `&owner_user_id=eq.${encodeURIComponent(userId)}`, {
+        method: 'PATCH',
+        headers: { apikey: k, Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY || token}`, 'Content-Type': 'application/json', Prefer: 'return=representation' },
+        body: JSON.stringify({ phone_setup_method: m }),
+      });
+      const rows = await pr.json().catch(() => []);
+      if (!pr.ok || !Array.isArray(rows) || !rows.length) { res.status(pr.ok ? 403 : 500).json({ error: 'save failed' }); return; }
+      res.status(200).json({ ok: true, phone_setup_method: m });
+      return;
+    }
+
     const update = { setup_complete: true };
     for (const key of ALLOWED_FIELDS) {
       if (key in body) update[key] = body[key] ?? null;
