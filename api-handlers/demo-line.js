@@ -112,6 +112,12 @@ async function admin(req, res) {
     const r = await vapi(`/phone-number/${n.id}`, { method: 'PATCH', body: JSON.stringify({ assistantId: null, server }) });
     return res.status(r.ok ? 200 : 500).json(r.ok ? { applied: true, now: view(r.json) } : { error: r.text.slice(0, 400) });
   }
+  if (action === 'validate') {
+    // Ask Vapi to accept the exact personal-demo config, then delete it.
+    const c = await vapi('/assistant', { method: 'POST', body: JSON.stringify(personalAssistant({ business_name: 'Validation Test Plumbing', contact_name: 'Test' })) });
+    if (c.ok && c.json?.id) await vapi(`/assistant/${c.json.id}`, { method: 'DELETE' });
+    return res.status(200).json({ vapiAccepted: c.ok, status: c.status, detail: c.ok ? 'ok' : c.text.slice(0, 400) });
+  }
   if (action === 'revert') {
     if (!FALLBACK_ASSISTANT_ID) return res.status(409).json({ error: 'no fallback id' });
     const r = await vapi(`/phone-number/${n.id}`, { method: 'PATCH', body: JSON.stringify({ assistantId: FALLBACK_ASSISTANT_ID }) });
