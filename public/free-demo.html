@@ -35,6 +35,20 @@
   .sub { font-size: 16.5px; color: var(--text-dim); margin-bottom: 24px; max-width: 470px; }
 
   /* ── hero video ── */
+  .calls { border: 1px solid var(--border-2); background: var(--surface); border-radius: 18px; padding: 14px; margin-bottom: 28px; box-shadow: 0 24px 60px -28px rgba(0,0,0,0.9); }
+  .calls-head { display: flex; justify-content: space-between; align-items: center; margin: 2px 4px 12px; }
+  .video-badge-inline { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--text); }
+  .calls-sub { font-size: 12px; color: var(--text-faint); }
+  .call { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 8px; color: var(--text); font: inherit; cursor: pointer; transition: border-color .15s, background .15s; }
+  .call:hover { border-color: var(--border-3); }
+  .call.on { border-color: var(--brand); background: var(--brand-soft); }
+  .call .play { flex: 0 0 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, var(--brand), var(--brand-2)); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; box-shadow: 0 6px 18px -6px var(--brand-glow); }
+  .call-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .call-txt strong { font-size: 15px; }
+  .call-txt small { font-size: 12.5px; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .call-time { font-size: 12px; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+  .bar { height: 3px; border-radius: 3px; background: var(--border); overflow: hidden; margin: 6px 2px 0; }
+  .bar-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--brand), var(--brand-2)); transition: width .25s linear; }
   .video-card { position: relative; border-radius: 18px; overflow: hidden; border: 1px solid var(--border-2); background: #000; box-shadow: 0 24px 60px -28px rgba(0,0,0,0.9), 0 0 0 1px rgba(255,106,0,0.06); margin-bottom: 14px; }
   .video-card video { display: block; width: 100%; height: auto; background: #000; }
   .video-badge { position: absolute; top: 12px; left: 12px; z-index: 3; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #fff; background: rgba(0,0,0,0.55); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.14); padding: 5px 11px; border-radius: 100px; }
@@ -111,16 +125,17 @@
     <div class="form-wrap">
       <div class="eyebrow"><span class="dot"></span> Free build · No card needed</div>
       <h1>Hear your shop's own <em>AI receptionist</em> — before you pay a cent.</h1>
-      <p class="sub">Watch it answer a real call below. Then give us your business name and number, and we'll build one for <em>your</em> shop and send it to you. Love it? We turn it on. If not, no harm done.</p>
+      <p class="sub">Listen to it answer real calls below. Then give us your business name and number, and we'll build one for <em>your</em> shop and send it to you. Love it? We turn it on. If not, no harm done.</p>
 
-      <!-- HERO VIDEO -->
-      <div class="video-card" id="videoCard">
-        <span class="video-badge"><span class="dot"></span> Live demo</span>
-        <video id="demoVideo" src="/demo.mp4" poster="/demo-poster.jpg" playsinline muted autoplay loop controls preload="metadata">
-        </video>
-        <div class="video-fallback" id="videoFallback">Demo video loading…</div>
+      <!-- REAL CALL SAMPLES -->
+      <div class="calls" id="calls">
+        <div class="calls-head"><span class="video-badge-inline"><span class="dot"></span> Real AI calls</span><span class="calls-sub">Tap one to listen</span></div>
+        <button type="button" class="call" data-src="/audio/hvac.mp3"><span class="play">▶</span><span class="call-txt"><strong>HVAC</strong><small>No-heat emergency, booked a tech</small></span><span class="call-time" data-t></span></button>
+        <button type="button" class="call" data-src="/audio/plumbing.mp3"><span class="play">▶</span><span class="call-txt"><strong>Plumbing</strong><small>Leak call, got name, address, urgency</small></span><span class="call-time" data-t></span></button>
+        <button type="button" class="call" data-src="/audio/landscaping.mp3"><span class="play">▶</span><span class="call-txt"><strong>Landscaping</strong><small>New customer quote request</small></span><span class="call-time" data-t></span></button>
+        <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+        <audio id="callAudio" preload="none"></audio>
       </div>
-      <div class="sound-hint">🔊 <span><strong>Tap the video to unmute</strong> and hear it answer</span></div>
 
       <div class="card">
         <form id="demoForm" novalidate>
@@ -193,22 +208,29 @@
     <div class="success" id="successBox">
       <div class="ring">✓</div>
       <h2>Got it — we're on it.</h2>
-      <p>We'll build your custom AI demo and text it to the number you gave us shortly.</p>
+      <p>We'll build your custom AI receptionist and call or text you at the number you gave us — usually within a few hours.</p>
       <p style="margin-top:14px;">Want to hear one right now? Call <a href="tel:+19067622478" style="color:var(--brand-2);text-decoration:none;font-family:'Geist Mono',monospace;">(906) 762-2478</a></p>
     </div>
   </div>
 
   <script>
-    // Hide the video card gracefully if the file isn't uploaded yet
-    const vid = document.getElementById('demoVideo');
-    const vCard = document.getElementById('videoCard');
-    const sHint = document.querySelector('.sound-hint');
-    vid.addEventListener('error', () => {
-      vCard.style.display = 'none';
-      if (sHint) sHint.style.display = 'none';
+    // Real call samples — one plays at a time
+    const au = document.getElementById('callAudio');
+    const fill = document.getElementById('barFill');
+    let cur = null;
+    const fmt = s => isFinite(s) ? Math.floor(s/60) + ':' + String(Math.floor(s%60)).padStart(2,'0') : '';
+    document.querySelectorAll('.call').forEach(b => b.addEventListener('click', () => {
+      if (cur === b && !au.paused) { au.pause(); b.querySelector('.play').textContent = '▶'; return; }
+      document.querySelectorAll('.call').forEach(x => { x.classList.remove('on'); x.querySelector('.play').textContent = '▶'; });
+      if (cur !== b) { au.src = b.dataset.src; cur = b; }
+      b.classList.add('on'); b.querySelector('.play').textContent = '❚❚';
+      au.play().catch(() => {});
+    }));
+    au.addEventListener('timeupdate', () => {
+      fill.style.width = (au.duration ? au.currentTime / au.duration * 100 : 0) + '%';
+      if (cur) cur.querySelector('[data-t]').textContent = fmt(au.currentTime) + ' / ' + fmt(au.duration);
     });
-    // Tap anywhere on the video toggles sound (nicer than hunting for the tiny speaker)
-    vid.addEventListener('click', () => { vid.muted = !vid.muted; if (!vid.muted) vid.play(); });
+    au.addEventListener('ended', () => { if (cur) { cur.classList.remove('on'); cur.querySelector('.play').textContent = '▶'; } fill.style.width = '0%'; });
 
     const form = document.getElementById('demoForm');
     const btn = document.getElementById('submitBtn');

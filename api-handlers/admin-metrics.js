@@ -14,7 +14,7 @@ import { requireAdmin } from '../lib/auth.js';
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_KEY || process.env.SUPABASE_SECRET_KEY;
 
-const PLAN_PRICES = { starter: 49, pro: 149 };
+const PLAN_PRICES = { starter: 79, pro: 79 }; // one $79 plan since Nov 2026
 
 // ============================================================
 // SUPABASE REST HELPER
@@ -88,7 +88,7 @@ function pctChange(curr, prev) {
 async function computeRevenue() {
   const clients = await sbQuery(
     'clients',
-    'select=id,plan,status,created_at,status_changed_at&order=created_at.desc'
+    'select=id,plan,status,created_at,updated_at&order=created_at.desc'
   );
 
   const all = clients || [];
@@ -114,7 +114,7 @@ async function computeRevenue() {
   }).length;
 
   const churnedLast30 = cancelled.filter(c => {
-    const t = c.status_changed_at ? new Date(c.status_changed_at).getTime() : 0;
+    const t = c.updated_at ? new Date(c.updated_at).getTime() : 0;
     return t >= d30;
   }).length;
 

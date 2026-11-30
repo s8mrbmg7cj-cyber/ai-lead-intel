@@ -349,7 +349,7 @@ async function sendUsageCapAlert({ client, plan, reason, totalCalls, usedMin, ca
           message: billed
             ? `You're ${overMin} min over your ${plan.toUpperCase()} allowance. ` +
               `Extra minutes bill at ${rateStr} — ${runningStr} added to your next invoice so far.\n\n` +
-              `Your AI is still answering every call. Reply to move to a bigger plan if this is your new normal.`
+              `Your AI is still answering every call. Reply and we'll add more minutes if this is your new normal.`
             : `You've reached your ${plan.toUpperCase()} plan's included usage: ${reason}.\n\n` +
               `Your AI keeps answering every call — no interruption. Extra minutes bill at ${rateStr}. ` +
               `Reply to upgrade if this is your new normal.`,
@@ -408,11 +408,11 @@ async function sendUsageCapAlert({ client, plan, reason, totalCalls, usedMin, ca
         </div>
       </div>
       <div style="font-size:14px;color:#374151;line-height:1.6;margin-top:12px;">
-        If this volume is your new normal, a bigger plan works out cheaper. Just reply and we'll move you over.
+        If this volume is your new normal, just reply and we'll work out a better rate for you.
       </div>`
           : `<div style="font-size:14px;color:#374151;line-height:1.6;margin-top:12px;">
         From here, extra talk minutes bill at <strong>${rateStr}</strong> in ${BLOCK_MINUTES}-minute blocks,
-        added to your next invoice. If you expect to keep this volume up, a bigger plan is cheaper —
+        added to your next invoice. If you expect to keep this volume up, reply and we'll work out a better rate —
         just reply and we'll switch you.
       </div>`
       }

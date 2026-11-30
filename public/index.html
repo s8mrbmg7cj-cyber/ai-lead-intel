@@ -31,7 +31,6 @@
 <link rel="icon" href="/favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
-<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 <link rel="manifest" href="/site.webmanifest" />
 <!-- Organization structured data (JSON-LD) -->
@@ -107,7 +106,7 @@ img { max-width: 100%; display: block; }
 @media (max-width: 720px) { .nav-links .nav-link { display: none; } .nav-links .nav-signin { display: inline-flex; } }
 .wrap { position: relative; z-index: 1; max-width: 1140px; margin: 0 auto; padding: 0 24px; }
 .wrap-narrow { max-width: 920px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
-.hero { padding: 88px 0 56px; text-align: center; position: relative; }
+.hero { padding: 88px 24px 56px; text-align: center; position: relative; }
 .hero-eyebrow { display: inline-flex; align-items: center; gap: 8px; font-family: 'Geist Mono', monospace; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--brand); background: var(--brand-soft); border: 1px solid var(--brand-line); padding: 7px 14px; border-radius: 99px; font-weight: 600; margin-bottom: 26px; }
 .hero-eyebrow .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 8px var(--brand-glow); animation: pulse 1.6s ease-in-out infinite; }
 @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.7); } }
@@ -167,7 +166,7 @@ img { max-width: 100%; display: block; }
 .dash-badge.hot { background: var(--hot-soft); color: var(--hot); border: 1px solid var(--hot-line); }
 .dash-badge.warm { background: var(--warm-soft); color: var(--warm); border: 1px solid rgba(245,158,11,0.25); }
 .dash-badge.recovered { background: var(--green-soft); color: var(--green); border: 1px solid var(--green-line); }
-@media (max-width: 720px) { .hero { padding: 56px 0 40px; } .dash-stats { grid-template-columns: 1fr 1fr; } .dash-grid { grid-template-columns: 1fr; } .dash-content { padding: 16px; } .btn-large { width: 100%; } .hero-ctas .btn { flex: 1 1 100%; } }
+@media (max-width: 720px) { .hero { padding: 48px 20px 36px; } .hero h1 { font-size: clamp(32px, 9vw, 44px); } .hero-eyebrow { white-space: normal; line-height: 1.5; letter-spacing: 0.12em; font-size: 10px; max-width: 100%; } .dash-stats { grid-template-columns: 1fr 1fr; } .dash-grid { grid-template-columns: 1fr; } .dash-content { padding: 16px; } .btn-large { width: 100%; } .hero-ctas .btn { flex: 1 1 100%; } }
 .section { padding: 96px 0; position: relative; }
 .section-eyebrow { display: inline-flex; align-items: center; gap: 8px; font-family: 'Geist Mono', monospace; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--brand); background: var(--brand-soft); border: 1px solid var(--brand-line); padding: 6px 13px; border-radius: 99px; font-weight: 600; margin-bottom: 18px; }
 .section-eyebrow .step-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 6px var(--brand-glow); }
@@ -610,7 +609,7 @@ img { max-width: 100%; display: block; }
 <section class="hero wrap">
   <div class="hero-eyebrow"><span class="dot"></span>24/7 AI receptionist · flat $79/mo · everything included</div>
   <h1>Every missed call is a customer <span class="accent">calling someone else.</span></h1>
-  <p class="hero-sub">AI Lead Intel answers your business line 24/7, captures the caller's name, number, and what they need, and sends you the lead in seconds — by email, plus an optional instant push notification on your phone. <strong style="color:var(--text);font-weight:600;">No setup fees, no per-call charges, cancel anytime.</strong></p>
+  <p class="hero-sub">AI Lead Intel answers your business line 24/7, captures the caller's name, number, and what they need, and sends you the lead in seconds — by email, plus an optional instant push notification on your phone. <strong style="color:var(--text);font-weight:600;">No setup fees, 200 minutes included, cancel anytime.</strong></p>
   <div class="hero-ctas">
     <button class="btn btn-primary btn-large" data-open-plan-modal>
       Start free for 7 days
@@ -621,7 +620,7 @@ img { max-width: 100%; display: block; }
   <div class="trust-row">
     <div class="trust-item"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>7-day free trial</div>
     <div class="trust-item"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>No setup fees</div>
-    <div class="trust-item"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>No per-call charges</div>
+    <div class="trust-item"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>200 minutes included</div>
     <div class="trust-item"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Cancel anytime</div>
   </div>
   <div class="dash-mock-wrap">

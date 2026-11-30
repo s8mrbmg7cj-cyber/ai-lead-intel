@@ -18,8 +18,8 @@
 import { rateLimit, getClientIp } from '../lib/rate-limit.js';
 
 const PLAN_PRICING = {
-  starter: { amount: 49.00, label: "AI Lead Intel — Starter" },
-  pro: { amount: 149.00, label: "AI Lead Intel — Pro" },
+  starter: { amount: 79.00, label: "AI Lead Intel" },
+  pro: { amount: 79.00, label: "AI Lead Intel" },
 };
 
 // ============================================================

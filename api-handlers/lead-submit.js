@@ -99,12 +99,15 @@ async function saveLeadToSupabase({ name, phone, business_type }) {
         "Authorization": `Bearer ${SUPABASE_KEY}`,
         "Prefer": "return=minimal",
       },
+      // Columns must match public.leads (contact_name / business_name / notes) —
+      // the old name/business_type keys don't exist, so every insert failed.
       body: JSON.stringify({
-        name,
+        contact_name: name,
         phone,
-        business_type,
-        source: "aileadintel.com",
+        business_name: String(business_type || "").replace(/^FREE DEMO REQUEST\s*[—-]\s*/i, "") || null,
+        source: /^FREE DEMO REQUEST/i.test(business_type || "") ? "free_demo" : "lead_form",
         status: "new",
+        notes: business_type || null,
       }),
     });
 

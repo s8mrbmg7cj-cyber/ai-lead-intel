@@ -205,6 +205,20 @@ export default async function handler(req, res) {
         try { await autoProvisionStarter({ ...client, payment_external_id: subscriptionId || client.payment_external_id }); }
         catch (e) { console.error('[stripe-webhook] auto-provision error:', e.message); }
       }
+      // Every other plan sets up through the emailed link (create password →
+      // /setup → provision). The browser return trip sends that email too, but
+      // if the customer closes the tab after paying, this is the only sender.
+      // send-setup-email dedups on setup_email_sent, so double-sends can't happen.
+      else if (client.client_slug && process.env.SUPABASE_WEBHOOK_SECRET) {
+        try {
+          const er = await fetch('https://www.aileadintel.com/api/send-setup-email', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-internal-secret': process.env.SUPABASE_WEBHOOK_SECRET },
+            body: JSON.stringify({ client_slug: client.client_slug }),
+          });
+          console.log('[stripe-webhook] setup email:', er.status);
+        } catch (e) { console.error('[stripe-webhook] setup email error:', e.message); }
+      }
     } else if (INACTIVE_EVENTS.has(eventType)) {
       const isCancel = eventType === 'customer.subscription.deleted';
 

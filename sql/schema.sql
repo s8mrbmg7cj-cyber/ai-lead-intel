@@ -416,3 +416,13 @@ drop trigger if exists clients_touch_updated_at on public.clients;
 create trigger clients_touch_updated_at
   before update on public.clients
   for each row execute function public.touch_updated_at();
+
+-- Owner read policies (see sql/owner-read-policies.sql)
+drop policy if exists "owner reads own client" on public.clients;
+create policy "owner reads own client" on public.clients
+  for select to authenticated using (owner_user_id = auth.uid());
+
+drop policy if exists "owner reads own calls" on public.calls;
+create policy "owner reads own calls" on public.calls
+  for select to authenticated
+  using (client_uuid in (select id from public.clients where owner_user_id = auth.uid()));

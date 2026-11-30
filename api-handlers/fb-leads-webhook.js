@@ -150,10 +150,11 @@ async function saveLeadToSupabase({ name, phone, email, business_type }) {
         "Prefer": "return=minimal",
       },
       body: JSON.stringify({
-        name,
+        contact_name: name,
         phone,
-        business_type,
-        source: "facebook_lead_ad",
+        email: email || null,
+        industry: business_type || null,
+        source: "facebook",
         status: "new",
       }),
     });

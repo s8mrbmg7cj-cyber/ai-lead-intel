@@ -241,7 +241,7 @@ export default async function handler(req, res) {
   // 1. Find Starter clients with matching frequency
   let clients = [];
   try {
-    const url = `${supabaseUrl}/rest/v1/clients?plan=eq.starter` +
+    const url = `${supabaseUrl}/rest/v1/clients?plan=in.(starter,pro)` +
       `&report_frequency=eq.${frequency}` +
       `&active=eq.true` +
       `&select=*`;
