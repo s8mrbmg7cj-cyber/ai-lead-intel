@@ -60,14 +60,46 @@ async function checkPool() {
   }
 }
 
+// Twilio balance + Vapi's view of the demo number. A low/negative Twilio
+// balance makes calls fail with SIP 503 while "creds valid" still passes.
+async function checkTwilioBalance() {
+  const sid = process.env.TWILIO_ACCOUNT_SID || '';
+  const tok = process.env.TWILIO_AUTH_TOKEN || '';
+  if (!sid || !tok) return { ok: false, detail: 'Twilio env not set' };
+  try {
+    const r = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Balance.json`, {
+      headers: { Authorization: 'Basic ' + Buffer.from(`${sid}:${tok}`).toString('base64') },
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) return { ok: false, detail: `Twilio HTTP ${r.status} ${j.message || ''}`.trim() };
+    const bal = parseFloat(j.balance);
+    const a = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}.json`, {
+      headers: { Authorization: 'Basic ' + Buffer.from(`${sid}:${tok}`).toString('base64') },
+    }).then((x) => x.json()).catch(() => ({}));
+    return { ok: bal > 2 && a.status === 'active', balance: bal, currency: j.currency, account_status: a.status || null, type: a.type || null };
+  } catch (e) { return { ok: false, detail: String(e.message || e) }; }
+}
+
+async function checkRecentCalls() {
+  const k = process.env.VAPI_PRIVATE_KEY || process.env.VAPI_API_KEY || '';
+  if (!k) return { ok: false, detail: 'no vapi key' };
+  try {
+    const r = await fetch('https://api.vapi.ai/call?limit=6', { headers: { Authorization: `Bearer ${k}` } });
+    const j = await r.json().catch(() => []);
+    return { ok: r.ok, calls: (Array.isArray(j) ? j : []).map((c) => ({ at: c.createdAt, type: c.type, status: c.status, ended: c.endedReason || null })) };
+  } catch (e) { return { ok: false, detail: String(e.message || e) }; }
+}
+
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   try {
-    const [paypal, pool] = await Promise.all([
+    const [paypal, pool, twilio, vapi_calls] = await Promise.all([
       Promise.resolve(checkPaypal()),
       checkPool(),
+      checkTwilioBalance(),
+      checkRecentCalls(),
     ]);
-    return res.status(200).json({ paypal, pool });
+    return res.status(200).json({ paypal, pool, twilio, vapi_calls });
   } catch (e) {
     return res.status(200).json({
       paypal: { ok: false, detail: 'check error' },
