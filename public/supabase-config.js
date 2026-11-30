@@ -21,8 +21,8 @@
    and SUPABASE_ANON_KEY in Vercel for the server side. Nothing else.
    ───────────────────────────────────────────────────────────────────── */
 
-window.SUPABASE_URL = 'https://mbrhkeddgmywqqgdfdgx.supabase.co';
-window.SUPABASE_ANON_KEY = 'sb_publishable__YkhmAu61Nr8VetJS8pJqA_MHrmO69t';
+window.SUPABASE_URL = 'https://cvyghrgjhurawiesctiv.supabase.co';
+window.SUPABASE_ANON_KEY = 'sb_publishable_GI1rZV3MZvCdL5Lvz9NNfA_bTjQQSbY';
 
 /* A page that loads before this file would call createClient(undefined,
    undefined) and fail with a message about an invalid URL, which reads
