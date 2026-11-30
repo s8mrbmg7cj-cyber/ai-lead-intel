@@ -137,11 +137,11 @@ async function admin(req, res) {
       customer: { number: DEMO_NUMBER },
       assistant: {
         name: 'Demo selftest caller',
-        firstMessage: 'Hi, my kitchen sink is leaking. Can someone come out today?',
+        firstMessage: 'Hi, this is Sam, my kitchen sink pipe is leaking. My number is 555-0100 and I am in Springfield. Can someone come today?',
         firstMessageMode: 'assistant-waits-for-user',
-        model: { provider: 'openai', model: 'gpt-4o-mini', messages: [{ role: 'system', content: 'You are a customer calling a plumber about a leaking kitchen sink. Your name is Sam, number 555-0100, you live in Springfield. Answer questions briefly. After 3 exchanges say thanks, goodbye.' }] },
+        model: { provider: 'openai', model: 'gpt-4o-mini', messages: [{ role: 'system', content: 'You are a customer calling a plumber about a leaking kitchen sink. Your name is Sam, number 555-0100, you live in Springfield. Answer each question in a few words. Never ask questions back. When they say the owner will contact you, just say okay thanks.' }] },
         voice: { provider: 'openai', voiceId: 'alloy' },
-        maxDurationSeconds: 75,
+        maxDurationSeconds: 150,
         serverMessages: [],
       },
     }) });
