@@ -21,7 +21,7 @@ const CLAUDE_MODEL = process.env.CLAUDE_MODEL || '';
 const DEMO_NUMBER = '+19067622478';
 const SELF_URL = 'https://www.aileadintel.com/api/demo-line';
 // The assistant that answered the demo line before this existed (Riley).
-const FALLBACK_ASSISTANT_ID = process.env.DEMO_FALLBACK_ASSISTANT_ID || '';
+const FALLBACK_ASSISTANT_ID = process.env.DEMO_FALLBACK_ASSISTANT_ID || 'd3795850-74fc-43b8-ae04-d55ed8ecc315';
 
 const last10 = (n) => String(n || '').replace(/\D/g, '').slice(-10);
 
