@@ -125,7 +125,7 @@
     <div class="form-wrap">
       <div class="eyebrow"><span class="dot"></span> Free build · No card needed</div>
       <h1>Hear your shop's own <em>AI receptionist</em> — before you pay a cent.</h1>
-      <p class="sub">Listen to it answer real calls below. Then give us your business name and number, and we'll build one for <em>your</em> shop and send it to you. Love it? We turn it on. If not, no harm done.</p>
+      <p class="sub">Listen to real calls below. Then type your business name and cell — your AI is ready <em>instantly</em>. Call it from your phone and hear it answer as <em>your</em> shop.</p>
 
       <!-- REAL CALL SAMPLES -->
       <div class="calls" id="calls">
@@ -148,21 +148,21 @@
             <input id="name" name="name" type="text" placeholder="First name" autocomplete="given-name" required />
           </div>
           <div class="field">
-            <label for="phone">Best number to send the demo</label>
+            <label for="phone">Your cell (you'll call the demo from it)</label>
             <input id="phone" name="phone" type="tel" inputmode="tel" placeholder="(555) 123-4567" autocomplete="tel" required />
           </div>
-          <button type="submit" class="submit" id="submitBtn">Build My Free Demo →</button>
+          <button type="submit" class="submit" id="submitBtn">Build My AI Now →</button>
           <div class="err" id="errMsg">Something went off. Please try again.</div>
-          <p class="fine">No spam. No card. We only use your number to send the demo and follow up once.</p>
+          <p class="fine">No spam. No card. Your number is how the demo line knows it's you.</p>
         </form>
       </div>
 
       <div class="how">
         <h3>How it works</h3>
         <div class="steps">
-          <div class="step"><span class="num">1</span><span class="t"><b>You tell us your shop.</b> Name and number — takes 15 seconds.</span></div>
-          <div class="step"><span class="num">2</span><span class="t"><b>We build your AI.</b> It greets callers as your business and captures every lead.</span></div>
-          <div class="step"><span class="num">3</span><span class="t"><b>You hear it, then decide.</b> We text you the demo. Turn it on only if you love it.</span></div>
+          <div class="step"><span class="num">1</span><span class="t"><b>Tell us your shop.</b> Name and cell — takes 15 seconds.</span></div>
+          <div class="step"><span class="num">2</span><span class="t"><b>Your AI is ready instantly.</b> It answers as your business.</span></div>
+          <div class="step"><span class="num">3</span><span class="t"><b>Call it from your phone.</b> Hear it take a job. Turn it on only if you love it.</span></div>
         </div>
       </div>
 
@@ -173,14 +173,14 @@
       </div>
 
       <div class="listen">
-        <a href="tel:+19067622478">Prefer to hear it now? Call the live demo line <strong>(906) 762-2478</strong></a>
+        <a href="tel:+19067622478">Want to hear the general demo first? Call <strong>(906) 762-2478</strong></a>
       </div>
 
       <div class="faq">
         <h3>Questions</h3>
         <details class="q">
           <summary>Is it actually free? <span class="plus">+</span></summary>
-          <div class="a">Yes. Building your demo and sending it to you costs nothing, and we never ask for a card. If you decide to turn it on for real, it's a flat monthly plan — but there's zero obligation to.</div>
+          <div class="a">Yes. Building your demo and calling it costs nothing, and we never ask for a card. If you decide to turn it on for real, it's a flat monthly plan — but there's zero obligation to.</div>
         </details>
         <details class="q">
           <summary>Will it sound like a robot? <span class="plus">+</span></summary>
@@ -188,7 +188,7 @@
         </details>
         <details class="q">
           <summary>Do I have to set anything up? <span class="plus">+</span></summary>
-          <div class="a">No. We build the demo for you. You just listen to it and decide. Nothing to install, no software to learn.</div>
+          <div class="a">No. Your demo is built the moment you hit the button. You just call it and decide. Nothing to install, no software to learn.</div>
         </details>
         <details class="q">
           <summary>What does it actually do on a call? <span class="plus">+</span></summary>
@@ -202,14 +202,15 @@
     </div>
 
     <div class="sticky-cta" id="stickyCta">
-      <button type="button" id="stickyBtn">Build My Free Demo →</button>
+      <button type="button" id="stickyBtn">Build My AI Now →</button>
     </div>
 
     <div class="success" id="successBox">
       <div class="ring">✓</div>
-      <h2>Got it — we're on it.</h2>
-      <p>We'll build your custom AI receptionist and call or text you at the number you gave us — usually within a few hours.</p>
-      <p style="margin-top:14px;">Want to hear one right now? Call <a href="tel:+19067622478" style="color:var(--brand-2);text-decoration:none;font-family:'Geist Mono',monospace;">(906) 762-2478</a></p>
+      <h2>Your AI is ready. Call it now.</h2>
+      <p>Call from the phone you just entered — it'll answer as <strong id="bizName" style="color:var(--text)">your business</strong>. Pretend you're a customer.</p>
+      <a href="tel:+19067622478" class="submit" style="display:block;text-decoration:none;margin:20px 0 10px;">📞 Call my AI — (906) 762-2478</a>
+      <p style="font-size:13px;color:var(--text-faint);">Like it? We'll reach out to turn it on for your real line. $79/mo, 7-day free trial, cancel anytime.</p>
     </div>
   </div>
 
@@ -274,12 +275,12 @@
         });
         if (!res.ok) throw new Error('bad status');
         formWrap.classList.add('hide');
-        successBox.classList.add('show');
+        document.getElementById('bizName').textContent = business; successBox.classList.add('show');
         stickyCta.classList.add('hide');
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } catch (err) {
         btn.disabled = false;
-        btn.textContent = 'Build My Free Demo →';
+        btn.textContent = 'Build My AI Now →';
         errMsg.textContent = 'Something went off — call (906) 762-2478 or try again.';
         errMsg.classList.add('show');
       }
