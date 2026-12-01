@@ -96,7 +96,8 @@ export default async function handler(req, res) {
       assistant_id: assistantId,
       phone_number_id: call.phoneNumberId || null,
       caller_number: customer.number || call.customer?.number || "Unknown",
-      caller_name: customer.name || null,
+      // Prefer the name the caller SAID (Vapi structured extraction) over caller-ID.
+      caller_name: ((message.analysis && message.analysis.structuredData && message.analysis.structuredData.caller_name) || '').trim() || customer.name || null,
       duration_seconds: Math.round(call.duration || message.durationSeconds || 0),
       call_status: call.status || "ended",
       ended_reason: message.endedReason || call.endedReason || "unknown",
