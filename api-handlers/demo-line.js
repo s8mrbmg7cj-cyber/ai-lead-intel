@@ -1,5 +1,6 @@
 import { rateLimit, getClientIp } from '../lib/rate-limit.js';
-import { sendLeadCallAlert } from '../lib/lead-call-alert.js';
+import { sendLeadCallAlert, sendSpokenCall } from '../lib/lead-call-alert.js';
+import { requireAdmin } from '../lib/auth.js';
 // api-handlers/demo-line.js — the INSTANT personal demo on the (906) line.
 //
 // How it works: the demo phone number in Vapi has no fixed assistant; instead
@@ -98,6 +99,19 @@ async function findDemoNumber() {
 
 async function admin(req, res) {
   const action = String(req.query.action || 'status');
+  // Andrew's own "new Facebook lead" phone alert. Admin cookie only; only ever
+  // dials the AI Lead Intel owner's saved cell (slug aileadintel).
+  if (action === 'ownerfblead') {
+    if (!requireAdmin(req, res)) return;
+    const rl2 = rateLimit('ownerfblead', 8, 3600);
+    if (rl2 && rl2.ok === false) return res.status(429).json({ error: 'slow down' });
+    const cr = await fetch(`${SUPABASE_URL}/rest/v1/clients?client_slug=eq.aileadintel&select=forwarding_number,alert_sms_number&limit=1`, { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } });
+    const c = ((await cr.json().catch(() => [])) || [])[0] || {};
+    const n = Math.max(1, Math.min(9, parseInt(req.query.n, 10) || 1));
+    const message = `New AI Lead Intel lead from Facebook. You have ${n} new lead${n > 1 ? 's' : ''}. Open Meta Business Suite, Leads Center, and call them now while they're hot.`;
+    const r = await sendSpokenCall({ to: c.forwarding_number || c.alert_sms_number, from: DEMO_NUMBER, message });
+    return res.status(200).json({ ...r, to_last4: String(c.forwarding_number || c.alert_sms_number || '').replace(/\D/g, '').slice(-4) });
+  }
   if (!['status', 'selftest-result', 'callinfo', 'twiliorec'].includes(action)) {
     const rl = rateLimit('demo-line-admin:' + getClientIp(req), 6, 3600);
     if (rl && rl.ok === false) return res.status(429).json({ error: 'slow down' });
