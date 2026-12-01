@@ -26,6 +26,7 @@ import adminLogin from '../api-handlers/admin-login.js';
 import adminMetrics from '../api-handlers/admin-metrics.js';
 import adminScanner from '../api-handlers/admin-scanner.js';
 import authLinkUser from '../api-handlers/auth-link-user.js';
+import calendar, { calendarOauth } from '../api-handlers/calendar.js';
 import createPaymentLink from '../api-handlers/create-payment-link.js';
 import demoLine from '../api-handlers/demo-line.js';
 import dispatchLeads from '../api-handlers/dispatch-leads.js';
@@ -57,6 +58,8 @@ const routes = {
   'admin-metrics': adminMetrics,
   'admin-scanner': adminScanner,
   'auth-link-user': authLinkUser,
+  'calendar': calendar,
+  'calendar-oauth': calendarOauth,
   'create-payment-link': createPaymentLink,
   'demo-line': demoLine,
   'dispatch-leads': dispatchLeads,

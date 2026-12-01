@@ -17,6 +17,7 @@
 // If STRIPE_WEBHOOK_SECRET is unset, signature verification is SKIPPED (with a
 // warning) so you can do an initial test — set it before real customers.
 
+import { connectUrl } from '../lib/calendar-booking.js';
 import crypto from 'crypto';
 
 // Stripe signature verification needs the RAW request body, so turn off
@@ -450,7 +451,7 @@ async function autoProvisionStarter(client) {
     console.log('[stripe-webhook] ✅ starter provisioned:', client.client_slug, number);
     await sendStarterLiveEmail(client, number);
     // Tell Andrew it worked, so he can test-call the new client right away.
-    await alertOwnerStarterProblem(`NEW CLIENT LIVE: ${client.business_name || client.client_slug} paid and their AI is on ${number}. Test-call it now.`, 'New client live');
+    await alertOwnerStarterProblem(`NEW CLIENT LIVE: ${client.business_name || client.client_slug} paid and their AI is on ${number}. Test-call it now. Calendar connect link for them: ${connectUrl(client.client_slug || '')}`, 'New client live');
   } else {
     await alertOwnerStarterProblem(
       `URGENT: Starter client ${client.business_name || client.client_slug} PAID but auto-provisioning FAILED` +
@@ -492,6 +493,9 @@ async function sendStarterLiveEmail(client, number) {
           `After dialing, call your business number from another phone — your AI should pick up.`,
           ``,
           `Or skip forwarding entirely and use ${pretty} as your business line on Google, your website, and your cards.`,
+          ``,
+          `📅 Want your AI to book jobs straight onto your calendar? Connect your Google Calendar (one tap): ${connectUrl(client.client_slug || '')}`,
+          `It only offers open times (Mon–Fri 8am–5pm by default) and every booking lands on your calendar with the customer's name, number, address and job.`,
           ``,
           `Manage or cancel your subscription anytime at: https://aileadintel.com/account`,
           `(First time? Create your login here: https://aileadintel.com/create-password?plan=${(client.plan || "starter").toLowerCase()}&slug=${client.client_slug || ''}&email=${encodeURIComponent(to)})`,

@@ -564,6 +564,17 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
       </div>
     </div>
   </div>
+  <div class="alerts-card" id="cal-card" style="display:none;">
+    <div class="alerts-head">
+      <div class="alerts-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+      <div>
+        <div class="alerts-eyebrow">Calendar Booking</div>
+        <div class="alerts-title" id="cal-title">Let your AI book jobs onto your calendar</div>
+      </div>
+    </div>
+    <div class="alerts-desc" id="cal-desc">Connect your Google Calendar and your AI receptionist offers callers your open times and books the job — name, number, address and what they need, right on the event. It only offers open slots (Mon–Fri 8am–5pm by default).</div>
+    <a class="alerts-open-link" id="cal-link" href="#" style="font-size:15px;font-weight:700;">Connect Google Calendar &rarr;</a>
+  </div>
   <div class="alerts-card" id="alerts-card" style="display:none;">
     <div class="alerts-head">
       <div class="alerts-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
@@ -1050,6 +1061,27 @@ async function init() {
       window.location.assign('/sign-in');
     });
   }
+
+
+  // Calendar booking card (api-handlers/calendar.js?action=mylink).
+  fetch('/api/calendar?action=mylink', { headers: { Authorization: 'Bearer ' + session.access_token } })
+    .then(r => r.ok ? r.json() : null)
+    .then(j => {
+      if (!j) return;
+      const card = document.getElementById('cal-card');
+      const link = document.getElementById('cal-link');
+      if (!card || !link) return;
+      if (j.connected) {
+        document.getElementById('cal-title').textContent = 'Calendar connected ✅';
+        document.getElementById('cal-desc').textContent = 'Your AI is booking jobs onto ' + (j.email || 'your Google Calendar') + '. Each booking shows the customer\'s name, number, address and job.';
+        link.textContent = 'Disconnect calendar';
+        link.href = j.disconnect_url;
+        link.style.fontSize = '13px';
+      } else {
+        link.href = j.connect_url;
+      }
+      card.style.display = '';
+    }).catch(() => {});
 
   const slug = getSlugFromUrl();
   let client = null;

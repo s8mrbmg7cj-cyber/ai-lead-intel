@@ -17,6 +17,7 @@
 //      ANTHROPIC_API_KEY (optional — enables reading the client's website).
 
 import { scanBusinessSite } from '../lib/site-scan.js';
+import { bookingPrompt, bookingTools } from '../lib/calendar-booking.js';
 
 // No hardcoded fallback here. There used to be one, naming the project
 // that was deleted in Oct 2026 — so a missing SUPABASE_URL would quietly
@@ -221,6 +222,8 @@ function buildSystemPrompt(c) {
         + 'give them this number: ' + callback + ' — just say it, do not try to connect them.';
     }
   }
+  // Calendar booking (owner connected Google Calendar → clients.booking_enabled).
+  if (c.booking_enabled === true) prompt += bookingPrompt();
   prompt += '\n\n# DISCLOSURE\n'
     + 'If the caller directly asks whether you are a person, tell them you are an AI assistant. '
     + 'Never claim or imply that you are a human.';
@@ -375,6 +378,8 @@ function buildAssistantPayload(client) {
             service_requested: { type: 'string', description: 'The specific service or reason for the call in a few words, e.g. "Toilet installation".' },
             address: { type: 'string', description: 'The service address or location the caller gave, or empty string.' },
             urgency: { type: 'string', description: 'How urgent the request is: one of emergency, soon, flexible, or unknown.' },
+            appointment: { type: 'string', description: 'If an appointment was successfully booked on the call (book_appointment returned BOOKED), the day and time exactly as confirmed, e.g. "Tuesday, December 2 at 9 AM". Otherwise empty string.' },
+            preferred_time: { type: 'string', description: 'When the caller said they would like someone to come out or call back (e.g. "Tuesday morning"), or empty string.' },
           },
         },
       },
@@ -432,6 +437,11 @@ function buildAssistantPayload(client) {
         ],
       },
     ];
+  }
+
+  // ── Calendar booking tools ──
+  if (client.booking_enabled === true && client.client_slug) {
+    payload.model.tools = (payload.model.tools || []).concat(bookingTools(client.client_slug, VAPI_WEBHOOK_SECRET));
   }
 
   return payload;

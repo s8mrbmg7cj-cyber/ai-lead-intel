@@ -172,7 +172,10 @@ export default async function handler(req, res) {
         const leadName = (structured.caller_name || callData.caller_name || "").trim();
         const need = (structured.service_requested || "").trim() ||
           (callData.summary || "").trim().split(/(?<=[.!?])\s/)[0] || "";
-        await sendLeadCallAlert({ client, leadName, callbackNumber: bestNumber, need, hot: leadAnalysis.score === "HOT" });
+        const appt = (structured.appointment || "").trim();
+        const pref = (structured.preferred_time || "").trim();
+        const needFull = need + (appt ? `. Booked on your calendar for ${appt}` : pref ? `. They'd like ${pref}` : "");
+        await sendLeadCallAlert({ client, leadName, callbackNumber: bestNumber, need: needFull, hot: leadAnalysis.score === "HOT" });
       }
     } catch (e) { console.error("CALL ALERT ERROR:", e.message); }
 
@@ -518,6 +521,8 @@ async function sendClientEmail({ client, callData, leadAnalysis, structured = {}
             ${row("Phone", `<a href="tel:${escapeHtml(bestNumber)}" style="color:#c2410c;text-decoration:none;">${escapeHtml(phonePretty)}</a>`)}
             ${emailFound ? row("Email", escapeHtml(emailFound)) : ""}
             ${address ? row("Address", escapeHtml(address)) : ""}
+            ${(structured.appointment || "").trim() ? row("📅 Booked", escapeHtml(structured.appointment.trim()) + " (on your calendar)") : ""}
+            ${!(structured.appointment || "").trim() && (structured.preferred_time || "").trim() ? row("Wants", escapeHtml(structured.preferred_time.trim())) : ""}
             ${row("Call Duration", escapeHtml(duration))}
             ${row("Outcome", escapeHtml(outcome))}
           </table>
