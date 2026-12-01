@@ -281,6 +281,9 @@ export default async function handler(req, res) {
       const stats = aggregateStats(calls);
 
       console.log(`[send-report] 📊 ${client.client_slug}: ${stats.totalCalls} calls, ${stats.leadsCaptured} leads`);
+      // A "0 leads this month" email only reminds an owner to cancel. Skip it;
+      // they hear from us the moment a real call comes in.
+      if (stats.totalCalls === 0) { console.log(`[send-report] ⏭️ ${client.client_slug}: 0 calls — not sending`); skipped++; continue; }
 
       // Send email
       const businessName = client.business_name || "your business";
