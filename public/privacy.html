@@ -88,6 +88,16 @@ footer a:hover { color:var(--brand); }
   <h2>Call recording and transcription</h2>
   <p>Calls handled by the AI receptionist are transcribed to text so we can deliver summaries; we do not store audio recordings of calls. Our AI identifies itself as an AI assistant when callers ask. If you connect your business line to our service, you are responsible for complying with the call consent and disclosure laws that apply to your business and your callers' locations.</p>
 
+  <h2>Google Calendar data</h2>
+  <p>If a business owner chooses to connect their Google Calendar, AI Lead Intel requests only two permissions: <strong>see your free/busy availability</strong> (calendar.freebusy) and <strong>create and edit events</strong> (calendar.events). We use them for one purpose: while the AI receptionist is on a call, it checks which times are open during the business's working hours and, when the caller agrees to a time, creates an appointment event containing the caller's name, phone number, service address and the job they described.</p>
+  <ul>
+    <li>We do not read, copy or store the titles, details or attendees of your existing events — only whether a time slot is busy or free.</li>
+    <li>We store an encrypted-in-transit OAuth refresh token, the connected Google account's email address and the calendar's time zone, so bookings keep working. Nothing else from your Google account is stored.</li>
+    <li>Google user data is never sold, never used for advertising, never used to train AI models, and never shared with anyone except as needed to provide this booking feature.</li>
+    <li>You can disconnect at any time from your dashboard (which deletes the stored token), or revoke access at <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</li>
+  </ul>
+  <p>AI Lead Intel's use and transfer to any other app of information received from Google APIs will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+
   <h2>Data retention</h2>
   <p>We keep account and call data while your subscription is active so your dashboard and history work. If you cancel, we may retain records as needed for legal, billing, and dispute purposes. You can request deletion of your data by emailing us.</p>
 
