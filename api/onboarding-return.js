@@ -304,6 +304,8 @@ async function autoProvisionStarter(client, supabaseUrl, sbAuthHeaders, baseUrl)
   if (number) {
     console.log("[stripe-return] ✅ starter provisioned:", client.client_slug, number);
     await sendStarterLiveEmail(client, number);
+    // Tell Andrew it worked, so he can test-call the new client right away.
+    await alertOwnerStarterProblem(`NEW CLIENT LIVE: ${client.business_name || client.client_slug} paid and their AI is on ${number}. Test-call it now.`, "New client live");
   } else {
     await alertOwnerStarterProblem(
       `URGENT: Starter client ${client.business_name || client.client_slug} PAID but auto-provisioning FAILED` +
@@ -362,13 +364,13 @@ async function sendStarterLiveEmail(client, number) {
 }
 
 // Urgent owner alert (push + email) when a paid Starter could not be provisioned.
-async function alertOwnerStarterProblem(message) {
+async function alertOwnerStarterProblem(message, subject) {
   const topic = process.env.NTFY_TOPIC;
   if (topic) {
     try {
       await fetch(`https://ntfy.sh/${topic}`, {
         method: "POST",
-        headers: { Title: "Starter provisioning problem", Priority: "urgent", Tags: "rotating_light" },
+        headers: { Title: subject || "Starter provisioning problem", Priority: "urgent", Tags: "rotating_light" },
         body: message,
       });
     } catch (e) { console.error("[stripe-return] ntfy alert failed:", e.message); }
@@ -383,7 +385,7 @@ async function alertOwnerStarterProblem(message) {
         body: JSON.stringify({
           from: "AI Lead Intel <hello@aileadintel.com>",
           to: [to],
-          subject: "URGENT: Starter provisioning failed",
+          subject: subject || "URGENT: Starter provisioning failed",
           text: message,
         }),
       });
