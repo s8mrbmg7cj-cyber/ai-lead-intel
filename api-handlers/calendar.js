@@ -12,6 +12,7 @@ import {
   GOOGLE_SCOPES, OAUTH_REDIRECT, PUBLIC_BASE_URL, verifySlug, signSlug, connectUrl, sb,
   loadCalendar, accessToken, calendarTimeZone, parseDay, findSlots, bookSlot, spokenSlot,
 } from '../lib/calendar-booking.js';
+import { requireAdmin } from '../lib/auth.js';
 
 const SUPABASE_URL = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || '';
 const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_GI1rZV3MZvCdL5Lvz9NNfA_bTjQQSbY';
@@ -176,6 +177,17 @@ export default async function calendar(req, res) {
     return res.status(200).json({
       connected: !!cal, email: cal ? cal.google_email : '', connect_url: connectUrl(row.client_slug),
       disconnect_url: `${PUBLIC_BASE_URL}/api/calendar?action=disconnect&slug=${encodeURIComponent(row.client_slug)}&sig=${signSlug(row.client_slug)}`,
+    });
+  }
+
+  // Andrew (admin cookie) → a client's connect link + status, for setup/testing.
+  if (action === 'adminlink') {
+    if (!requireAdmin(req, res)) return;
+    if (!slug) return res.status(400).json({ error: 'slug required' });
+    const cal = await loadCalendar(slug);
+    return res.status(200).json({
+      slug, connected: !!cal, email: cal ? cal.google_email : '', connect_url: connectUrl(slug),
+      test_url: `${PUBLIC_BASE_URL}/api/calendar?action=test&slug=${encodeURIComponent(slug)}&sig=${signSlug(slug)}`,
     });
   }
 
