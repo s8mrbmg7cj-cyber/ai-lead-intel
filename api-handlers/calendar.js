@@ -9,7 +9,7 @@
 // See lib/calendar-booking.js for the whole design.
 
 import {
-  GOOGLE_SCOPES, OAUTH_REDIRECT, PUBLIC_BASE_URL, verifySlug, signSlug, connectUrl, sb,
+  GOOGLE_SCOPES, OAUTH_REDIRECT, toolServerUrl, PUBLIC_BASE_URL, verifySlug, signSlug, connectUrl, sb,
   loadCalendar, accessToken, calendarTimeZone, parseDay, findSlots, bookSlot, spokenSlot,
 } from '../lib/calendar-booking.js';
 import { requireAdmin } from '../lib/auth.js';
@@ -188,6 +188,7 @@ export default async function calendar(req, res) {
     return res.status(200).json({
       slug, connected: !!cal, email: cal ? cal.google_email : '', connect_url: connectUrl(slug),
       test_url: `${PUBLIC_BASE_URL}/api/calendar?action=test&slug=${encodeURIComponent(slug)}&sig=${signSlug(slug)}`,
+      tool_url: toolServerUrl(slug),
     });
   }
 
