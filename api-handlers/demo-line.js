@@ -1,4 +1,5 @@
 import { rateLimit, getClientIp } from '../lib/rate-limit.js';
+import { sendLeadCallAlert } from '../lib/lead-call-alert.js';
 // api-handlers/demo-line.js — the INSTANT personal demo on the (906) line.
 //
 // How it works: the demo phone number in Vapi has no fixed assistant; instead
@@ -196,6 +197,18 @@ async function admin(req, res) {
     const r = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Calls.json`, { method: 'POST', headers: { Authorization: auth, 'Content-Type': 'application/x-www-form-urlencoded' }, body: form });
     const j = await r.json().catch(() => ({}));
     return res.status(r.ok ? 200 : 500).json(r.ok ? { started: true, sid: j.sid, from: FROM } : { error: j.message || r.status, from: FROM });
+  }
+  if (action === 'alertcalltest') {
+    // Fires the real owner lead-alert CALL for one client, with a sample lead.
+    // Only ever dials that client's own saved owner number. Rate-limited above.
+    const slug = String(req.query.slug || '');
+    if (!slug) return res.status(400).json({ error: 'slug required' });
+    const cr = await fetch(`${SUPABASE_URL}/rest/v1/clients?client_slug=eq.${encodeURIComponent(slug)}&select=business_name,transfer_primary,alert_sms_number,twilio_number,call_alerts&limit=1`, { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } });
+    const c = ((await cr.json().catch(() => [])) || [])[0];
+    if (!c) return res.status(404).json({ error: 'no client' });
+    if (!c.twilio_number) c.twilio_number = DEMO_NUMBER;
+    const r = await sendLeadCallAlert({ client: c, leadName: 'Sarah (test)', callbackNumber: '8015550142', need: 'Furnace stopped working, wants someone out tonight.', hot: true });
+    return res.status(200).json({ ...r, to_last4: String(c.transfer_primary || c.alert_sms_number || '').replace(/\D/g, '').slice(-4) });
   }
   if (action === 'callinfo') {
     const id = String(req.query.id || '');

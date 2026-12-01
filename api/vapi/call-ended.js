@@ -3,6 +3,7 @@ export const config = {
 };
 import crypto from "crypto";
 import { chargeOverage, overageRateCents, BLOCK_MINUTES } from "../../lib/stripe-overage.js";
+import { sendLeadCallAlert } from "../../lib/lead-call-alert.js";
 
 // ─────────────────────────────────────────────
 // VERIFY THE REQUEST IS REALLY FROM VAPI
@@ -156,6 +157,24 @@ export default async function handler(req, res) {
     // Best-effort: never blocks or fails the webhook.
 
     await sendLeadTextAlert({ client, callData, leadAnalysis, structured });
+
+    // ─────────────────────────────────────────────
+    // PHONE-CALL LEAD ALERT (owner's cell) — 2026-11-30
+    // ─────────────────────────────────────────────
+    // Texts are carrier-blocked until A2P approval; a voice call needs no
+    // registration. Skip hang-ups/robocalls (<15s) and calls the AI already
+    // transferred live to the owner.
+    try {
+      const ended = String(callData.ended_reason || "").toLowerCase();
+      const realLead = (callData.duration_seconds || 0) >= 15 && !ended.includes("forward") && !ended.includes("transfer");
+      if (realLead) {
+        const bestNumber = (structured.callback_number || "").trim() || callData.caller_number || "";
+        const leadName = (structured.caller_name || callData.caller_name || "").trim();
+        const need = (structured.service_requested || "").trim() ||
+          (callData.summary || "").trim().split(/(?<=[.!?])\s/)[0] || "";
+        await sendLeadCallAlert({ client, leadName, callbackNumber: bestNumber, need, hot: leadAnalysis.score === "HOT" });
+      }
+    } catch (e) { console.error("CALL ALERT ERROR:", e.message); }
 
     return res.status(200).json({
       success: true,
