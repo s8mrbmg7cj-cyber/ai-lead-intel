@@ -203,12 +203,12 @@ async function admin(req, res) {
     // Only ever dials that client's own saved owner number. Rate-limited above.
     const slug = String(req.query.slug || '');
     if (!slug) return res.status(400).json({ error: 'slug required' });
-    const cr = await fetch(`${SUPABASE_URL}/rest/v1/clients?client_slug=eq.${encodeURIComponent(slug)}&select=business_name,transfer_primary,alert_sms_number,twilio_number,call_alerts&limit=1`, { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } });
+    const cr = await fetch(`${SUPABASE_URL}/rest/v1/clients?client_slug=eq.${encodeURIComponent(slug)}&select=business_name,forwarding_number,alert_sms_number,twilio_number&limit=1`, { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } });
     const c = ((await cr.json().catch(() => [])) || [])[0];
     if (!c) return res.status(404).json({ error: 'no client' });
     if (!c.twilio_number) c.twilio_number = DEMO_NUMBER;
     const r = await sendLeadCallAlert({ client: c, leadName: 'Sarah (test)', callbackNumber: '8015550142', need: 'Furnace stopped working, wants someone out tonight.', hot: true });
-    return res.status(200).json({ ...r, to_last4: String(c.transfer_primary || c.alert_sms_number || '').replace(/\D/g, '').slice(-4) });
+    return res.status(200).json({ ...r, to_last4: String(c.forwarding_number || c.alert_sms_number || '').replace(/\D/g, '').slice(-4) });
   }
   if (action === 'callinfo') {
     const id = String(req.query.id || '');
