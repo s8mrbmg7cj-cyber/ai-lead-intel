@@ -91,9 +91,10 @@ export async function calendarOauth(req, res) {
     const rebuilt = client && client.vapi_assistant_id ? await rebuildAssistant(slug) : { ok: true, skipped: 'no assistant yet' };
     console.log('[calendar] connected', slug, email, tz, 'rebuild:', rebuilt.ok, rebuilt.error || '');
     return page(res, 200, '✅ Calendar connected',
-      `<p>Your AI receptionist can now book jobs straight onto <b>${email || 'your Google Calendar'}</b> (${tz}).</p>
-       <p>It only offers open times Monday–Friday, 8am–5pm, one hour each, at least 2 hours out. Want different hours? Just reply to your setup email.</p>
-       <p>Every booking shows up as a calendar event with the customer's name, number, address and job.</p>`);
+      `<p>You're done. Your AI now books jobs straight onto <b>${email || 'your Google Calendar'}</b>.</p>
+       <p>It only offers your open times — Monday–Friday, 8am–5pm, 1-hour slots — and every booking lands on your calendar with the customer's name, number, address and job.</p>
+       <p style="font-size:13px">Want different hours? Email <a href="mailto:hello@aileadintel.com">hello@aileadintel.com</a>.</p>
+       <a href="${PUBLIC_BASE_URL}/dashboard/${encodeURIComponent(slug)}" style="display:block;text-align:center;margin-top:18px;padding:13px;border-radius:12px;background:linear-gradient(135deg,#ff6a00,#ff9a00);color:#fff;font-weight:700;text-decoration:none">Go to my dashboard →</a>`);
   } catch (e) {
     console.error('[calendar] oauth error', slug, e.message);
     return page(res, 500, 'Something went wrong', `<p>We couldn't finish connecting your calendar (${String(e.message).replace(/[<>&]/g, '')}). <a href="${connectUrl(slug)}">Try again</a>.</p>`);
@@ -170,7 +171,8 @@ export default async function calendar(req, res) {
   if (action === 'mylink') {
     const user = await userFromBearer(req);
     if (!user || !user.id) return res.status(401).json({ error: 'not signed in' });
-    const r = await sb(`clients?owner_user_id=eq.${encodeURIComponent(user.id)}&select=client_slug,booking_enabled&limit=1`);
+    const want = String(q.slug || '');
+    const r = await sb(`clients?owner_user_id=eq.${encodeURIComponent(user.id)}${want ? `&client_slug=eq.${encodeURIComponent(want)}` : ''}&select=client_slug,booking_enabled&limit=1`);
     const row = r.ok ? (await r.json().catch(() => []))[0] : null;
     if (!row) return res.status(404).json({ error: 'no client' });
     const cal = await loadCalendar(row.client_slug);

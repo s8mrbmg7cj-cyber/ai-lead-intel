@@ -149,6 +149,22 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 .status-banner-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
 .status-banner-sub { font-size: 12.5px; color: var(--text-dim); line-height: 1.5; }
 .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+.setup-card { background: var(--surface); border:1px solid var(--brand-line); border-radius:14px; padding:18px 20px; margin-bottom:20px; }
+.setup-head { display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:10px; }
+.setup-title { font-size:16px; font-weight:700; color:var(--text); }
+.setup-count { font-family:'Geist Mono',monospace; font-size:11px; color:var(--brand); letter-spacing:0.1em; text-transform:uppercase; font-weight:700; }
+.setup-bar { height:6px; border-radius:99px; background:rgba(255,255,255,0.06); overflow:hidden; margin-bottom:12px; }
+.setup-bar span { display:block; height:100%; background:linear-gradient(90deg,var(--brand),var(--brand-2)); border-radius:99px; transition:width .4s; }
+.setup-item { display:flex; align-items:center; gap:12px; padding:11px 0; border-top:1px solid var(--border); text-decoration:none; color:inherit; }
+.setup-item:first-of-type { border-top:none; }
+.setup-dot { flex:0 0 24px; height:24px; border-radius:50%; border:2px solid var(--brand-line); display:flex; align-items:center; justify-content:center; color:#fff; font-size:13px; font-weight:700; }
+.setup-item.done .setup-dot { background:#22c55e; border-color:#22c55e; }
+.setup-text { flex:1; min-width:0; }
+.setup-text b { display:block; font-size:14.5px; color:var(--text); font-weight:600; }
+.setup-text small { display:block; font-size:12.5px; color:var(--text-dim); margin-top:2px; line-height:1.4; }
+.setup-item.done .setup-text b { color:var(--text-dim); text-decoration:line-through; }
+.setup-go { flex-shrink:0; font-size:13px; font-weight:700; color:var(--brand); white-space:nowrap; }
+.setup-item.done .setup-go { display:none; }
 .ai-number-card { display:flex; align-items:center; justify-content:space-between; gap:14px; background: linear-gradient(135deg, var(--brand-tint), transparent 70%), var(--surface); border:1px solid var(--brand-line); border-radius:14px; padding:18px 20px; margin-bottom:20px; flex-wrap:wrap; }
 .ai-number-left { min-width:0; }
 .ai-number-label { font-family:'Geist Mono',monospace; font-size:10px; color:var(--brand); letter-spacing:0.14em; text-transform:uppercase; font-weight:700; margin-bottom:6px; }
@@ -378,6 +394,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   gtag('config', 'AW-18217723734');
 </script>
   <script src="/supabase-config.js"></script>
+  <script src="/js/calendar-card.js"></script>
 </head>
 <body>
 <nav class="topnav">
@@ -483,10 +500,17 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     </div>
     <div class="status-banner-text">
       <div class="status-banner-title">Your AI receptionist is active and ready to answer calls.</div>
-      <div class="status-banner-sub">Every call routed to your AI is being captured. Summaries are emailed automatically.</div>
+      <div class="status-banner-sub">Every lead rings your phone the second the call ends, and a full summary lands in your email.</div>
     </div>
   </div>
   <div id="billing-section"></div>
+  <div class="setup-card" id="setup-card" style="display:none;">
+    <div class="setup-head"><div class="setup-title">Get the most out of your AI</div><div class="setup-count" id="setup-count">0 of 3 done</div></div>
+    <div class="setup-bar"><span id="setup-bar" style="width:0%"></span></div>
+    <a class="setup-item" id="setup-test" href="#"><div class="setup-dot">1</div><div class="setup-text"><b>Call your AI to test it</b><small>Pretend to be a customer — your phone rings with the lead when you hang up.</small></div><div class="setup-go">Call now →</div></a>
+    <a class="setup-item" id="setup-forward" href="/phone-setup"><div class="setup-dot">2</div><div class="setup-text"><b>Send your business calls to the AI</b><small>Dial one short code on your phone — takes 2 minutes.</small></div><div class="setup-go">Show me →</div></a>
+    <a class="setup-item" id="setup-cal" href="#cal-slot"><div class="setup-dot">3</div><div class="setup-text"><b>Let it book jobs on your calendar</b><small>Connect Google Calendar in one tap — optional.</small></div><div class="setup-go">Connect →</div></a>
+  </div>
   <div class="ai-number-card" id="ai-number-card" style="display:none;">
     <div class="ai-number-left">
       <div class="ai-number-label">Your AI receptionist number</div>
@@ -564,17 +588,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
       </div>
     </div>
   </div>
-  <div class="alerts-card" id="cal-card" style="display:none;">
-    <div class="alerts-head">
-      <div class="alerts-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
-      <div>
-        <div class="alerts-eyebrow">Calendar Booking</div>
-        <div class="alerts-title" id="cal-title">Let your AI book jobs onto your calendar</div>
-      </div>
-    </div>
-    <div class="alerts-desc" id="cal-desc">Connect your Google Calendar and your AI receptionist offers callers your open times and books the job — name, number, address and what they need, right on the event. It only offers open slots (Mon–Fri 8am–5pm by default).</div>
-    <a class="alerts-open-link" id="cal-link" href="#" style="font-size:15px;font-weight:700;">Connect Google Calendar &rarr;</a>
-  </div>
+  <div id="cal-slot"></div>
   <div class="alerts-card" id="alerts-card" style="display:none;">
     <div class="alerts-head">
       <div class="alerts-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
@@ -1063,25 +1077,8 @@ async function init() {
   }
 
 
-  // Calendar booking card (api-handlers/calendar.js?action=mylink).
-  fetch('/api/calendar?action=mylink', { headers: { Authorization: 'Bearer ' + session.access_token } })
-    .then(r => r.ok ? r.json() : null)
-    .then(j => {
-      if (!j) return;
-      const card = document.getElementById('cal-card');
-      const link = document.getElementById('cal-link');
-      if (!card || !link) return;
-      if (j.connected) {
-        document.getElementById('cal-title').textContent = 'Calendar connected ✅';
-        document.getElementById('cal-desc').textContent = 'Your AI is booking jobs onto ' + (j.email || 'your Google Calendar') + '. Each booking shows the customer\'s name, number, address and job.';
-        link.textContent = 'Disconnect calendar';
-        link.href = j.disconnect_url;
-        link.style.fontSize = '13px';
-      } else {
-        link.href = j.connect_url;
-      }
-      card.style.display = '';
-    }).catch(() => {});
+  // Calendar booking card — shared widget (public/js/calendar-card.js).
+  if (window.AILCalendarCard) window.AILCalendarCard.mount(document.getElementById('cal-slot'), { token: session.access_token, slug: getSlugFromUrl() });
 
   const slug = getSlugFromUrl();
   let client = null;
@@ -1166,6 +1163,35 @@ async function init() {
   if (callsError) console.error('[dashboard] calls fetch error:', callsError);
 
   renderDashboard(client, calls || []);
+  renderSetupChecklist(client, calls || []);
+}
+
+// "Get the most out of your AI" checklist — test call, forwarding, calendar.
+function renderSetupChecklist(client, calls) {
+  const card = document.getElementById('setup-card');
+  if (!card) return;
+  const num = client.twilio_number || '';
+  const steps = [
+    { el: 'setup-test', done: (calls || []).length > 0 },
+    { el: 'setup-forward', done: !!client.phone_setup_method },
+    { el: 'setup-cal', done: client.booking_enabled === true },
+  ];
+  const t = document.getElementById('setup-test');
+  if (t && num) t.href = 'tel:' + num;
+  const f = document.getElementById('setup-forward');
+  if (f && client.client_slug) f.href = '/phone-setup?slug=' + encodeURIComponent(client.client_slug);
+  let n = 0;
+  steps.forEach((st, i) => {
+    const el = document.getElementById(st.el);
+    if (!el) return;
+    el.classList.toggle('done', st.done);
+    el.querySelector('.setup-dot').textContent = st.done ? '✓' : String(i + 1);
+    if (st.done) n++;
+  });
+  if (n === steps.length) { card.style.display = 'none'; return; }
+  document.getElementById('setup-count').textContent = n + ' of ' + steps.length + ' done';
+  document.getElementById('setup-bar').style.width = Math.round((n / steps.length) * 100) + '%';
+  card.style.display = '';
 }
 
 init();

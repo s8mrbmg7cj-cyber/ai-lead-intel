@@ -123,6 +123,7 @@ h1.title .accent{font-family:'Instrument Serif',serif;font-style:italic;font-wei
   gtag('config', 'AW-18217723734');
 </script>
   <script src="/supabase-config.js"></script>
+  <script src="/js/calendar-card.js"></script>
 </head>
 <body>
 <nav class="topnav">
@@ -210,6 +211,8 @@ h1.title .accent{font-family:'Instrument Serif',serif;font-style:italic;font-wei
     <div id="faq"></div>
   </div>
 
+  <div class="cal-slot"></div>
+
   <div class="confirm-row">
     <label class="confirm-check" for="confirm-1">
       <input type="checkbox" id="confirm-1" />
@@ -251,6 +254,7 @@ h1.title .accent{font-family:'Instrument Serif',serif;font-style:italic;font-wei
     <p>The second a call ends, <b>your cell rings from your AI number</b> and a voice reads you the caller's <b>name, what they need, and their callback number (twice)</b> — like your receptionist handing you the lead. Miss it and it's left as a voicemail.</p>
     <p>We call your <b>transfer number</b> (<span class="notify-phone-slot">the mobile you entered at signup</span>). We also email a <b>full summary and transcript</b> to <b class="notify-email-slot">the email you signed up with</b> as a backup — so nothing ever slips through.</p>
   </div>
+  <div class="cal-slot"></div>
   <div class="card">
     <div class="card-eyebrow">Put your number to work</div>
     <h2>Add it everywhere customers find you.</h2>
@@ -461,6 +465,8 @@ h1.title .accent{font-family:'Instrument Serif',serif;font-style:italic;font-wei
       if(data&&data[0]){ CLIENT=data[0]; SLUG=CLIENT.client_slug; }
     }
     if(!CLIENT){ location.replace('/dashboard'); return; }
+    // Calendar booking card (public/js/calendar-card.js) in both views.
+    if(window.AILCalendarCard) document.querySelectorAll('.cal-slot').forEach(el=>window.AILCalendarCard.mount(el,{token:session.access_token,slug:SLUG}));
 
     const aiNum=CLIENT.twilio_number||'';
     const disp=aiNum?fmt(aiNum):'Being assigned — updates automatically…';
