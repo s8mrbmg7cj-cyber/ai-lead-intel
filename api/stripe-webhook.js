@@ -201,15 +201,17 @@ export default async function handler(req, res) {
       // provisioned even if they closed the browser and never returned. The
       // provision lock + idempotency make this safe alongside the identical
       // hook in onboarding-return.js.
-      if ((client.plan || '').toLowerCase() === 'starter') {
-        try { await autoProvisionStarter({ ...client, payment_external_id: subscriptionId || client.payment_external_id }); }
-        catch (e) { console.error('[stripe-webhook] auto-provision error:', e.message); }
-      }
-      // Every other plan sets up through the emailed link (create password →
-      // /setup → provision). The browser return trip sends that email too, but
+      // 2026-11-30: every signup is plan "pro" now, and Andrew promises leads
+      // "we set it up for you" — so EVERY paid client goes live right here,
+      // not only Starter. /setup later just refreshes the same assistant
+      // (provision reuses the client's number; the lock stops double runs).
+      try { await autoProvisionStarter({ ...client, payment_external_id: subscriptionId || client.payment_external_id }); }
+      catch (e) { console.error('[stripe-webhook] auto-provision error:', e.message); }
+      // Non-Starter plans also get the setup email (create password → /setup
+      // to tweak greeting/voice). The browser return trip sends that email too, but
       // if the customer closes the tab after paying, this is the only sender.
       // send-setup-email dedups on setup_email_sent, so double-sends can't happen.
-      else if (client.client_slug && process.env.SUPABASE_WEBHOOK_SECRET) {
+      if ((client.plan || '').toLowerCase() !== 'starter' && client.client_slug && process.env.SUPABASE_WEBHOOK_SECRET) {
         try {
           const er = await fetch('https://www.aileadintel.com/api/send-setup-email', {
             method: 'POST',
@@ -490,7 +492,7 @@ async function sendStarterLiveEmail(client, number) {
           `Or skip forwarding entirely and use ${pretty} as your business line on Google, your website, and your cards.`,
           ``,
           `Manage or cancel your subscription anytime at: https://aileadintel.com/account`,
-          `(First time? Create your login here: https://aileadintel.com/create-password?plan=starter&slug=${client.client_slug || ''}&email=${encodeURIComponent(to)})`,
+          `(First time? Create your login here: https://aileadintel.com/create-password?plan=${(client.plan || "starter").toLowerCase()}&slug=${client.client_slug || ''}&email=${encodeURIComponent(to)})`,
           ``,
           `Questions or want a hand? Just reply to this email.`,
           ``,

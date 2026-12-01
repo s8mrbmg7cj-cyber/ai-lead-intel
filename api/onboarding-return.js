@@ -199,7 +199,8 @@ export default async function handler(req, res) {
     // ── STARTER AUTO-PROVISION ──
     // Starter never visits /setup, so provision the number + AI right here on
     // a confident paid match, then email the customer their number.
-    if (client && client.client_slug && confidentMatch && planLower === "starter") {
+    // 2026-11-30: all plans (every signup is "pro" now) go live on payment.
+    if (client && client.client_slug && confidentMatch) {
       try {
         await autoProvisionStarter(client, supabaseUrl, headers, baseUrl);
       } catch (e) {
@@ -346,7 +347,7 @@ async function sendStarterLiveEmail(client, number) {
           `Or skip forwarding entirely and use ${pretty} as your business line on Google, your website, and your cards.`,
           ``,
           `Manage or cancel your subscription anytime at: https://aileadintel.com/account`,
-          `(First time? Create your login here: https://aileadintel.com/create-password?plan=starter&slug=${client.client_slug || ""}&email=${encodeURIComponent(to)})`,
+          `(First time? Create your login here: https://aileadintel.com/create-password?plan=${(client.plan || "starter").toLowerCase()}&slug=${client.client_slug || ""}&email=${encodeURIComponent(to)})`,
           ``,
           `Questions or want a hand? Just reply to this email.`,
           ``,
