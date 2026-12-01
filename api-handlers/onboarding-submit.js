@@ -389,7 +389,9 @@ export default async function handler(req, res) {
       let alertSms = "";
       if (cellDigits.length === 10) alertSms = `+1${cellDigits}`;
       else if (cellDigits.length === 11 && cellDigits[0] === "1") alertSms = `+${cellDigits}`;
-      if (alertSms) {
+      // Carrier (A2P 10DLC) rule: only text owners who opted in.
+      const smsOptIn = data.sms_opt_in === true || data.sms_opt_in === "yes" || data.sms_opt_in === "on";
+      if (alertSms && smsOptIn) {
         const r = await fetch(`${supabaseUrl}/rest/v1/clients?id=eq.${clientRow.id}`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json", apikey: supabaseKey, Authorization: `Bearer ${supabaseKey}`, Prefer: "return=minimal" },

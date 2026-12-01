@@ -346,6 +346,7 @@
             <div class="field"><div class="float-wrap"><input type="tel" class="float-input phone-input" id="transfer_primary" placeholder=" " inputmode="numeric" maxlength="14" required /><label class="float-label" for="transfer_primary">Primary transfer number</label></div><div class="field-hint">Usually your cell — where urgent calls and follow-ups reach a real person.</div></div>
             <div class="field"><div class="float-wrap"><input type="tel" class="float-input phone-input" id="transfer_backup" placeholder=" " inputmode="numeric" maxlength="14" /><label class="float-label" for="transfer_backup">Backup transfer <span class="opt">— optional</span></label></div></div>
           </div>
+          <div class="field" style="margin-top:-4px"><label for="sms_opt_in" style="display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.45;color:var(--text-dim,#9aa);cursor:pointer"><input type="checkbox" id="sms_opt_in" style="margin-top:3px;width:16px;height:16px;flex:none" /><span><strong style="color:var(--text,#fff)">Text me new-lead alerts (optional).</strong> By checking this box, I agree to receive text messages from AI Lead Intel at the mobile number above with new-lead alerts and call summaries for my business. Message frequency varies (about one per call). Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. Consent is not a condition of purchase. See our <a href="/privacy.html" target="_blank" style="color:inherit;text-decoration:underline">Privacy Policy</a> and <a href="/terms.html" target="_blank" style="color:inherit;text-decoration:underline">Terms</a>.</span></label></div>
           <div class="field"><div class="float-wrap"><input type="email" class="float-input" id="notify_email" placeholder=" " autocomplete="email" required /><label class="float-label" for="notify_email">Notification email</label></div><div class="field-hint">We email a summary of every call to this inbox the moment the caller hangs up.</div></div>
           <div class="field"><div class="float-wrap"><input type="text" class="float-input" id="transfer_hours" placeholder=" " required /><label class="float-label" for="transfer_hours">Business hours · transfer hours</label></div><div class="field-hint">e.g. Mon–Fri 9am–6pm</div></div>
           <div class="field urgent-transfer-field" id="urgent-transfer-field" style="display:none;">
@@ -734,6 +735,7 @@
         formData.transfer_backup = backup;
         formData.notify_email = email;
         formData.transfer_hours = hours;
+        formData.sms_opt_in = !!(document.getElementById('sms_opt_in') || {}).checked;
         formData.offer_urgent_transfer = getVal('offer_urgent_transfer');
         formData.topics = topics;
         formData.booking_link = getVal('booking_link');
