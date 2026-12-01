@@ -582,6 +582,45 @@ img { max-width: 100%; display: block; }
 @media (max-width: 560px) { .plan-modal-timeline { grid-template-columns: 1fr; gap: 8px; } }
 .plan-modal-footer { text-align: center; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--border); font-size: 11.5px; color: var(--text-faint); font-family: 'Geist Mono', monospace; letter-spacing: 0.04em; line-height: 1.5; }
 .plan-modal-footer .accent { color: var(--brand); }
+
+/* ── After-every-call showcase ── */
+.outcomes { padding: 40px 0 90px; }
+.outcome-grid { display:grid; grid-template-columns: repeat(3, 1fr); gap:18px; margin-top:44px; }
+.outcome { background: linear-gradient(180deg, var(--surface) 0%, var(--bg-3) 100%); border:1px solid var(--border-2); border-radius:20px; padding:22px; display:flex; flex-direction:column; gap:16px; }
+.outcome-tag { display:inline-flex; align-items:center; gap:8px; font-family:'Geist Mono',monospace; font-size:10.5px; letter-spacing:0.14em; text-transform:uppercase; font-weight:700; color:var(--brand-3); }
+.outcome-tag b { width:20px; height:20px; border-radius:50%; background:var(--brand-soft); border:1px solid var(--brand-line); display:inline-flex; align-items:center; justify-content:center; font-size:11px; color:var(--brand-3); }
+.outcome h3 { margin:0; font-size:19px; letter-spacing:-0.015em; line-height:1.25; }
+.outcome p { margin:0; font-size:14px; color:var(--text-dim); line-height:1.55; }
+.mock { border-radius:16px; border:1px solid var(--border-2); background:#0f0f15; padding:16px; margin-top:auto; font-size:13px; }
+.mock-call { text-align:center; padding:20px 16px; background: radial-gradient(120% 80% at 50% 0%, rgba(34,197,94,0.12), transparent 60%), #0f0f15; }
+.mock-call .who { font-size:18px; font-weight:600; color:var(--text); }
+.mock-call .sub { font-size:12px; color:var(--text-faint); margin-top:3px; }
+.mock-call .say { margin:14px 0 16px; text-align:left; background:rgba(255,255,255,0.04); border:1px solid var(--border); border-radius:12px; padding:11px 12px; color:var(--text-soft); line-height:1.5; font-size:12.5px; }
+.mock-call .btns { display:flex; justify-content:center; gap:34px; }
+.mock-call .btns span { width:46px; height:46px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; color:#fff; }
+.mock-call .decline { background:#ef4444; } .mock-call .accept { background:#22c55e; box-shadow:0 0 0 6px rgba(34,197,94,0.15); }
+.mock-mail .row { display:flex; justify-content:space-between; gap:10px; padding:7px 0; border-top:1px solid var(--border); }
+.mock-mail .row:first-of-type { border-top:none; }
+.mock-mail .k { color:var(--text-faint); } .mock-mail .v { color:var(--text); font-weight:600; text-align:right; }
+.mock-mail .subj { font-weight:700; color:var(--text); margin-bottom:8px; font-size:13.5px; }
+.mock-mail .pill { display:inline-block; font-size:10px; font-weight:800; letter-spacing:0.08em; padding:3px 8px; border-radius:99px; background:rgba(239,68,68,0.14); color:#fca5a5; border:1px solid rgba(239,68,68,0.3); margin-bottom:8px; }
+.mock-cal .day { font-family:'Geist Mono',monospace; font-size:11px; color:var(--text-faint); letter-spacing:0.08em; margin-bottom:8px; }
+.mock-cal .slot { display:flex; gap:10px; align-items:stretch; min-height:30px; }
+.mock-cal .t { width:44px; font-size:11px; color:var(--text-faint); padding-top:3px; }
+.mock-cal .line { flex:1; border-top:1px solid var(--border); }
+.mock-cal .ev { flex:1; background:linear-gradient(135deg,#3b82f6,#2563eb); border-radius:8px; padding:8px 10px; color:#fff; margin:2px 0; }
+.mock-cal .ev b { display:block; font-size:12.5px; } .mock-cal .ev span { font-size:11px; opacity:0.9; }
+.mock-cal .busy { flex:1; background:rgba(255,255,255,0.06); border-radius:8px; padding:6px 10px; color:var(--text-faint); font-size:11px; margin:2px 0; }
+@media (max-width: 900px) { .outcome-grid { grid-template-columns: 1fr; max-width:460px; margin-left:auto; margin-right:auto; } }
+
+/* ── Mobile sticky CTA ── */
+.m-cta { display:none; }
+@media (max-width: 720px) {
+  .m-cta { display:flex; position:fixed; left:0; right:0; bottom:0; z-index:90; gap:10px; padding:10px 14px calc(10px + env(safe-area-inset-bottom)); background:rgba(20,20,28,0.92); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border-top:1px solid var(--border-2); transform:translateY(110%); transition:transform .3s ease; }
+  .m-cta.show { transform:none; }
+  .m-cta .btn { flex:1; justify-content:center; padding:13px 10px; font-size:14.5px; }
+  body { padding-bottom: 0; }
+}
 </style>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=AW-18217723734"></script>
@@ -669,6 +708,49 @@ img { max-width: 100%; display: block; }
       <div class="flow-step fade-up"><div class="flow-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg></div><div class="flow-num">Step 03</div><div class="flow-title">Lead captured</div><div class="flow-desc">The AI collects the caller's name, contact, and what they need.</div></div>
       <div class="flow-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
       <div class="flow-step fade-up"><div class="flow-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div><div class="flow-num">Step 04</div><div class="flow-title">Your phone rings + job booked</div><div class="flow-desc">Your cell rings and reads you the lead, a full summary hits your email, and if you connect your calendar the job is already booked.</div></div>
+    </div>
+  </div>
+</section>
+<section class="outcomes">
+  <div class="wrap">
+    <div class="section-head"><div class="section-eyebrow"><span class="step-dot"></span>After every call</div><h2 class="section-title">The lead comes to you. <span class="accent">Three ways.</span></h2><p class="section-sub">No app to check, nothing to log into. The second the caller hangs up, this happens automatically.</p></div>
+    <div class="outcome-grid">
+      <div class="outcome fade-up">
+        <div class="outcome-tag"><b>1</b>Your phone rings</div>
+        <h3>Your AI calls you and reads you the lead.</h3>
+        <p>Name, what they need, and their number — read twice. Miss it? It's left as a voicemail.</p>
+        <div class="mock mock-call">
+          <div class="sub">Incoming call</div>
+          <div class="who">AI Receptionist</div>
+          <div class="say">"New lead for Summit Heating. Sarah called. Her furnace isn't heating. Call her back at 8, 0, 1… 5, 5, 5…"</div>
+          <div class="btns"><span class="decline"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08a.996.996 0 0 1 0-1.41C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.39.39.39 1.02 0 1.41l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28-.79-.74-1.69-1.36-2.67-1.85a.996.996 0 0 1-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg></span><span class="accept"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z"/></svg></span></div>
+        </div>
+      </div>
+      <div class="outcome fade-up">
+        <div class="outcome-tag"><b>2</b>Full summary by email</div>
+        <h3>Every detail, in your inbox in seconds.</h3>
+        <p>Who called, the job, the address, how urgent — plus the full transcript. Hot leads are flagged.</p>
+        <div class="mock mock-mail">
+          <div class="pill">PRIORITY: HIGH</div>
+          <div class="subj">🔥 New Furnace Repair Lead — Sarah M.</div>
+          <div class="row"><span class="k">Phone</span><span class="v">(801) 555-0142</span></div>
+          <div class="row"><span class="k">Address</span><span class="v">123 Maple St</span></div>
+          <div class="row"><span class="k">Need</span><span class="v">No heat since last night</span></div>
+          <div class="row"><span class="k">Booked</span><span class="v" style="color:#86efac">Thu 9:00 AM ✓</span></div>
+        </div>
+      </div>
+      <div class="outcome fade-up">
+        <div class="outcome-tag"><b>3</b>Booked on your calendar</div>
+        <h3>The job is already on your schedule.</h3>
+        <p>Connect Google Calendar and the AI offers your open times and books the one the caller picks.</p>
+        <div class="mock mock-cal">
+          <div class="day">THURSDAY · DEC 3</div>
+          <div class="slot"><div class="t">8 AM</div><div class="busy">Busy</div></div>
+          <div class="slot"><div class="t">9 AM</div><div class="ev"><b>Furnace repair — Sarah M.</b><span>123 Maple St · (801) 555-0142</span></div></div>
+          <div class="slot"><div class="t">10 AM</div><div class="line"></div></div>
+          <div class="slot"><div class="t">11 AM</div><div class="line"></div></div>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -910,15 +992,6 @@ img { max-width: 100%; display: block; }
     </div>
   </div>
 </section>
-<section class="section">
-  <div class="wrap-narrow">
-    <div class="section-head"><div class="section-eyebrow"><span class="step-dot"></span>Live activity</div><h2 class="section-title">Watch leads <span class="accent">get captured.</span></h2><p class="section-sub">A simulated stream of what your dashboard looks like in action.</p></div>
-    <div class="live-feed fade-up">
-      <div class="live-feed-head"><div class="live-feed-title">Recent activity</div><div class="live-feed-pill"><span class="live-dot"></span>Live</div></div>
-      <div class="live-feed-list" id="live-feed-list"></div>
-    </div>
-  </div>
-</section>
 <section class="section" id="pricing">
   <div class="wrap">
     <div class="section-head"><div class="section-eyebrow"><span class="step-dot"></span>Pricing</div><h2 class="section-title">One simple plan. <span class="accent">Everything included.</span></h2><p class="section-sub">Start with a 7-day free trial. No charge today. Billing begins automatically after your trial — cancel anytime from your account.</p></div>
@@ -981,11 +1054,12 @@ img { max-width: 100%; display: block; }
       <div class="final-cta-content">
         <div class="final-cta-eyebrow"><span class="live-dot"></span>Stop the leak</div>
         <h2>Every missed call is a <span class="accent">potential lost customer.</span></h2>
-        <p class="final-cta-sub">Most local businesses lose tens of thousands of dollars a year to missed calls. Start your 7-day free trial today — no charge until your AI is live and working.</p>
+        <p class="final-cta-sub">Most local businesses lose tens of thousands of dollars a year to missed calls. Start your 7-day free trial today — your AI is live in about 10 minutes, and you pay nothing for 7 days.</p>
         <button class="btn btn-primary btn-large" data-open-plan-modal>
           Start Free Trial — 7 days free
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
         </button>
+        <div style="margin-top:14px;font-size:13.5px;color:var(--text-dim)">Or hear it first — call <a href="tel:9067622478" style="color:var(--brand-3);font-weight:600">(906) 762-2478</a></div>
       </div>
     </div>
   </div>
@@ -1484,6 +1558,10 @@ document.querySelectorAll('.faq-q').forEach(btn => {
   backdrop.addEventListener('click', (e) => { if (e.target === backdrop) closeModal(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && backdrop.classList.contains('open')) closeModal(); });
 })();
+</script>
+<div class="m-cta" id="m-cta"><a href="tel:9067622478" class="btn btn-secondary">📞 Hear it</a><a href="/onboarding.html?plan=pro" class="btn btn-primary">Start free — 7 days</a></div>
+<script>
+(function(){var b=document.getElementById('m-cta');if(!b)return;var h=document.querySelector('.hero');function f(){var y=(h?h.offsetHeight:600)-120;b.classList.toggle('show',window.scrollY>y);}window.addEventListener('scroll',f,{passive:true});f();})();
 </script>
 </body>
 </html>
