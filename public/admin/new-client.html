@@ -316,6 +316,7 @@ select { appearance: none; -webkit-appearance: none; background-image: url("data
 
     if (!payload.business_name) { showErr('Business name is required.'); return; }
     if (!payload.notify_email) { showErr('Their email is required.'); return; }
+    if (String(payload.transfer_primary || '').replace(/\D/g, '').length < 10) { showErr('Their cell is required — lead alert calls ring that number.'); return; }
 
     submitBtn.disabled = true;
     btnText.textContent = 'Building…';
