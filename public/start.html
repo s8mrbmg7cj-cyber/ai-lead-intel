@@ -13,10 +13,8 @@
 <link rel="stylesheet" href="/quick.css" />
 <style>
 .card h2{margin-bottom:6px}.card .hint{margin-bottom:16px}
-.say{font-size:16px;color:var(--dim);margin-top:14px;text-align:center}.say b{color:var(--text)}
-.bar{height:6px;border-radius:9px;background:var(--input);overflow:hidden;margin-bottom:16px}
-.bar i{display:block;height:100%;width:4%;border-radius:9px;background:linear-gradient(90deg,var(--brand2),var(--brand));transition:width 1s linear}
 .whybox{margin-top:26px}
+.sub b{color:var(--text)}
 .center{display:block;margin:6px auto 0}
 </style>
 </head>
@@ -32,36 +30,27 @@
       <div class="field"><label for="ph">Your cell number</label><input id="ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="(555) 123-4567" /></div>
       <p class="err" id="err" role="alert" hidden></p>
       <button class="btn" id="go" type="submit">Show me my AI</button>
-      <p class="fine">Free to try. No card.</p>
+      <p class="fine">Free to hear. $0 today if you turn it on.</p>
     </form>
     <button class="link center" id="noForm" type="button">I didn't fill out a form</button>
   </section>
 
-  <section id="wait" hidden>
-    <h1>Making your AI</h1>
-    <p class="sub">We're using the answers from your form. This can take up to a minute.</p>
-    <div class="card" role="status">
-      <div class="bar"><i id="bar"></i></div>
-      <p class="hint">Don't want to wait? Just type your business name.</p>
-      <button class="btn alt" id="skip" type="button">Type it instead</button>
-    </div>
-  </section>
-
   <section id="ready" hidden>
     <h1 id="readyTitle">Your AI is ready</h1>
-    <p class="deal">7 days free. $0 today. Cancel anytime.</p>
-    <div class="card" id="hear">
-      <h2>Hear your AI</h2>
-      <p class="hint">Call it and act like a customer. It answers as <b id="bizOut"></b>.</p>
-      <a class="btn" href="tel:+19067622478" id="callBtn">Hear my AI now</a>
-      <p class="say">Say: <b>"I need someone to come out today."</b></p>
-      <p class="fine">(906) 762-2478. Call from <span id="phOut"></span> so it knows it's you.</p>
-    </div>
+    <p class="sub" id="readySub">It answers the calls you miss for <b id="bizOut"></b>.</p>
     <div class="card" id="free">
-      <h2 id="freeTitle">Start your free week</h2>
-      <p class="hint">Takes about 2 minutes. Then it can answer your real calls.</p>
-      <a class="btn white" href="/turn-on" id="turnOn">Start my free week</a>
-      <p class="fine">$79 a month after 7 days. Cancel before then and pay nothing.</p>
+      <h2 id="freeTitle">Turn it on, free for 7 days</h2>
+      <p class="deal" style="margin-bottom:14px">$0 today. Cancel anytime.</p>
+      <p class="err" id="payErr" role="alert" hidden></p>
+      <button class="btn" type="button" id="turnOn">Start my free week</button>
+      <p class="fine">$79 a month after 7 days, with 200 minutes of calls. Cancel before then and pay nothing.</p>
+      <p class="fine">Next is a secure card page. By continuing you agree to our <a href="/terms" target="_blank">Terms</a> and <a href="/privacy" target="_blank">Privacy Policy</a>, and to the monthly charge after your free week.</p>
+    </div>
+    <div class="card" id="hear">
+      <h2>Want to hear it first?</h2>
+      <p class="hint">Call it and act like a customer. Say: <b>"I need someone to come out today."</b></p>
+      <a class="btn white" href="tel:+19067622478" id="callBtn">Hear my AI now</a>
+      <p class="fine">(906) 762-2478. Call from <span id="phOut"></span> so it knows it's you.</p>
     </div>
     <button class="link center" id="edit" type="button">Not right? Change it</button>
   </section>
@@ -72,29 +61,29 @@
     <li><b>Answers day and night</b>While you're on a job, at dinner or asleep.</li>
   </ul>
 </main>
-<script>
+<script type="module">
+import { startFreeWeek } from '/js/free-week.js';
 const $ = (id) => document.getElementById(id);
-const q = new URLSearchParams(location.search), l = q.get('l'), s = q.get('s');
-const link = l && s ? `l=${encodeURIComponent(l)}&s=${encodeURIComponent(s)}` : '';
-let linked = false, typing = false, waiting = 0;
+const q = new URLSearchParams(location.search);
+let l = q.get('l') || '', s = q.get('s') || ''; // their Facebook form, once we know it
+let linked = false, typing = false, looking = 0, typed = false;
+const link = () => l && s ? `l=${encodeURIComponent(l)}&s=${encodeURIComponent(s)}` : '';
 const digits = (p) => { const d = String(p).replace(/\D/g, ''); return d.length === 11 && d[0] === '1' ? d.slice(1) : d; };
 const fmt = (p) => { const d = digits(p); return d.length === 10 ? `(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}` : p; };
 const fail = (m) => { $('err').textContent = m; $('err').hidden = false; };
 const post = (u, b) => fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) });
-function view(id) { for (const x of ['ask', 'wait', 'ready']) $(x).hidden = x !== id; scrollTo(0, 0); }
+function view(id) { for (const x of ['ask', 'ready']) $(x).hidden = x !== id; scrollTo(0, 0); }
 
 // Ask for the business name too, when there is no form to read it from.
 function typeIt(why) {
-  typing = true; waiting = 0;
-  $('bizField').hidden = false; $('noForm').hidden = true; $('go').textContent = 'Make my AI';
-  $('askSub').textContent = why || 'Two quick things and you can call it.';
+  typing = true;
+  $('bizField').hidden = false; $('noForm').hidden = true; $('go').disabled = false; $('go').textContent = 'Make my AI';
+  $('askSub').textContent = why || 'Two quick things and it\'s ready.';
   view('ask'); $('biz').focus();
 }
-function ready(biz, phone, name, href) {
-  waiting = 0;
+function ready(biz, phone, name) {
   $('bizOut').textContent = biz; $('phOut').textContent = fmt(phone);
   $('readyTitle').textContent = name ? `${name}, your AI is ready` : 'Your AI is ready';
-  $('turnOn').href = href;
   // Carry what they typed into signup so they never type it twice.
   try {
     const K = 'aileadintel_onboarding_v11', old = JSON.parse(localStorage.getItem(K) || '{}');
@@ -103,28 +92,31 @@ function ready(biz, phone, name, href) {
   view('ready');
 }
 
-// Their Facebook form reaches us within about a minute, so keep looking that long.
+async function look(ph) {
+  try { const r = await post('/api/new-lead?action=find', { phone: ph }); if (r.status === 429) return { stop: true }; if (r.ok) return await r.json(); } catch (e) {}
+  return {};
+}
+// Their form takes up to a minute to reach us. Don't make them wait: ask for the business
+// name right away and keep looking behind it. Whichever is first wins.
 async function find(ph) {
-  const me = waiting = Date.now();
-  for (;;) {
-    let j = {};
-    try { const r = await post('/api/new-lead?action=find', { phone: ph }); if (r.status === 429) j = { stop: true }; else if (r.ok) j = await r.json(); } catch (e) {}
-    if (waiting !== me) return;
-    if (j.found && j.business) return ready(j.business, ph, j.name, `/turn-on?l=${encodeURIComponent(j.l)}&s=${encodeURIComponent(j.s)}`);
-    const t = Date.now() - me;
-    if (j.found || j.stop || t > 80000) return typeIt('What\'s your business name?');
-    $('bar').style.width = `${Math.min(95, 8 + t / 800)}%`;
+  const me = looking = Date.now();
+  for (let first = true; ; first = false) {
+    const j = await look(ph);
+    if (looking !== me) return;
+    if (j.found) { l = j.l; s = j.s; if (j.business && $('ready').hidden && !$('biz').value.trim()) return ready(j.business, ph, j.name); if (first) typeIt('What\'s your business name?'); return; }
+    if (first) typeIt('What\'s your business name?');
+    if (j.stop || Date.now() - me > 90000) return;
     await new Promise((r) => setTimeout(r, 4000));
-    if (waiting !== me) return;
+    if (looking !== me) return;
   }
 }
 
-if (link) fetch(`/api/new-lead?action=start&${link}`).then((r) => r.ok ? r.json() : null).then((j) => {
-  if (!j) return view('ask');
+if (link()) fetch(`/api/new-lead?action=start&${link()}`).then((r) => r.ok ? r.json() : null).then((j) => {
+  if (!j) { l = s = ''; return view('ask'); }
   linked = j.full; // only the emailed link may save changes
   if (j.phone) $('ph').value = fmt(j.phone);
   if (j.business) $('biz').value = j.business;
-  if (j.business && j.phone) return ready(j.business, j.phone, j.name, `/turn-on?${link}`);
+  if (j.business && j.phone) return ready(j.business, j.phone, j.name);
   if (j.name) $('askTitle').textContent = `${j.name}, hear your AI answer your phone`;
   typeIt();
 }).catch(() => view('ask'));
@@ -135,31 +127,39 @@ $('f').addEventListener('submit', async (e) => {
   const biz = $('biz').value.trim(), ph = digits($('ph').value);
   if (typing && !biz) { $('biz').focus(); return fail('Type your business name.'); }
   if (ph.length !== 10) { $('ph').focus(); return fail('Type your 10-digit cell number.'); }
-  if (!typing) { find(ph); return view('wait'); }
+  const label = $('go').textContent;
   $('go').disabled = true; $('go').textContent = 'One second…';
+  if (!typing) return find(ph);
   try {
-    const r = linked ? await post(`/api/new-lead?action=name&${link}`, { business: biz, phone: ph })
+    const r = linked ? await post(`/api/new-lead?action=name&${link()}`, { business: biz, phone: ph })
       : await post('/api/lead-submit', { name: biz, phone: ph, business_type: 'FREE DEMO REQUEST — ' + biz });
     if (!r.ok) throw new Error();
-    ready(biz, ph, '', linked ? `/turn-on?${link}` : '/turn-on');
+    typed = true; ready(biz, ph, '');
   } catch (_) { fail("That didn't save. Check your signal and tap the button again."); }
-  $('go').disabled = false; $('go').textContent = 'Make my AI';
+  $('go').disabled = false; $('go').textContent = label;
 });
 $('ph').addEventListener('blur', () => { $('ph').value = fmt($('ph').value); });
-$('skip').addEventListener('click', () => typeIt());
 $('noForm').addEventListener('click', () => typeIt());
 $('edit').addEventListener('click', () => { if (!$('biz').value) $('biz').value = $('bizOut').textContent; if (!$('ph').value) $('ph').value = $('phOut').textContent; typeIt(); });
 
-// Back from the call: the free week is the next thing to tap.
+// One tap to the card page when we have their form. If not, /turn-on asks the two things we're missing.
+$('turnOn').addEventListener('click', async () => {
+  const b = $('turnOn'), ph = digits($('phOut').textContent);
+  if (b.dataset.next) { location.href = b.dataset.next; return; }
+  if (!link()) { b.disabled = true; b.textContent = 'One second…'; const j = await look(ph); if (j.found) { l = j.l; s = j.s; } }
+  if (!link()) { location.href = '/turn-on'; return; }
+  startFreeWeek({ l, s, ...(typed ? { business_name: $('bizOut').textContent, business_phone: fmt(ph), transfer_primary: fmt(ph) } : {}) }, b, $('payErr'));
+});
+const fresh = () => { const b = $('turnOn'); b.disabled = false; b.textContent = 'Start my free week'; delete b.dataset.next; $('payErr').hidden = true; };
+addEventListener('pageshow', (e) => { if (e.persisted) fresh(); });
+
+// Back from the call.
 let called = false;
 $('callBtn').addEventListener('click', () => { called = true; });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden || !called || $('ready').hidden) return;
   called = false;
-  $('readyTitle').textContent = 'Like what you heard?';
-  $('freeTitle').textContent = 'Put it on your phone, free for a week';
-  $('turnOn').className = 'btn'; $('callBtn').className = 'btn white'; $('callBtn').textContent = 'Call it again';
-  $('ready').insertBefore($('free'), $('hear')); scrollTo(0, 0);
+  $('readyTitle').textContent = 'Like what you heard?'; $('callBtn').textContent = 'Call it again'; scrollTo(0, 0);
 });
 </script>
 </body>

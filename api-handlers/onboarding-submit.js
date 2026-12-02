@@ -3,7 +3,7 @@ import crypto from "crypto";
 import { rateLimit, getClientIp } from '../lib/rate-limit.js';
 import { Resend } from "resend";
 import { createCheckoutRedirect } from '../lib/stripe-checkout.js';
-import { readQuick, quickConfig } from '../lib/quick-setup.js';
+import { readQuick, quickConfig, tradeKey } from '../lib/quick-setup.js';
 import { okStart, okPhone, getLead } from '../lib/fb-lead.js';
 const NTFY_TOPIC = process.env.NTFY_TOPIC || "mcr-leads-andrew-2025";
 // MUST match the prices advertised on public/index.html and public/onboarding.html
@@ -360,18 +360,24 @@ export default async function handler(req, res) {
   let ip = "unknown";
   try {
     ip = getClientIp(req);
-    const limit = rateLimit(`onboarding:${ip}`, 5, 60 * 60);
-    if (!limit.ok) { res.setHeader("Retry-After", String(limit.retryAfter)); return res.status(429).json({ success: false, error: "Too many submissions." }); }
+    const limit = rateLimit(`onboarding:${ip}`, 12, 60 * 60);
+    if (!limit.ok) { res.setHeader("Retry-After", String(limit.retryAfter)); return res.status(429).json({ success: false, error: "Too many tries. Wait a bit, or email hello@aileadintel.com." }); }
   } catch (e) { console.error("[onboarding] rate-limit:", e.message); }
   let body = req.body || {};
   if (typeof body === "string") { try { body = JSON.parse(body); } catch (_) { body = {}; } }
   if (body.website_url || body.company_size_other || body._gotcha) return res.status(200).json({ success: true });
   try {
+    // One tap from /start: the page sends only the signed link, so the answers come from
+    // their Facebook form. Anything they typed on the page wins.
+    if (body.flow === "quick" && body.l && (okStart(String(body.l), String(body.s || "")) || okPhone(String(body.l), String(body.s || "")))) {
+      const lead = await getLead(body.l);
+      if (lead) {
+        const fill = { business_name: lead.business_name, notify_email: lead.email, business_phone: lead.phone, transfer_primary: lead.phone, industry: tradeKey(lead.industry) || "other" };
+        for (const [k, v] of Object.entries(fill)) if (!String(body[k] || "").trim()) body[k] = v || "";
+      }
+    }
     const data = normalizeData(body);
     if (!data.business_name) return res.status(400).json({ success: false, error: "Missing business name" });
-    // They found their Facebook form by cell number: the page never saw their email,
-    // so use the one on the form.
-    if (data.quick && !data.notify_email && okPhone(String(body.l || ""), String(body.s || ""))) data.notify_email = (await getLead(body.l))?.email || "";
     if (!data.notify_email) return res.status(400).json({ success: false, error: "Missing notification email" });
     let cancelUrl = "https://aileadintel.com/onboarding.html?canceled=1";
     if (data.quick) {

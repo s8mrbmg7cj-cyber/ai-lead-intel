@@ -13,6 +13,7 @@
     { "source": "/setup", "destination": "/setup.html" },
     { "source": "/start", "destination": "/start.html" },
     { "source": "/turn-on", "destination": "/turn-on.html" },
+    { "source": "/finish", "destination": "/finish.html" },
     { "source": "/lead", "destination": "/lead.html" },
     { "source": "/onboarding", "destination": "/onboarding.html" },
     { "source": "/onboarding/", "destination": "/onboarding.html" },

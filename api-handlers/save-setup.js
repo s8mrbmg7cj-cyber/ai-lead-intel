@@ -17,6 +17,8 @@ const SUPABASE_URL = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABAS
 const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_GI1rZV3MZvCdL5Lvz9NNfA_bTjQQSbY';
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 
+import { readQuick, quickConfig, tradeKey } from '../lib/quick-setup.js';
+
 const ALLOWED_FIELDS = [
   'business_type', 'caller_greeting', 'ai_personality', 'voice_style',
   'business_hours', 'service_area', 'services_offered',
@@ -75,6 +77,15 @@ export default async function handler(req, res) {
     }
 
     const update = { setup_complete: true };
+    // /finish: the questions asked after the card. Built into the same AI setup as sign-up.
+    if (body.quick && typeof body.quick === 'object') {
+      const k = SUPABASE_SERVICE_ROLE_KEY || SUPABASE_ANON_KEY;
+      const cr = await fetch(`${SUPABASE_URL}/rest/v1/clients?client_slug=eq.${encodeURIComponent(clientSlug)}&owner_user_id=eq.${encodeURIComponent(userId)}&select=business_name,business_type&limit=1`, {
+        headers: { apikey: k, Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY || token}` } });
+      const row = cr.ok ? (await cr.json().catch(() => []))[0] : null;
+      if (!row) { res.status(cr.ok ? 403 : 500).json({ error: 'Account not found' }); return; }
+      Object.assign(update, quickConfig(readQuick({ ...body.quick, business_name: row.business_name, industry: tradeKey(row.business_type) || 'other' })));
+    }
     for (const key of ALLOWED_FIELDS) {
       if (key in body) update[key] = body[key] ?? null;
     }

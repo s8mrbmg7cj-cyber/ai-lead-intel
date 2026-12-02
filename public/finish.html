@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Finish Your AI | AI Lead Intel</title>
+<meta name="robots" content="noindex" />
+<meta name="referrer" content="no-referrer" />
+<link rel="icon" href="/favicon.ico" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/quick.css" />
+<style>
+summary{list-style:none;cursor:pointer}summary::-webkit-details-marker{display:none}
+summary .hint{margin-bottom:2px}details[open] summary .link,details[open] #setNow{display:none}
+.sub-q{margin-top:26px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="brand"><img src="/logo.png" alt="" /><span>AI Lead Intel</span></div>
+  <div id="loading"><p class="sub">One second…</p></div>
+  <div id="page" hidden>
+  <h1>You're in. Two quick questions</h1>
+  <p class="sub">So your AI tells callers the right things.</p>
+
+  <form id="f" novalidate>
+    <section class="card"><h2 id="q2">What towns do you serve?</h2><p class="hint">Cities, a county, or "30 miles around Boise".</p>
+      <input id="area" aria-labelledby="q2" maxlength="200" placeholder="Boise, Meridian, Nampa" /></section>
+    <section class="card"><h2 id="q4">Do you charge to come out?</h2><p class="hint">For an estimate or service call. Your AI won't give any other prices.</p>
+      <div class="opts" id="est" role="group" aria-labelledby="q4"></div>
+      <div class="field" id="feeBox" style="margin-top:12px" hidden><label for="fee">How much? ($)</label><input id="fee" inputmode="decimal" maxlength="8" placeholder="89" /></div></section>
+    <section class="card" id="jobsCard"><h2 id="q1">What jobs do you do?</h2><p class="hint" id="jobHint"></p>
+      <div class="chips" id="jobs" role="group" aria-labelledby="q1"></div>
+      <div class="add"><input id="jobAdd" aria-label="Add a job" maxlength="60" placeholder="Add a job" /><button type="button" id="jobBtn">Add</button></div></section>
+    <details class="card" id="more"><summary><h2>Already set for you</h2><p class="hint" id="setNow"></p><span class="link">Change these</span></summary>
+    <div class="sub-q"><h2 id="q3">When can your AI ring your cell?</h2><p class="hint">Emergencies get connected to you live. For other calls, it rings you after and reads you the details. You get an email for every call too.</p>
+      <div class="opts" id="ring" role="group" aria-labelledby="q3"></div></div>
+    <div class="sub-q"><h2 id="q5">What counts as an emergency?</h2><p class="hint">Only these get connected to your cell.</p>
+      <div class="chips" id="emg" role="group" aria-labelledby="q5"></div>
+      <div class="add"><input id="emgAdd" aria-label="Add an emergency" maxlength="70" placeholder="Add one" /><button type="button" id="emgBtn">Add</button></div></div>
+    <div class="sub-q"><h2 id="q6">Any jobs you don't do?</h2><p class="hint">Optional. Your AI will tell callers no, nicely.</p>
+      <input id="nope" aria-labelledby="q6" maxlength="200" placeholder="Septic tanks, new construction" /></div>
+    </details>
+
+    <p class="err" id="err" role="alert" hidden></p>
+    <button class="btn" id="go" type="submit">Save and set up my phone</button>
+    <button class="link" id="skip" type="button" style="display:block;margin:8px auto 0">Skip for now</button>
+  </form>
+  </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="/supabase-config.js"></script>
+<script type="module">
+// The questions we used to ask before the card. The AI already works without them.
+import { TRADE_LIST as T, tradeDefaults } from '/js/trades.js';
+const RING = [['any', 'Any time, day or night', ''], ['day', '7am to 9pm', 'You get an email the rest of the time'], ['work', '8am to 5pm', 'You get an email the rest of the time'], ['never', "Don't ring me", 'Just email me every call']];
+const EST = [['free', 'No, estimates are free', ''], ['fee', 'Yes, a set fee', ''], ['skip', "Don't say", 'I\'ll go over it with them']];
+const $ = (id) => document.getElementById(id);
+const want = (new URLSearchParams(location.search).get('slug') || '').toLowerCase().replace(/[^a-z0-9-]/g, '');
+const sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+let token = '', slug = want;
+const K = () => 'ail_finish_' + slug;
+// jobs / emg: [{t: text, on: bool}]
+const st = { trade: '', jobs: [], emg: [], ring: 'any', est: '' };
+
+function button(cls, text, small, on, tap) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = cls; b.textContent = text; b.setAttribute('aria-pressed', on);
+  if (small) { const x = document.createElement('small'); x.textContent = small; b.append(x); }
+  b.addEventListener('click', tap); return b;
+}
+function chips(id, arr) { $(id).replaceChildren(...arr.map((o) => { const b = button('chip', o.t, '', o.on, () => { o.on = !o.on; b.setAttribute('aria-pressed', o.on); setNow(); save(); }); return b; })); }
+function one(id, rows, key) { $(id).replaceChildren(...rows.map(([v, t, sm]) => button('opt', t, sm, st[key] === v, () => { st[key] = v; one(id, rows, key); setNow(); $('feeBox').hidden = st.est !== 'fee'; save(); if (v === 'fee') $('fee').focus(); }))); }
+function draw() {
+  chips('jobs', st.jobs); chips('emg', st.emg); one('ring', RING, 'ring'); one('est', EST, 'est');
+  $('feeBox').hidden = st.est !== 'fee';
+  $('jobHint').textContent = T[st.trade]?.jobs ? "We picked the usual ones. Tap off any you don't do." : 'Type each job and tap Add.';
+  setNow();
+}
+// What the folded questions are set to, in plain words.
+function setNow() {
+  const n = st.emg.filter((o) => o.on).map((o) => o.t.toLowerCase());
+  const ring = { any: 'Rings your cell any time, day or night, with the job details.', day: 'Rings your cell 7am to 9pm.', work: 'Rings your cell 8am to 5pm.', never: 'Never rings your cell.' }[st.ring];
+  $('setNow').textContent = `${ring} Emails you every call.${st.ring !== 'never' && n.length ? ` Connects emergencies to you live: ${n.join(', ')}.` : ''}`;
+}
+function save() { try { localStorage.setItem(K(), JSON.stringify({ st, area: $('area').value, fee: $('fee').value, nope: $('nope').value })); } catch (e) {} }
+function adder(inp, btn, key) {
+  const add = () => { const t = $(inp).value.replace(/[{}]/g, '').trim(); if (!t) return; const had = st[key].find((o) => o.t.toLowerCase() === t.toLowerCase()); if (had) had.on = true; else st[key].push({ t, on: true }); $(inp).value = ''; chips(key, st[key]); save(); };
+  $(btn).addEventListener('click', add);
+  $(inp).addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } });
+  return add;
+}
+const addJob = adder('jobAdd', 'jobBtn', 'jobs'), addEmg = adder('emgAdd', 'emgBtn', 'emg');
+
+const next = () => { location.href = '/phone-setup' + (slug ? '?slug=' + encodeURIComponent(slug) : ''); };
+(async () => {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { location.replace('/sign-in?redirect=' + encodeURIComponent('/finish' + (want ? '?slug=' + want : ''))); return; }
+  token = session.access_token;
+  let find = sb.from('clients').select('client_slug,business_type,service_area').eq('owner_user_id', session.user.id).order('created_at', { ascending: false }).limit(1);
+  if (want) find = find.eq('client_slug', want);
+  const { data } = await find, c = data && data[0];
+  if (!c) return next();
+  slug = c.client_slug;
+  const b = String(c.business_type || '').toLowerCase();
+  st.trade = Object.keys(T).find((k) => T[k].name.toLowerCase() === b) || 'other';
+  Object.assign(st, tradeDefaults(st.trade));
+  let d = {}; try { d = JSON.parse(localStorage.getItem(K()) || '{}') || {}; } catch (e) {}
+  if (d.st && d.st.trade === st.trade) Object.assign(st, d.st);
+  for (const k of ['area', 'fee', 'nope']) $(k).value = d[k] || '';
+  if (!$('area').value) $('area').value = c.service_area || '';
+  draw(); $('loading').hidden = true; $('page').hidden = false;
+})().catch(() => next());
+$('f').addEventListener('input', save);
+$('skip').addEventListener('click', next);
+
+function bad(msg, id) { $('err').textContent = msg; $('err').hidden = false; const el = $(id); if (el) { el.closest('.card').scrollIntoView({ block: 'center' }); if (el.tagName === 'INPUT') el.focus({ preventScroll: true }); } }
+$('f').addEventListener('submit', async (e) => {
+  e.preventDefault(); $('err').hidden = true; addJob(); addEmg();
+  const on = (a) => a.filter((o) => o.on).map((o) => o.t), fee = $('fee').value.replace(/[^\d.]/g, '');
+  if (!$('area').value.trim()) return bad('Type the towns you serve.', 'area');
+  if (!st.est) return bad('Tap if you charge to come out.', 'est');
+  if (st.est === 'fee' && !(Number(fee) > 0)) return bad('Type how much you charge to come out.', 'fee');
+  if (!on(st.jobs).length) return bad('Pick or add at least one job you do.', 'jobAdd');
+  save(); $('go').disabled = true; $('go').textContent = 'Saving…';
+  try {
+    const r = await fetch('/api/save-setup', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ client_slug: slug, quick: {
+      jobs: on(st.jobs), service_area: $('area').value.trim(), ring: st.ring, tz: Intl.DateTimeFormat().resolvedOptions().timeZone, estimate: st.est, estimate_fee: fee, emergencies: on(st.emg), not_done: $('nope').value.trim() } }) });
+    if (!r.ok) throw new Error();
+    return next();
+  } catch (x) { bad("That didn't save. Check your signal and tap the button again."); }
+  $('go').disabled = false; $('go').textContent = 'Save and set up my phone';
+});
+</script>
+</body>
+</html>
