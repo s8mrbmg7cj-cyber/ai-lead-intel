@@ -10,6 +10,7 @@
 import { rateLimit, getClientIp } from '../lib/rate-limit.js';
 import { parseNotifyTo } from '../lib/notify-to.js';
 import { sb } from '../lib/calendar-booking.js';
+import { tradeKey } from '../lib/quick-setup.js';
 import { processLead, getLead, okStart, okOwner, ownerText, startUrl, firstName, toE164 } from '../lib/fb-lead.js';
 
 // Only tokens minted by our own Apps Script project count. Empty = intake closed.
@@ -46,7 +47,7 @@ export default async function handler(req, res) {
       if (!okStart(id, s)) return res.status(403).json({ error: 'bad link' });
       const lead = await getLead(id);
       if (!lead) return res.status(404).json({ error: 'not found' });
-      return res.status(200).json({ name: firstName(lead.contact_name), business: lead.business_name || '', phone: lead.phone || '', email: lead.email || '' });
+      return res.status(200).json({ name: firstName(lead.contact_name), business: lead.business_name || '', phone: lead.phone || '', email: lead.email || '', trade: tradeKey(lead.industry) });
     }
     if (action === 'name' && req.method === 'POST') {
       if (!okStart(id, s)) return res.status(403).json({ error: 'bad link' });

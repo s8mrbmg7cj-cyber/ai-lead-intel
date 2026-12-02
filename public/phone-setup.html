@@ -1,495 +1,186 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Microsoft Clarity -->
-<script type="text/javascript">
-    (function(c,l,a,r,i,t,y){
-        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-    })(window, document, "clarity", "script", "x5l2gaeiwc");
-</script>
-
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>Phone Setup · AI Lead Intel</title>
-<meta name="robots" content="noindex,nofollow" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Phone Setup | AI Lead Intel</title>
+<meta name="robots" content="noindex" />
+<link rel="icon" href="/favicon.ico" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/quick.css" />
 <style>
-*,*::before,*::after { box-sizing: border-box; margin: 0; padding: 0; }
-:root {
-  --bg:#14141c; --surface:#1e1e28; --surface-2:#24242f; --surface-3:#2b2b37; --surface-input:#191921;
-  --border:rgba(255,255,255,0.08); --border-2:rgba(255,255,255,0.13); --border-3:rgba(255,255,255,0.18);
-  --text:#fafafa; --text-soft:#d4d4d8; --text-dim:#a1a1aa; --text-faint:#71717a; --text-muted:#52525b;
-  --brand:#ff6a00; --brand-2:#ff9a00; --brand-3:#ff8533; --brand-glow:rgba(255,106,0,0.32);
-  --brand-soft:rgba(255,106,0,0.10); --brand-tint:rgba(255,106,0,0.05); --brand-line:rgba(255,106,0,0.22);
-  --green:#34d399; --green-soft:rgba(52,211,153,0.10); --green-line:rgba(52,211,153,0.30);
-  --warn:#f59e0b; --warn-soft:rgba(245,158,11,0.10); --warn-line:rgba(245,158,11,0.28);
-}
-html,body{height:100%;}
-body{font-family:'Geist',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;letter-spacing:-0.011em;-webkit-font-smoothing:antialiased;overflow-x:hidden;}
-body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 70% 50% at 50% 0%,rgba(255,106,0,0.10),transparent 60%);pointer-events:none;z-index:0;}
-a{color:var(--brand);text-decoration:none;}
-button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
-.topnav{position:relative;z-index:100;padding:14px 28px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);background:rgba(8,8,10,0.7);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);}
-.logo{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;}
-.logo-mark{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--brand),var(--brand-2));box-shadow:0 0 18px var(--brand-glow),inset 0 1px 0 rgba(255,255,255,0.25);}
-.support-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;background:var(--surface-2);border:1px solid var(--border-2);border-radius:99px;font-size:12px;color:var(--text-dim);font-weight:500;}
-.wrap{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:36px 24px 100px;}
-.eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:0.16em;text-transform:uppercase;font-weight:600;color:var(--brand);background:var(--brand-soft);border:1px solid var(--brand-line);padding:6px 13px;border-radius:99px;margin-bottom:16px;}
-.eyebrow .dot{width:5px;height:5px;border-radius:50%;background:var(--brand);box-shadow:0 0 6px var(--brand-glow);}
-h1.title{font-size:clamp(26px,4vw,34px);font-weight:600;letter-spacing:-0.025em;line-height:1.15;margin-bottom:10px;}
-h1.title .accent{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;background:linear-gradient(135deg,var(--brand),var(--brand-2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
-.lead{font-size:15px;color:var(--text-dim);line-height:1.6;margin-bottom:28px;}
-.card{background:linear-gradient(180deg,var(--surface) 0%,var(--surface-2) 100%);border:1px solid var(--border);border-radius:16px;padding:24px;margin-bottom:18px;}
-.card-eyebrow{font-family:'Geist Mono',monospace;font-size:10px;color:var(--brand);letter-spacing:0.14em;text-transform:uppercase;font-weight:700;margin-bottom:10px;}
-.card h2{font-size:17px;font-weight:600;margin-bottom:10px;letter-spacing:-0.02em;}
-.card p{font-size:14px;color:var(--text-soft);line-height:1.65;margin-bottom:10px;}
-.card p:last-child{margin-bottom:0;}
-.how-row{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--border);}
-.how-row:last-child{border-bottom:none;}
-.how-num{flex-shrink:0;width:26px;height:26px;border-radius:8px;background:var(--brand-soft);border:1px solid var(--brand-line);color:var(--brand);display:flex;align-items:center;justify-content:center;font-family:'Geist Mono',monospace;font-size:12px;font-weight:700;}
-.how-text{font-size:14px;color:var(--text-soft);line-height:1.6;}
-.ai-number-box{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--surface-input);border:1px solid var(--brand-line);border-radius:12px;padding:16px 18px;margin:6px 0 4px;flex-wrap:wrap;}
-.ai-number{font-family:'Geist Mono',monospace;font-size:22px;font-weight:600;color:var(--brand);letter-spacing:0.02em;}
-.copy-btn{display:inline-flex;align-items:center;gap:7px;padding:9px 14px;background:linear-gradient(135deg,var(--brand),var(--brand-3));color:#fff;border-radius:9px;font-size:13px;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,0.22);}
-.copy-btn.copied{background:linear-gradient(135deg,var(--green),#4ade80);}
-.carrier-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:14px 0 4px;}
-.carrier-btn{padding:12px 10px;background:var(--surface-input);border:1px solid var(--border-2);border-radius:10px;font-size:13px;font-weight:500;color:var(--text-soft);text-align:center;transition:all 0.15s;}
-.carrier-btn:hover{border-color:var(--brand-line);color:var(--text);}
-.carrier-btn.active{background:var(--brand-soft);border-color:var(--brand-line);color:var(--brand);}
-.carrier-detail{display:none;margin-top:14px;padding:16px 18px;background:var(--surface-input);border:1px solid var(--border);border-radius:12px;}
-.carrier-detail.show{display:block;}
-.carrier-detail h3{font-size:14px;font-weight:600;margin-bottom:10px;}
-.code-line{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);font-size:14px;color:var(--text-soft);}
-.code-line:last-child{border-bottom:none;}
-.code{font-family:'Geist Mono',monospace;font-size:15px;font-weight:600;color:var(--brand);background:var(--brand-soft);border:1px solid var(--brand-line);border-radius:7px;padding:3px 9px;white-space:nowrap;}
-.note{font-size:12.5px;color:var(--text-faint);line-height:1.55;margin-top:10px;}
-.verify-warn{display:flex;gap:10px;align-items:flex-start;background:var(--warn-soft);border:1px solid var(--warn-line);border-radius:10px;padding:12px 14px;margin-top:12px;}
-.verify-warn svg{color:var(--warn);flex-shrink:0;margin-top:1px;}
-.verify-warn span{font-size:12.5px;color:var(--text-soft);line-height:1.55;}
-.cond{display:flex;flex-direction:column;gap:10px;}
-.cond-item{padding:12px 14px;background:var(--surface-input);border:1px solid var(--border);border-radius:10px;}
-.cond-item .ct{font-size:13.5px;font-weight:600;margin-bottom:3px;}
-.cond-item .cd{font-size:12.5px;color:var(--text-dim);line-height:1.5;}
-.faq-item{border-bottom:1px solid var(--border);}
-.faq-item:last-child{border-bottom:none;}
-.faq-q{width:100%;text-align:left;padding:14px 0;font-size:14px;font-weight:500;display:flex;justify-content:space-between;align-items:center;gap:12px;}
-.faq-q svg{flex-shrink:0;color:var(--text-faint);transition:transform 0.2s;}
-.faq-q.open svg{transform:rotate(45deg);}
-.faq-a{display:none;padding:0 0 14px;font-size:13.5px;color:var(--text-dim);line-height:1.6;}
-.faq-a.show{display:block;}
-.confirm-row{margin-top:22px;}
-.confirm-check{display:flex;align-items:flex-start;gap:12px;cursor:pointer;padding:16px 18px;background:var(--surface-input);border:1px solid var(--border-2);border-radius:12px;transition:all 0.15s;}
-.confirm-check:hover{border-color:var(--brand-line);}
-.confirm-check input{position:absolute;opacity:0;}
-.confirm-box{flex-shrink:0;width:24px;height:24px;border-radius:7px;border:2px solid var(--border-3);display:flex;align-items:center;justify-content:center;color:transparent;transition:all 0.15s;}
-.confirm-check input:checked ~ .confirm-box{background:linear-gradient(135deg,var(--brand),var(--brand-2));border-color:transparent;color:#fff;}
-.confirm-text{font-size:13.5px;color:var(--text-soft);line-height:1.55;}
-.btn-row{margin-top:24px;}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:15px 24px;border-radius:12px;font-size:15px;font-weight:600;transition:all 0.18s;}
-.btn-primary{background:linear-gradient(135deg,var(--brand),var(--brand-3));color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,0.22),0 4px 14px var(--brand-glow);}
-.btn-primary:hover{transform:translateY(-1px);}
-.btn-primary:disabled{opacity:0.45;cursor:not-allowed;transform:none;}
-.choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:10px;}
-@media(max-width:640px){.choice-grid{grid-template-columns:1fr;}}
-.choice-card{text-align:left;padding:22px;border-radius:16px;background:linear-gradient(180deg,var(--surface) 0%,var(--surface-2) 100%);border:1px solid var(--border-2);transition:all 0.18s;display:flex;flex-direction:column;gap:10px;}
-.choice-card:hover{border-color:var(--brand-line);transform:translateY(-2px);}
-.choice-icon{width:42px;height:42px;border-radius:11px;background:var(--brand-soft);border:1px solid var(--brand-line);display:flex;align-items:center;justify-content:center;color:var(--brand);}
-.choice-card h3{font-size:16px;font-weight:600;}
-.choice-card p{font-size:13px;color:var(--text-dim);line-height:1.55;}
-.choice-pick{margin-top:auto;display:inline-flex;align-items:center;gap:7px;color:var(--brand);font-size:13px;font-weight:600;}
-.check-list{display:flex;flex-direction:column;gap:2px;}
-.check-row{display:flex;gap:12px;align-items:flex-start;padding:13px 0;border-bottom:1px solid var(--border);}
-.check-row:last-child{border-bottom:none;}
-.check-ic{flex-shrink:0;width:24px;height:24px;border-radius:7px;background:var(--green-soft);border:1px solid var(--green-line);color:var(--green);display:flex;align-items:center;justify-content:center;}
-.check-tx{font-size:14px;color:var(--text-soft);line-height:1.5;}
-.check-tx b{color:var(--text);font-weight:600;}
-.back-link{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text-dim);margin-bottom:16px;cursor:pointer;}
-.back-link:hover{color:var(--text);}
-.spinner{width:34px;height:34px;border:3px solid var(--border-2);border-top-color:var(--brand);border-radius:50%;animation:spin 0.8s linear infinite;margin:60px auto;}
-@keyframes spin{to{transform:rotate(360deg);}}
-@media(max-width:640px){.wrap{padding:24px 16px 100px;}.card{padding:18px 16px;}.ai-number{font-size:18px;}}
+.num{font-size:27px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:2px 0 14px}
+.row{display:flex;gap:9px}.row .btn{padding:14px;font-size:16px}
+.code{font-size:clamp(18px,5.6vw,23px);font-weight:700;font-variant-numeric:tabular-nums;background:var(--input);border:1px solid var(--line);border-radius:13px;padding:15px 10px;text-align:center;margin:12px 0;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+ol{list-style:none;counter-reset:n;margin:6px 0 14px}
+ol li{counter-increment:n;position:relative;padding:6px 0 6px 36px;font-size:16.5px;color:var(--text)}
+ol li::before{content:counter(n);position:absolute;left:0;top:7px;width:24px;height:24px;border-radius:50%;background:rgba(255,106,0,.18);color:#ffa35c;font-size:13.5px;font-weight:700;display:grid;place-items:center}
+details{border-top:1px solid var(--line);margin-top:18px;padding-top:14px}
+summary{cursor:pointer;font-size:15.5px;font-weight:600;color:var(--dim)}
+details p,details .code{margin-top:10px}details p{font-size:15.5px;color:var(--dim)}
+#test.good{border-color:var(--green);background:rgba(52,211,153,.1)}
+.status{font-size:17px;font-weight:600;margin:4px 0 12px}
+.good .status{color:var(--green)}
+.spin{width:34px;height:34px;border:3px solid var(--line);border-top-color:var(--brand);border-radius:50%;animation:s .8s linear infinite;margin:60px auto}
+@keyframes s{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
 </style>
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=AW-18217723734"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'AW-18217723734');
-</script>
-  <script src="/supabase-config.js"></script>
-  <script src="/js/calendar-card.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="/supabase-config.js"></script>
+<script src="/js/calendar-card.js"></script>
 </head>
 <body>
-<nav class="topnav">
-  <a href="/" class="logo"><div class="logo-mark"></div><span>AI Lead Intel</span></a>
-  <a href="mailto:hello@aileadintel.com" class="support-pill">Support</a>
-</nav>
+<main class="wrap">
+  <div class="brand"><img src="/logo.png" alt="" /><span>AI Lead Intel</span></div>
+  <div id="loading"><div class="spin"></div><p class="fine" id="loadMsg"></p></div>
 
-<div id="loading"><div class="spinner"></div></div>
+  <div id="page" hidden>
+    <h1>Last step: send your missed calls to your AI</h1>
+    <p class="sub">Your phone still rings first. Your AI only picks up when you don't.</p>
 
-<!-- ============ CHOICE SCREEN ============ -->
-<div class="wrap" id="choice-screen" style="display:none;">
-  <div class="eyebrow"><span class="dot"></span>Final step · Phone setup</div>
-  <h1 class="title">How do you want customers to <span class="accent">reach your AI?</span></h1>
-  <p class="lead">Two ways to set this up. Pick whichever fits your business — you can change it later.</p>
+    <section class="card"><h2>Your AI's number</h2><div class="num" id="ai"></div>
+      <div class="row"><a class="btn alt" id="aiCall">Call it</a><button class="btn alt" type="button" id="aiCopy">Copy</button></div></section>
 
-  <div class="choice-grid">
-    <button class="choice-card" type="button" id="pick-forward">
-      <div class="choice-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.81.36 1.6.7 2.34a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.74-1.27a2 2 0 0 1 2.11-.45c.74.34 1.53.57 2.34.7A2 2 0 0 1 22 16.92z"/></svg></div>
-      <h3>Keep my current number</h3>
-      <p>I already have a business number. I'll forward it to my AI number so the AI answers my existing line.</p>
-      <span class="choice-pick">Choose this <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
-    </button>
+    <section class="card"><h2 id="q">What phone do customers call?</h2><p class="hint">We'll show just the steps for yours.</p>
+      <div class="opts" id="kind" role="group" aria-labelledby="q"></div></section>
 
-    <button class="choice-card" type="button" id="pick-dedicated">
-      <div class="choice-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12" y2="18"/></svg></div>
-      <h3>Use the AI number as my business number</h3>
-      <p>I don't have a number, or I want a fresh one. I'll use the AI number everywhere — no forwarding needed.</p>
-      <span class="choice-pick">Choose this <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
-    </button>
+    <section class="card" id="which" hidden><h2 id="whichQ"></h2><p class="hint" id="whichHint"></p><div class="chips" id="whichList" role="group" aria-labelledby="whichQ"></div></section>
+    <section class="card" id="steps" hidden aria-live="polite"></section>
+
+    <section class="card" id="test" hidden>
+      <h2>Test it</h2>
+      <div id="testForm"><p class="hint">We'll call your business number. <b>Don't answer. Let it ring.</b> If your AI picks up, this turns green.</p>
+        <div class="field"><label for="biz">Number your customers call</label><input id="biz" type="tel" inputmode="tel" autocomplete="tel" /></div></div>
+      <p class="status" id="tMsg" role="status" hidden></p>
+      <div id="tHelp" class="hint" hidden></div>
+      <button class="btn" type="button" id="tGo">Call my business number</button>
+    </section>
+
+    <div class="cal-slot"></div>
+    <a class="btn alt" id="done">Go to my dashboard</a>
+    <p class="fine">Stuck? Email <a href="mailto:hello@aileadintel.com">hello@aileadintel.com</a> and we'll walk you through it.</p>
   </div>
-</div>
-
-<!-- ============ OPTION 1: FORWARD EXISTING NUMBER ============ -->
-<div class="wrap" id="forward-view" style="display:none;">
-  <span class="back-link" id="back-1"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> Back</span>
-  <div class="eyebrow"><span class="dot"></span>Keep your number</div>
-  <h1 class="title">Forward your calls to your <span class="accent">AI receptionist.</span></h1>
-  <p class="lead">Your customers keep calling your existing number — nothing changes for them. You just forward that line to your AI number so the AI picks up. Takes about 2 minutes, no new equipment.</p>
-
-  <div class="card">
-    <div class="card-eyebrow">Your AI receptionist number</div>
-    <h2>This is the number you'll forward to.</h2>
-    <div class="ai-number-box">
-      <span class="ai-number" id="ai-number-1">—</span>
-      <button class="copy-btn" data-copy type="button">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-        <span class="copy-label">Copy</span>
-      </button>
-    </div>
-    <p class="note">Copy this number — you'll need it in the forwarding steps below.</p>
-  </div>
-
-
-  <div class="card">
-    <div class="card-eyebrow">How you'll hear about calls</div>
-    <h2>Every lead rings your phone — instantly.</h2>
-    <p>The second a call ends, <b>your cell rings from your AI number</b> and a voice reads you the caller's <b>name, what they need, and their callback number (twice)</b> — like your receptionist handing you the lead. Miss it and it's left as a voicemail.</p>
-    <p>We call your <b>transfer number</b> (<span class="notify-phone-slot">the mobile you entered at signup</span>). We also email a <b>full summary and transcript</b> to <b class="notify-email-slot">the email you signed up with</b> as a backup — so nothing ever slips through.</p>
-  </div>
-  <div class="card">
-    <div class="card-eyebrow">Set up forwarding</div>
-    <h2>Pick your phone type or carrier.</h2>
-    <div class="carrier-grid" id="carrier-grid"></div>
-    <div class="carrier-detail" id="carrier-detail"></div>
-    <div class="verify-warn">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-      <span>Carrier codes can vary by plan and region. If a code doesn't work, search "<em>[your carrier] call forwarding</em>" or call your carrier — they'll set it up free in a minute.</span>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="card-eyebrow">Optional · Forwarding styles</div>
-    <h2>Forward all calls, or only some.</h2>
-    <div class="cond">
-      <div class="cond-item"><div class="ct">Forward every call (recommended)</div><div class="cd">The AI answers all calls. Best if you never want to miss a lead.</div></div>
-      <div class="cond-item"><div class="ct">Forward only missed calls</div><div class="cd">Your phone rings first; unanswered calls go to the AI.</div></div>
-      <div class="cond-item"><div class="ct">Forward only when busy</div><div class="cd">Calls go to the AI only when you're already on another call.</div></div>
-      <div class="cond-item"><div class="ct">Forward after hours</div><div class="cd">Toggle forwarding on when you leave, off when you're open.</div></div>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="card-eyebrow">Common questions</div>
-    <h2>FAQ</h2>
-    <div id="faq"></div>
-  </div>
-
-  <div class="cal-slot"></div>
-
-  <div class="confirm-row">
-    <label class="confirm-check" for="confirm-1">
-      <input type="checkbox" id="confirm-1" />
-      <span class="confirm-box"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
-      <span class="confirm-text">I've forwarded my business number to my AI number above. I understand calls won't reach my AI until this is done.</span>
-    </label>
-  </div>
-  <div class="btn-row">
-    <button class="btn btn-primary" id="finish-1" type="button" disabled>
-      <span id="finish-1-label">Confirm the box above to continue</span>
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-    </button>
-  </div>
-</div>
-
-<!-- ============ OPTION 2: DEDICATED AI NUMBER ============ -->
-<div class="wrap" id="dedicated-view" style="display:none;">
-  <span class="back-link" id="back-2"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> Back</span>
-  <div class="eyebrow"><span class="dot"></span>Your new business number</div>
-  <h1 class="title">You're all set — this is your <span class="accent">business number.</span></h1>
-  <p class="lead">No forwarding needed. Your AI answers this number 24/7. Use it anywhere you'd list a phone number, and every call is handled and captured automatically.</p>
-
-  <div class="card">
-    <div class="card-eyebrow">Your business number</div>
-    <div class="ai-number-box">
-      <span class="ai-number" id="ai-number-2">—</span>
-      <button class="copy-btn" data-copy type="button">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-        <span class="copy-label">Copy</span>
-      </button>
-    </div>
-    <p class="note">This number is yours. Calls to it are answered by your AI receptionist right away.</p>
-  </div>
-
-
-  <div class="card">
-    <div class="card-eyebrow">How you'll hear about calls</div>
-    <h2>Every lead rings your phone — instantly.</h2>
-    <p>The second a call ends, <b>your cell rings from your AI number</b> and a voice reads you the caller's <b>name, what they need, and their callback number (twice)</b> — like your receptionist handing you the lead. Miss it and it's left as a voicemail.</p>
-    <p>We call your <b>transfer number</b> (<span class="notify-phone-slot">the mobile you entered at signup</span>). We also email a <b>full summary and transcript</b> to <b class="notify-email-slot">the email you signed up with</b> as a backup — so nothing ever slips through.</p>
-  </div>
-  <div class="cal-slot"></div>
-  <div class="card">
-    <div class="card-eyebrow">Put your number to work</div>
-    <h2>Add it everywhere customers find you.</h2>
-    <div class="check-list">
-      <div class="check-row"><div class="check-ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div class="check-tx"><b>Your website</b> — header, contact page, and footer.</div></div>
-      <div class="check-row"><div class="check-ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div class="check-tx"><b>Google Business Profile</b> — so it shows on Google Search & Maps.</div></div>
-      <div class="check-row"><div class="check-ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div class="check-tx"><b>Business cards & invoices</b></div></div>
-      <div class="check-row"><div class="check-ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div class="check-tx"><b>Social media profiles</b> — Facebook, Instagram, etc.</div></div>
-      <div class="check-row"><div class="check-ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div class="check-tx"><b>Ads</b> — Google, Facebook, and any paid campaigns.</div></div>
-      <div class="check-row"><div class="check-ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div class="check-tx"><b>Yard signs, trucks & flyers</b> — anywhere offline.</div></div>
-    </div>
-  </div>
-
-  <div class="confirm-row">
-    <label class="confirm-check" for="confirm-2">
-      <input type="checkbox" id="confirm-2" />
-      <span class="confirm-box"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
-      <span class="confirm-text">Got it — I'll use this as my business number and start putting it on my website and listings.</span>
-    </label>
-  </div>
-  <div class="btn-row">
-    <button class="btn btn-primary" id="finish-2" type="button" disabled>
-      <span id="finish-2-label">Confirm the box above to continue</span>
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-    </button>
-  </div>
-</div>
-
+</main>
 <script>
-(function(){
-  const SUPABASE_URL = window.SUPABASE_URL;
-  const SUPABASE_ANON_KEY = window.SUPABASE_ANON_KEY;
-  const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+(() => {
+const $ = (id) => document.getElementById(id);
+const sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ten = (p) => String(p || '').replace(/\D/g, '').slice(-10);
+const fmt = (p) => { const d = ten(p); return d.length === 10 ? `(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}` : String(p || ''); };
+const ANDROID = /Android/i.test(navigator.userAgent), IPHONE = /iPhone/i.test(navigator.userAgent);
+let C = null, token = '', AI = '', kind = '', pick = '', guess = { type: '', carrier: '' };
 
-  function getSlug(){
-    const p=new URLSearchParams(location.search).get('slug');
-    if(p) return p.toLowerCase().replace(/[^a-z0-9-]/g,'');
-    const m=location.pathname.match(/\/phone-setup\/([^/?#]+)/);
-    return m?m[1].toLowerCase().replace(/[^a-z0-9-]/g,''):'';
-  }
-  function fmt(num){
-    if(!num) return '—';
-    const d=String(num).replace(/\D/g,'');
-    if(d.length===11&&d[0]==='1') return `+1 (${d.slice(1,4)}) ${d.slice(4,7)}-${d.slice(7)}`;
-    if(d.length===10) return `(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}`;
-    return num;
-  }
+const KINDS = [['cell', 'A cell phone', 'iPhone or Android'], ['office', 'An office phone or phone app', 'Landline, RingCentral, Google Voice and others'], ['new', 'I want a new number', "Use your AI's number. Nothing to set up"]];
+// code = missed calls · busy = also when you're on another call or decline · off = undo
+const CELL = {
+  verizon: { name: 'Verizon', also: 'Visible, Xfinity Mobile and Spectrum Mobile use this too.', code: (n) => `*71${n}`, off: '*73', all: (n) => `*72${n}` },
+  att: { name: 'AT&T', also: 'Cricket uses this too.', code: (n) => `**61*1${n}#`, busy: (n) => `**67*1${n}#`, off: '##61#', offBusy: '##67#', all: (n) => `**21*1${n}#`, offAll: '##21#' },
+  tmobile: { name: 'T-Mobile', also: 'Metro and Mint use this too.', code: (n) => `**61*1${n}#`, busy: (n) => `**67*1${n}#`, off: '##61#', offBusy: '##67#', all: (n) => `**21*1${n}#`, offAll: '##21#' },
+  other: { name: 'Other' },
+};
+const OFFICE = {
+  landline: { name: 'Landline', steps: ['Pick up your office phone.', 'Dial <b>*92</b>. When you hear a tone, dial your AI\'s number below.', 'Wait for a beep or a message, then hang up.'], note: 'Codes differ by phone company. If *92 doesn\'t work, call them and say: "Please forward my calls to this number when I don\'t answer." To turn it off, dial *93.' },
+  ringcentral: { name: 'RingCentral', steps: ['Open RingCentral, then your call settings for <b>incoming calls</b>.', 'Find <b>If no one answers</b>.', 'Change it from voicemail to <b>Forward to external number</b>.', 'Paste your AI\'s number and save.'] },
+  openphone: { name: 'Quo (OpenPhone)', steps: ['Open <b>Settings</b>, then your phone number.', 'Open the call settings for that number.', 'For missed calls, choose <b>forward</b> and paste your AI\'s number.', 'Save.'] },
+  gvoice: { name: 'Google Voice', steps: ['Google Voice can\'t send only your missed calls to another number.', 'Email us at hello@aileadintel.com and we\'ll find the best setup for you.', 'Or tap <b>I want a new number</b> above and use your AI\'s number on your ads and Google listing.'], noNum: true },
+  dialpad: { name: 'Dialpad', steps: ['Open <b>Settings</b>, then your number\'s <b>Call Handling</b>.', 'Find what happens to <b>unanswered calls</b>.', 'Choose to send them to another number, paste your AI\'s number and save.'] },
+  voip: { name: 'Something else', steps: ['Sign in to your phone company\'s website or app.', 'Look for <b>call forwarding</b>.', 'Choose <b>when there\'s no answer</b>, paste your AI\'s number and save.'], note: 'Can\'t find it? Call your phone company and say: "Please forward my calls to this number when I don\'t answer." Most do it while you wait.' },
+};
 
-  const CARRIERS={
-    verizon:{label:'Verizon',steps:[
-      {t:'Turn ON (forward all calls)',c:'*72'},{t:'then dial your AI number, press call',c:''},
-      {t:'Turn OFF forwarding',c:'*73'},
-      {t:'Forward only when no answer / busy',c:'*71'}
-    ],note:'Dial the code, then the AI number with no spaces, then press call. You\'ll hear a confirmation tone.'},
-    att:{label:'AT&T',steps:[
-      {t:'Turn ON (forward all calls)',c:'**21*'},{t:'enter AI number, then #',c:''},
-      {t:'Turn OFF forwarding',c:'##21#'},
-      {t:'Forward when unanswered',c:'**61*'}
-    ],note:'On AT&T, dial **21*, the AI number, then # — e.g. **21*8542545551#.'},
-    tmobile:{label:'T-Mobile',steps:[
-      {t:'Turn ON (forward all calls)',c:'**21*'},{t:'enter AI number, then #',c:''},
-      {t:'Turn OFF forwarding',c:'##21#'},
-      {t:'Forward when busy / no answer',c:'**004*'}
-    ],note:'Dial **21*, the AI number, then # and press call.'},
-    googlevoice:{label:'Google Voice',steps:[
-      {t:'Open Google Voice → Settings',c:''},
-      {t:'Calls → Call forwarding → add a number',c:''},
-      {t:'Enter your AI number and save',c:''}
-    ],note:'Google Voice forwards from the web/app, not a dial code. Add the AI number as a forwarding destination.'},
-    openphone:{label:'OpenPhone',steps:[
-      {t:'Settings → your number → Call flow',c:''},
-      {t:'Set "Forward calls" to your AI number',c:''}
-    ],note:'OpenPhone is configured in-app under the number\'s call flow / forwarding settings.'},
-    ringcentral:{label:'RingCentral',steps:[
-      {t:'Admin → Phone System → your number',c:''},
-      {t:'Call Handling & Forwarding → add the AI number',c:''}
-    ],note:'Set the AI number as a forwarding destination in Call Handling.'},
-    dialpad:{label:'Dialpad',steps:[
-      {t:'Settings → Your Numbers → call routing',c:''},
-      {t:'Forward to an external number → AI number',c:''}
-    ],note:'Route calls to an external number (your AI number) in call routing settings.'},
-    landline:{label:'Landline',steps:[
-      {t:'Turn ON (forward all calls)',c:'*72'},{t:'then dial AI number',c:''},
-      {t:'Turn OFF',c:'*73'}
-    ],note:'Most landlines use *72 to enable and *73 to disable. If those don\'t work, call your phone company.'},
-    voip:{label:'VoIP / Other',steps:[
-      {t:'Find "call forwarding" in your provider\'s admin panel',c:''},
-      {t:'Set forwarding destination to your AI number',c:''}
-    ],note:'Nearly every VoIP system has a call-forwarding setting in its admin dashboard. Set the destination to your AI number.'}
+const api = (action, extra) => fetch('/api/phone-test', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ client_slug: C.client_slug, action, ...extra }) });
+async function copy(text, btn) { const was = btn.textContent; try { await navigator.clipboard.writeText(text); btn.textContent = 'Copied'; } catch (e) { btn.textContent = 'Press and hold to copy'; } setTimeout(() => { btn.textContent = was; }, 1800); }
+function btns(id, cls, rows, sel, tap) { $(id).replaceChildren(...rows.map(([v, t, sm]) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = t; b.setAttribute('aria-pressed', v === sel); if (sm) { const x = document.createElement('small'); x.textContent = sm; b.append(x); } b.addEventListener('click', () => tap(v)); return b; })); }
+function saveMethod(m) { fetch('/api/save-setup', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ client_slug: C.client_slug, phone_setup_method: m }) }).catch(() => {}); }
+
+function setKind(k, p) {
+  kind = k; pick = p || ''; btns('kind', 'opt', KINDS, kind, (v) => { setKind(v, v === 'cell' ? guess.carrier : ''); });
+  $('which').hidden = k === 'new';
+  if (k === 'cell') { $('whichQ').textContent = 'Who is your cell service with?'; $('whichHint').textContent = guess.carrier && pick === guess.carrier ? `Looks like ${CELL[pick].name}. Tap another if that's wrong.` : 'Tap one.'; }
+  if (k === 'office') { $('whichQ').textContent = 'Which one do you use?'; $('whichHint').textContent = 'Tap one.'; }
+  drawPick();
+}
+function drawPick() {
+  const set = kind === 'cell' ? CELL : OFFICE;
+  if (kind !== 'new') btns('whichList', 'chip', Object.keys(set).map((k) => [k, set[k].name]), pick, (v) => { pick = v; drawPick(); });
+  const ready = kind === 'new' || pick; $('steps').hidden = !ready; $('test').hidden = !ready || kind === 'new' || (kind === 'office' && pick === 'gvoice');
+  if (ready) kind === 'new' ? stepsNew() : kind === 'cell' ? stepsCell() : stepsOffice();
+}
+const numBlock = () => `<div class="code">${esc(fmt(AI))}</div><button class="btn alt" type="button" data-copy="${AI}">Copy number</button>`;
+function codeBlock(code, main) {
+  return `<div class="code">${esc(code)}</div>` + (ANDROID ? `<a class="btn${main ? '' : ' alt'}" href="tel:${encodeURIComponent(code)}">Open in my phone app</a>` : `<button class="btn${main ? '' : ' alt'}" type="button" data-copy="${esc(code)}">Copy code</button>`);
+}
+const dialSteps = () => ANDROID ? '<ol><li>Tap the button. The code fills in for you.</li><li>Press the green call button.</li><li>Wait for a message or beep, then hang up.</li></ol>'
+  : IPHONE ? '<ol><li>Tap <b>Copy code</b>.</li><li>Open your <b>Phone</b> app and tap <b>Keypad</b>.</li><li>Press and hold the empty space above the numbers, then tap <b>Paste</b>.</li><li>Press the green call button. Wait for a message or beep.</li></ol>'
+  : '<ol><li>On your cell, open the keypad.</li><li>Type this code exactly.</li><li>Press call. Wait for a message or beep.</li></ol>';
+function stepsCell() {
+  const c = CELL[pick];
+  if (pick === 'other') { $('steps').innerHTML = `<h2>Ask your phone company</h2><p class="hint">Call them and say this. Most do it while you wait.</p><p style="font-size:17px;margin-bottom:8px">"Please forward my calls to this number when I don't answer."</p>${numBlock()}`; return wire(); }
+  $('steps').innerHTML = `<h2>Dial this from your ${esc(c.name)} phone</h2><p class="hint">Use the phone your customers call. ${esc(c.also)}</p>${dialSteps()}${codeBlock(c.code(AI), true)}`
+    + (c.busy ? `<details open><summary>Do this one too: for when you're on another call</summary><p>Same steps. It sends the call to your AI when your line is busy or you tap Decline.</p>${codeBlock(c.busy(AI))}</details>` : '')
+    + `<details><summary>Send every call to my AI instead</summary><p>Your phone won't ring first. Emergency calls and lead alerts can't reach this phone while this is on, so only use it if your AI rings a different cell.</p>${codeBlock(c.all(AI))}</details>`
+    + `<details><summary>How to turn it off</summary><p>Dial ${[c.off, c.offBusy].filter(Boolean).map((x) => `<b>${esc(x)}</b>`).join(' and then ')} and press call.${c.offAll ? ` If you sent every call, dial <b>${esc(c.offAll)}</b>.` : ''} You can do this any time.</p></details>`;
+  wire();
+}
+function stepsOffice() { const o = OFFICE[pick]; $('steps').innerHTML = `<h2>${esc(o.name)}</h2><ol>${o.steps.map((x) => `<li>${x}</li>`).join('')}</ol>${o.noNum ? '' : numBlock()}${o.note ? `<p class="hint" style="margin:14px 0 0">${esc(o.note)}</p>` : ''}${/ringcentral|openphone|dialpad/.test(pick) ? '<p class="hint" style="margin:14px 0 0">Menu names can change. If yours looks different, search the app\'s help for "forward unanswered calls".</p>' : ''}`; wire(); }
+function stepsNew() { $('steps').innerHTML = `<h2>You're all set</h2><p class="hint">Your AI already answers this number, day and night. Put it on your Google listing, website, truck and cards.</p>${numBlock()}`; wire(); saveMethod('dedicated'); }
+function wire() { $('steps').querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', () => copy(b.dataset.copy, b))); }
+
+// ── Test it ──
+let run = 0;
+function msg(text, good, help) { $('tMsg').textContent = text; $('tMsg').hidden = !text; $('test').classList.toggle('good', !!good); $('tHelp').innerHTML = help || ''; $('tHelp').hidden = !help; }
+$('tGo').addEventListener('click', async () => {
+  const me = ++run, n = ten($('biz').value);
+  if (n.length !== 10) { msg('Type the 10-digit number your customers call.'); $('biz').focus(); return; }
+  const b = $('tGo'); b.disabled = true; b.textContent = 'Calling…'; msg("Calling your business number. Don't answer it…");
+  const end = (t, good, help) => { if (me !== run) return; msg(t, good, help); b.disabled = false; b.textContent = good ? 'Test again' : 'Try again'; b.classList.toggle('alt', !!good); $('testForm').hidden = !!good; if (good) { $('done').classList.remove('alt'); saveMethod('forward'); } };
+  try {
+    const r = await api('start', { number: n }), j = await r.json();
+    if (!r.ok) return end(j.error || "We couldn't place the call. Try again.");
+    const stop = Date.now() + 100000; let missed = 0;
+    while (Date.now() < stop) {
+      await new Promise((ok) => setTimeout(ok, 2500));
+      const c = await api('check', j).then((x) => (x.ok ? x.json() : {})).catch(() => ({}));
+      if (c.state === 'answered') return end('It works. Your AI picked up.', true, 'From now on, when you miss a call, your AI answers it.');
+      if (c.state === 'missed' && ++missed > 3) break; // give a just-ended call a few seconds to show up
+    }
+    end("Your AI didn't pick up.", false, 'This usually means one of these:<ol><li>You or your voicemail answered. Let it ring all the way.</li><li>The code didn\'t go through. Dial it again and wait for the beep.</li><li>Your phone company blocks it. Call them and ask: "Please forward my calls when I don\'t answer."</li></ol>');
+  } catch (e) { end('Lost connection. Check your signal and try again.'); }
+});
+
+async function init() {
+  const { data: { session } } = await sb.auth.getSession();
+  const want = (new URLSearchParams(location.search).get('slug') || '').toLowerCase().replace(/[^a-z0-9-]/g, '');
+  if (!session) { location.replace('/sign-in?redirect=' + encodeURIComponent('/phone-setup' + (want ? '?slug=' + want : ''))); return; }
+  token = session.access_token;
+  const find = async () => {
+    const base = () => sb.from('clients').select('*').eq('owner_user_id', session.user.id).order('created_at', { ascending: false }).limit(1);
+    if (want) { const { data } = await base().eq('client_slug', want); if (data && data[0]) return data[0]; }
+    const { data } = await base(); return data && data[0];
   };
-  const FAQ=[
-    {q:'What if my business phone is my personal cell?',a:'That\'s fine and common. Use "forward only missed calls" so your cell rings first and only unanswered calls go to the AI — or forward everything if you\'d rather the AI handle all calls.'},
-    {q:'What if I already have a receptionist?',a:'Many owners forward only after-hours or overflow calls to the AI, so it covers nights, weekends, and busy times. Use conditional forwarding instead of forwarding everything.'},
-    {q:'What if I only want the AI after hours?',a:'Turn forwarding on when you close and off when you open (the *72 / *73 codes), or set a schedule with your carrier.'},
-    {q:'What if I stop paying?',a:'Your subscription manages access. If it lapses, the AI stops answering — just turn off forwarding (*73 or your carrier\'s off code) and calls ring your own line again.'},
-    {q:'What if I change phone providers?',a:'Your AI number stays the same. Just set up call forwarding again on the new provider, pointing to the same AI number.'}
-  ];
-
-  // build carrier UI
-  const grid=document.getElementById('carrier-grid');
-  const detail=document.getElementById('carrier-detail');
-  Object.keys(CARRIERS).forEach((key)=>{
-    const b=document.createElement('button');
-    b.type='button'; b.className='carrier-btn'; b.textContent=CARRIERS[key].label; b.dataset.key=key;
-    b.addEventListener('click',()=>{
-      document.querySelectorAll('.carrier-btn').forEach(x=>x.classList.remove('active'));
-      b.classList.add('active'); renderCarrier(key);
-    });
-    grid.appendChild(b);
-  });
-  function renderCarrier(key){
-    const c=CARRIERS[key];
-    let html=`<h3>${c.label} — call forwarding</h3>`;
-    c.steps.forEach(s=>{ html+=`<div class="code-line"><span>${s.t}</span>${s.c?`<span class="code">${s.c}</span>`:''}</div>`; });
-    html+=`<p class="note">${c.note}</p>`;
-    detail.innerHTML=html; detail.classList.add('show');
+  C = await find();
+  if (!C) { location.replace('/dashboard'); return; }
+  // Payment normally claims the number already; if it hasn't yet, ask for it here.
+  for (let i = 0; i < 4 && !C.twilio_number; i++) {
+    $('loadMsg').textContent = 'Getting your AI\'s number ready. This takes a few seconds.';
+    const r = await fetch('/api/provision', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ client_slug: C.client_slug }) }).catch(() => null);
+    if (r && r.status === 402) { $('loading').innerHTML = '<h1>One thing left</h1><p class="sub">Your free week hasn\'t started yet. Finish the card page and your AI turns on right away.</p><a class="btn" href="/turn-on">Finish signing up</a>'; return; }
+    if (!r || !r.ok) await new Promise((ok) => setTimeout(ok, 4000));
+    C = (await find()) || C;
   }
-  const faqEl=document.getElementById('faq');
-  FAQ.forEach(f=>{
-    const item=document.createElement('div'); item.className='faq-item';
-    item.innerHTML=`<button class="faq-q" type="button">${f.q}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button><div class="faq-a">${f.a}</div>`;
-    const q=item.querySelector('.faq-q'), a=item.querySelector('.faq-a');
-    q.addEventListener('click',()=>{q.classList.toggle('open');a.classList.toggle('show');});
-    faqEl.appendChild(item);
-  });
-
-  // copy buttons
-  document.querySelectorAll('[data-copy]').forEach(btn=>{
-    btn.addEventListener('click',function(){
-      const raw=this.dataset.raw||''; if(!raw) return;
-      navigator.clipboard.writeText(raw).then(()=>{
-        this.classList.add('copied'); const lbl=this.querySelector('.copy-label'); if(lbl) lbl.textContent='Copied!';
-        setTimeout(()=>{this.classList.remove('copied'); if(lbl) lbl.textContent='Copy';},1800);
-      }).catch(()=>{});
-    });
-  });
-
-  let SLUG='', CLIENT=null;
-  const screens={ choice:document.getElementById('choice-screen'), forward:document.getElementById('forward-view'), dedicated:document.getElementById('dedicated-view') };
-  function show(name){ Object.values(screens).forEach(s=>s.style.display='none'); screens[name].style.display='block'; window.scrollTo(0,0); }
-
-  async function saveMethod(method){
-    try {
-      const { data:{ session } } = await sb.auth.getSession();
-      if (!session) return;
-      const r = await fetch('/api/save-setup', { method:'POST', headers:{ 'Content-Type':'application/json', Authorization:'Bearer '+session.access_token }, body: JSON.stringify({ client_slug: SLUG, phone_setup_method: method }) });
-      if (!r.ok) console.warn('save method failed', r.status);
-    }
-    catch(e){ console.warn('save method failed', e); }
-  }
-
-  // choice buttons
-  document.getElementById('pick-forward').addEventListener('click',()=>{ saveMethod('forward'); show('forward'); if(!document.querySelector('.carrier-btn.active')) document.querySelector('.carrier-btn').click(); });
-  document.getElementById('pick-dedicated').addEventListener('click',()=>{ saveMethod('dedicated'); show('dedicated'); });
-  document.getElementById('back-1').addEventListener('click',()=>show('choice'));
-  document.getElementById('back-2').addEventListener('click',()=>show('choice'));
-
-  // confirm + finish for both options
-  function wireFinish(checkId,btnId,labelId){
-    const chk=document.getElementById(checkId), btn=document.getElementById(btnId), lbl=document.getElementById(labelId);
-    chk.addEventListener('change',()=>{ btn.disabled=!chk.checked; lbl.textContent=chk.checked?'Go to my dashboard':'Confirm the box above to continue'; });
-    btn.addEventListener('click',()=>{ location.href='/dashboard/'+encodeURIComponent(SLUG); });
-  }
-  wireFinish('confirm-1','finish-1','finish-1-label');
-  wireFinish('confirm-2','finish-2','finish-2-label');
-
-  // Claim a number for this account by calling the provision API as the
-  // signed-in owner. Idempotent server-side. Caps at 3 attempts per session
-  // so an empty pool doesn't loop forever (the owner is alerted server-side).
-  async function tryProvision(){
-    let tries=0;
-    try{ tries=parseInt(sessionStorage.getItem('prov_tries')||'0',10)||0; }catch(_){}
-    if(tries>=3){
-      const msg='Taking longer than expected — we\u2019re on it. You\u2019ll get an email with your number shortly.';
-      const a=document.getElementById('ai-number-1'); if(a) a.textContent=msg;
-      const b=document.getElementById('ai-number-2'); if(b) b.textContent=msg;
-      return;
-    }
-    try{ sessionStorage.setItem('prov_tries',String(tries+1)); }catch(_){}
-    try{
-      const {data:{session}}=await sb.auth.getSession();
-      if(!session) return;
-      const r=await fetch('/api/provision',{
-        method:'POST',
-        headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},
-        body:JSON.stringify({client_slug:SLUG}),
-      });
-      const j=await r.json().catch(()=>({}));
-      if(r.ok&&j.number){ try{ sessionStorage.removeItem('prov_tries'); }catch(_){} location.reload(); return; }
-      console.error('[phone-setup] provision failed:',r.status,j);
-      setTimeout(()=>location.reload(),8000);
-    }catch(e){
-      console.error('[phone-setup] provision error:',e);
-      setTimeout(()=>location.reload(),8000);
-    }
-  }
-
-  async function init(){
-    const {data:{session}}=await sb.auth.getSession();
-    if(!session){ location.replace('/sign-in'); return; }
-    SLUG=getSlug();
-    if(SLUG){
-      const {data}=await sb.from('clients').select('*').eq('client_slug',SLUG).eq('owner_user_id',session.user.id).limit(1);
-      if(data&&data[0]) CLIENT=data[0];
-    }
-    if(!CLIENT){
-      const {data}=await sb.from('clients').select('*').eq('owner_user_id',session.user.id).limit(1);
-      if(data&&data[0]){ CLIENT=data[0]; SLUG=CLIENT.client_slug; }
-    }
-    if(!CLIENT){ location.replace('/dashboard'); return; }
-    // Calendar booking card (public/js/calendar-card.js) in both views.
-    if(window.AILCalendarCard) document.querySelectorAll('.cal-slot').forEach(el=>window.AILCalendarCard.mount(el,{token:session.access_token,slug:SLUG}));
-
-    const aiNum=CLIENT.twilio_number||'';
-    const disp=aiNum?fmt(aiNum):'Being assigned — updates automatically…';
-    // No number on the account yet → this page claims one itself by calling
-    // the provision API as the signed-in owner (idempotent), then reloads.
-    if(!aiNum){ tryProvision(); }
-    else { try{ sessionStorage.removeItem('prov_tries'); }catch(_){} }
-    document.getElementById('ai-number-1').textContent=disp;
-    document.getElementById('ai-number-2').textContent=disp;
-    document.querySelectorAll('[data-copy]').forEach(b=>b.dataset.raw=aiNum);
-    if(CLIENT.notify_email){ document.querySelectorAll('.notify-email-slot').forEach(el=>{ el.textContent=CLIENT.notify_email; }); }
-    const alertCell=CLIENT.alert_sms_number||CLIENT.transfer_primary||CLIENT.business_phone||'';
-    if(alertCell){ document.querySelectorAll('.notify-phone-slot').forEach(el=>{ el.textContent=fmt(alertCell); }); }
-
-    document.getElementById('loading').style.display='none';
-
-    // If they already picked before, jump straight to that view.
-    if(CLIENT.phone_setup_method==='forward'){ show('forward'); document.querySelector('.carrier-btn').click(); }
-    else if(CLIENT.phone_setup_method==='dedicated'){ show('dedicated'); }
-    else { show('choice'); }
-  }
-
-  init().catch(e=>{console.error('[phone-setup]',e);document.getElementById('loading').innerHTML='<p style="text-align:center;color:#a1a1aa;margin-top:60px;">Something went wrong. <a href="/dashboard">Go to dashboard</a></p>';});
+  if (!C.twilio_number) { $('loading').innerHTML = '<h1>Almost there</h1><p class="sub">Your AI\'s number is taking longer than it should. We\'ve been told, and we\'ll email it to you.</p><a class="btn alt" href="/phone-setup">Check again</a>'; return; }
+  AI = ten(C.twilio_number);
+  $('ai').textContent = fmt(AI); $('aiCall').href = 'tel:+1' + AI; $('aiCopy').addEventListener('click', () => copy(AI, $('aiCopy')));
+  $('biz').value = fmt(C.phone_number || C.forwarding_number || ''); $('done').href = '/dashboard/' + encodeURIComponent(C.client_slug);
+  if (window.AILCalendarCard) document.querySelectorAll('.cal-slot').forEach((el) => window.AILCalendarCard.mount(el, { token, slug: C.client_slug }));
+  btns('kind', 'opt', KINDS, '', (v) => setKind(v, v === 'cell' ? guess.carrier : ''));
+  $('loading').hidden = true; $('page').hidden = false;
+  if (C.phone_setup_method === 'dedicated') setKind('new');
+  api('carrier', { number: $('biz').value }).then((r) => (r.ok ? r.json() : null)).then((g) => { if (g) { guess = g; if (kind === 'cell' && !pick && g.carrier) setKind('cell', g.carrier); } }).catch(() => {});
+}
+init().catch((e) => { console.error('[phone-setup]', e); $('loading').innerHTML = '<h1>That didn\'t load</h1><p class="sub">Check your signal and try again.</p><a class="btn" href="">Try again</a>'; });
 })();
 </script>
 </body>

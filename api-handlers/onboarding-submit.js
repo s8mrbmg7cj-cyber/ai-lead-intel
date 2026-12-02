@@ -3,6 +3,8 @@ import crypto from "crypto";
 import { rateLimit, getClientIp } from '../lib/rate-limit.js';
 import { Resend } from "resend";
 import { createCheckoutRedirect } from '../lib/stripe-checkout.js';
+import { readQuick, quickConfig } from '../lib/quick-setup.js';
+import { okStart } from '../lib/fb-lead.js';
 const NTFY_TOPIC = process.env.NTFY_TOPIC || "mcr-leads-andrew-2025";
 // MUST match the prices advertised on public/index.html and public/onboarding.html
 // AND the Stripe prices pointed at by STRIPE_STARTER_PRICE_ID / STRIPE_PRO_PRICE_ID.
@@ -57,6 +59,8 @@ function normalizeData(data) {
     report_frequency: data.report_frequency || "",
     report_email: data.report_email || "",
     raw_data: data,
+    // The short /turn-on form. Its answers are cleaned in lib/quick-setup.js.
+    quick: data.flow === "quick" ? readQuick(data) : null,
   };
 }
 function slugifyBase(businessName) {
@@ -196,7 +200,8 @@ async function createClientRow(data, onboardingId, finalSlug, supabaseUrl, supab
   const phoneNumber = data.business_phone || null;
   const pricing = PLAN_PRICING[data.plan] || PLAN_PRICING.starter;
   const urgentBool = parseUrgentTransfer(data.offer_urgent_transfer) === true;   // NOT NULL column: unanswered = false, never null
-  const aiConfig = generateAiConfig(data);
+  const quick = data.quick ? quickConfig(data.quick) : null;
+  const aiConfig = quick || generateAiConfig(data);
   console.log("[onboarding] AI prompt generated:", aiConfig.ai_prompt.length, "chars");
   const adminNotes = [
     `Industry: ${data.industry || "—"}`, `Forward: ${data.transfer_primary || "—"}`,
@@ -263,6 +268,7 @@ async function createClientRow(data, onboardingId, finalSlug, supabaseUrl, supab
     ai_prompt: aiConfig.ai_prompt, ai_greeting: aiConfig.ai_greeting,
     ai_personality: aiConfig.ai_personality, transfer_behavior: aiConfig.transfer_behavior,
     services_summary: aiConfig.services_summary, faq_summary: aiConfig.faq_summary,
+    ...(quick || {}),
   };
   if (existingId) {
     const r = await fetch(`${supabaseUrl}/rest/v1/clients?id=eq.${existingId}`, { method: "PATCH", headers: writeHeaders, body: JSON.stringify(baseFields) });
@@ -333,7 +339,9 @@ async function safeCustomerEmail(data, finalSlug) {
   } catch (e) { console.error("[onboarding] customer email:", e.message); }
 }
 async function runAllNotificationsSafely(data, finalSlug) {
-  try { await Promise.allSettled([safeNtfy(data), safeOwnerEmail(data), safeCustomerEmail(data, finalSlug)]); }
+  // Quick signups go live the moment they pay and get the "you're live" email then,
+  // so the "within 24 hours our team builds…" email would be wrong for them.
+  try { await Promise.allSettled([safeNtfy(data), safeOwnerEmail(data), data.quick ? null : safeCustomerEmail(data, finalSlug)]); }
   catch (e) { console.error("[onboarding] notif wrap:", e.message); }
 }
 async function safeCheckoutFailAlert(data, finalSlug, errorDetail) {
@@ -362,9 +370,19 @@ export default async function handler(req, res) {
     const data = normalizeData(body);
     if (!data.business_name) return res.status(400).json({ success: false, error: "Missing business name" });
     if (!data.notify_email) return res.status(400).json({ success: false, error: "Missing notification email" });
+    let cancelUrl = "https://aileadintel.com/onboarding.html?canceled=1";
+    if (data.quick) {
+      data.business_name = data.quick.business;
+      data.notify_email = String(data.notify_email).trim().toLowerCase();
+      if (!/^[^\s@,<>]+@[^\s@,<>]+\.[A-Za-z]{2,}$/.test(data.notify_email)) return res.status(400).json({ success: false, error: "That email doesn't look right." });
+      if (String(data.transfer_primary).replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "").length !== 10) return res.status(400).json({ success: false, error: "Type your 10-digit cell number." });
+      const l = String(body.l || ""), s = String(body.s || "");
+      cancelUrl = "https://aileadintel.com/turn-on?canceled=1" + (l && okStart(l, s) ? `&l=${encodeURIComponent(l)}&s=${encodeURIComponent(s)}` : "");
+    }
     const supabaseUrl = process.env.SUPABASE_URL;
     const supabaseKey = process.env.SUPABASE_SERVICE_KEY || process.env.SUPABASE_SECRET_KEY;
     if (!supabaseUrl || !supabaseKey) return res.status(500).json({ success: false, error: "Server misconfigured" });
+    if (data.quick) { data.services_offered = data.quick.jobs.join(", "); data.service_area = data.quick.area; }
     let finalSlug = await resolveSlug(data, supabaseUrl, supabaseKey);
     const onboardingId = await saveOnboardingToSupabase(data, supabaseUrl, supabaseKey);
     let clientResult;
@@ -436,7 +454,7 @@ export default async function handler(req, res) {
       customerEmail: clientRow.notify_email || data.notify_email || "",
       noTrial,
       successUrl: `https://aileadintel.com/api/onboarding-return?slug=${encodeURIComponent(clientRow.client_slug)}&session_id={CHECKOUT_SESSION_ID}`,
-      cancelUrl: `https://aileadintel.com/onboarding.html?canceled=1`,
+      cancelUrl,
     });
     if (!sub.ok) {
       // Log the real reason and alert the owner; the customer only sees a soft message.

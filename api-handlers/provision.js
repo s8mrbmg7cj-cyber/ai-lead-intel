@@ -205,8 +205,10 @@ function buildSystemPrompt(c) {
       + 'what is wrong — if the transfer fails or nobody picks up, that information is the only '
       + 'thing we keep, so get it first. Say "Let me get someone on the line for you now — one moment." '
       + 'then transfer.\n'
-      + 'A TRUE emergency is an immediate safety or property risk: gas smell, sparking or burning '
-      + 'smell, flooding, no heat or no AC in dangerous weather, or someone locked out in the cold. '
+      + (c.emergency_rules
+        ? 'A TRUE emergency is ONLY one of these, chosen by the owner: ' + c.emergency_rules + '. This list wins over anything above. '
+        : 'A TRUE emergency is an immediate safety or property risk: gas smell, sparking or burning '
+          + 'smell, flooding, no heat or no AC in dangerous weather, or someone locked out in the cold. ')
       + 'Everything else — quotes, scheduling, billing, general questions, "I just want to talk to '
       + 'someone" — is NOT an emergency. For those, do NOT transfer: collect their name, number, and '
       + 'what they need, then say "Got it — I\'ll pass this along and someone will get back to you shortly."\n'
@@ -330,7 +332,7 @@ function wantsLiveTransfer(c) {
 // means create and update always produce an identical, fully-wired assistant:
 // model, voice, greeting, the call-report webhook, and — when the client opted
 // in and gave us a number — a real transferCall tool for urgent calls.
-function buildAssistantPayload(client) {
+export function buildAssistantPayload(client) {
   const voice = pickVoice(client);
   const sysPrompt = { role: 'system', content: buildSystemPrompt(client) };
   const model = CLAUDE_MODEL
@@ -431,8 +433,8 @@ function buildAssistantPayload(client) {
             // Spoken to the CALLER as the transfer starts.
             message: "Let me get someone on the line for you now — one moment.",
             description: 'The business owner\'s direct line. Use ONLY for a true emergency '
-              + '(gas smell, burning smell, flooding, no heat or AC in dangerous weather, '
-              + 'someone locked out in the cold). Never for quotes, scheduling, or billing.',
+              + `(${String(client.emergency_rules || 'gas smell, burning smell, flooding, no heat or AC in dangerous weather, someone locked out in the cold').slice(0, 600)}). `
+              + 'Never for quotes, scheduling, or billing.',
           },
         ],
       },
@@ -533,8 +535,11 @@ export default async function handler(req, res) {
     if (!isInternal) {
       const status = (client.status || '').toLowerCase();
       const payStatus = (client.payment_status || '').toLowerCase();
+      // `active` alone is not proof: every signup row is inserted active=true
+      // before checkout. It only counts when the row isn't still awaiting payment.
+      const awaiting = client.payment_pending === true && (payStatus === '' || payStatus === 'unpaid');
       const paid =
-        client.active === true ||
+        (client.active === true && !awaiting) ||
         ['active', 'live', 'ready', 'paid', 'enabled', 'trialing'].includes(status) ||
         ['paid', 'active', 'trialing', 'completed'].includes(payStatus);
       if (!paid) {

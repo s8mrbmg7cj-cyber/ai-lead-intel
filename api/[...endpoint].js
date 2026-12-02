@@ -42,7 +42,9 @@ import markLive from '../api-handlers/mark-live.js';
 import matchIntake from '../api-handlers/match-intake.js';
 import newLead from '../api-handlers/new-lead.js';
 import onboardingSubmit from '../api-handlers/onboarding-submit.js';
+import phoneTest from '../api-handlers/phone-test.js';
 import provision from '../api-handlers/provision.js';
+import quickSelftest from '../api-handlers/quick-selftest.js';
 import reportError from '../api-handlers/report-error.js';
 import reviewClick from '../api-handlers/review-click.js';
 import reviewRequestCreate from '../api-handlers/review-request-create.js';
@@ -76,7 +78,9 @@ const routes = {
   'match-intake': matchIntake,
   'new-lead': newLead,
   'onboarding-submit': onboardingSubmit,
+  'phone-test': phoneTest,
   'provision': provision,
+  'quick-selftest': quickSelftest,
   'report-error': reportError,
   'review-click': reviewClick,
   'review-request-create': reviewRequestCreate,

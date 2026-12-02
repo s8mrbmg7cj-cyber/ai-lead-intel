@@ -203,6 +203,9 @@ async function routeUserAfterSignIn() {
     window.location.assign('/setup');
     return;
   }
+  // Emails link straight to phone setup; go back there after signing in.
+  const back = urlParams.get('redirect') || '';
+  if (/^\/phone-setup(\?slug=[a-z0-9-]+)?$/.test(back)) { window.location.assign(back); return; }
   window.location.assign('/dashboard/' + encodeURIComponent(client.client_slug));
 }
 // SIGN IN

@@ -59,15 +59,15 @@ input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(255
   </section>
 
   <section id="ready" hidden>
-    <h1>Your AI is ready. Call it now.</h1>
+    <h1 id="readyTitle">Your AI is ready. Call it now.</h1>
     <p class="sub">It will answer as <b id="bizOut"></b>. Act like a customer.</p>
-    <a class="btn" href="tel:+19067622478" id="callBtn">Call my AI</a>
+    <a class="btn" href="tel:+19067622478" id="callBtn">Hear my AI now</a>
     <p class="fine">(906) 762-2478. Call from <span id="phOut"></span> so it knows it's you.</p>
     <p class="say">Try saying: <b>"Hi, I need someone to come out today."</b></p>
     <div class="next">
-      <h2>Like it? Turn it on.</h2>
-      <p>Free for 7 days, then $79/mo. Cancel anytime. Takes about 10 minutes.</p>
-      <a class="btn alt" href="/onboarding" id="turnOn">Start my free 7 days</a>
+      <h2>Want this answering your phone?</h2>
+      <p>First week free, then $79/mo. Cancel anytime. Setup takes a few minutes.</p>
+      <a class="btn alt" href="/turn-on" id="turnOn">Turn it on</a>
     </div>
     <button class="back" id="edit" type="button">Change my business name or number</button>
   </section>
@@ -77,6 +77,7 @@ const $ = (id) => document.getElementById(id);
 const q = new URLSearchParams(location.search), l = q.get('l'), s = q.get('s');
 const link = l && s ? `l=${encodeURIComponent(l)}&s=${encodeURIComponent(s)}` : '';
 let known = { name: '', email: '' }, linked = false;
+if (link) { $('turnOn').href = `/turn-on?${link}`; $('ask').hidden = true; }
 const fmt = (p) => { const d = String(p).replace(/\D/g, '').slice(-10); return d.length === 10 ? `(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}` : p; };
 const digits = (p) => { const d = String(p).replace(/\D/g, ''); return d.length === 11 && d[0] === '1' ? d.slice(1) : d; };
 const fail = (m) => { $('err').textContent = m; $('err').hidden = false; };
@@ -97,7 +98,9 @@ if (link) fetch(`/api/new-lead?action=start&${link}`).then((r) => r.ok ? r.json(
   if (j.name) { $('askTitle').textContent = `${j.name}, hear your AI answer your phone`; $('nameField').hidden = true; $('nm').value = j.name; }
   if (j.phone && !$('ph').value) $('ph').value = fmt(j.phone);
   if (j.business && !$('biz').value) $('biz').value = j.business;
-}).catch(() => {});
+  // The ad form already gave us everything: go straight to the call button.
+  if (j.business && j.phone && $('ready').hidden) { if (j.name) $('readyTitle').textContent = `${j.name}, your AI is ready. Call it now.`; show(j.business, j.phone); }
+}).catch(() => {}).finally(() => { if ($('ready').hidden) $('ask').hidden = false; });
 
 $('f').addEventListener('submit', async (e) => {
   e.preventDefault(); $('err').hidden = true;

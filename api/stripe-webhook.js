@@ -469,7 +469,6 @@ async function sendStarterLiveEmail(client, number) {
     return;
   }
   const pretty = String(number).replace(/^\+1(\d{3})(\d{3})(\d{4})$/, '($1) $2-$3');
-  const digits = String(number).replace(/[^\d]/g, '').replace(/^1/, '');
   try {
     await fetch('https://api.resend.com/emails', {
       method: 'POST',
@@ -487,16 +486,12 @@ async function sendStarterLiveEmail(client, number) {
           `3 QUICK STEPS`,
           ``,
           `STEP 1 — Test it (30 seconds)`,
-          `Call ${pretty} and pretend to be a customer. When you hang up, your phone rings with the lead and a full summary lands in this inbox.`,
+          `Call ${pretty} and pretend to be a customer. After you hang up, the details land in this inbox. When a real customer calls, your phone also rings with the lead.`,
           ``,
-          `STEP 2 — Send your calls to the AI (2 minutes)`,
-          `From your business phone, dial the code for your carrier and press call:`,
-          `- Verizon, US Cellular & most landlines: *72${digits}   (turn off later: *73)`,
-          `- AT&T: *21*${digits}#   (turn off later: #21#)`,
-          `- T-Mobile, Metro, Mint: **21*${digits}#   (turn off later: ##21#)`,
-          `- Internet phone (Spectrum, Xfinity, RingCentral…): turn on call forwarding in your provider's app.`,
-          `Then call your business number from another phone — your AI should answer.`,
-          `(Or skip this and just use ${pretty} as your business number on Google, your website and your cards.)`,
+          `STEP 2 — Send your missed calls to the AI (2 minutes)`,
+          `Open this on your phone and tap what kind of phone you have. It shows only your steps, then checks that it worked:`,
+          `https://aileadintel.com/phone-setup?slug=${client.client_slug || ''}`,
+          `(Or skip this and use ${pretty} as your business number on Google, your website and your cards.)`,
           ``,
           `STEP 3 — Let the AI book jobs on your calendar (optional, 1 minute)`,
           `1. Open this link: ${connectUrl(client.client_slug || '')}`,

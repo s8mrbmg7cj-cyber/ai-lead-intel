@@ -35,7 +35,7 @@ function sbHeaders(extra) {
 // anyone could claim ownership of any not-yet-registered account just by
 // guessing a business name.
 async function findClient({ clientSlug, email }) {
-  const select = 'id,business_name,notify_email,owner_user_id,client_slug,plan';
+  const select = 'id,business_name,notify_email,owner_user_id,client_slug,plan,setup_complete';
   if (clientSlug) {
     const r = await fetch(
       `${SUPABASE_URL}/rest/v1/clients?client_slug=eq.${enc(clientSlug)}&select=${enc(select)}&limit=1`,
@@ -193,6 +193,7 @@ export default async function handler(req, res) {
       client_slug: client.client_slug,
       business_name: client.business_name || '',
       plan: (client.plan || '').toLowerCase(),
+      setup_complete: client.setup_complete === true,
     });
   } catch (err) {
     console.error('[auth-link-user] UNHANDLED:', err.message);

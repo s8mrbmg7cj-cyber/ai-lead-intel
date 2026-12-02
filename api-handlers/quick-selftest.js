@@ -1,0 +1,54 @@
+// TEMPORARY (2026-12-02): end-to-end check of the short signup with one pretend
+// business. Only ever touches the slug below. Remove after Andrew's test.
+import crypto from 'crypto';
+import { sb } from '../lib/calendar-booking.js';
+import { readQuick, quickConfig } from '../lib/quick-setup.js';
+import { buildAssistantPayload } from './provision.js';
+
+const HASH = 'e4add4e181fbc3c0bbbbf5fac54305dd4fb094008e03faedddaf1766d39f6fe7';
+const SLUG = 'young-test-plumbing';
+const SITE = 'https://aileadintel.com';
+
+export default async function handler(req, res) {
+  const t = String(req.headers['x-selftest'] || '');
+  if (req.method !== 'POST' || crypto.createHash('sha256').update(t).digest('hex') !== HASH) return res.status(404).json({ error: 'Not found' });
+  const b = req.body || {};
+  const row = async () => (await (await sb(`clients?client_slug=eq.${SLUG}&select=*&limit=1`)).json())[0] || null;
+  if (b.action === 'create') { // the real signup endpoint, with Andrew's own saved cell
+    const me = (await (await sb('clients?client_slug=eq.aileadintel&select=forwarding_number&limit=1')).json())[0];
+    const r = await fetch(`${SITE}/api/onboarding-submit`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...b.form, flow: 'quick', transfer_primary: me.forwarding_number, business_phone: me.forwarding_number }) });
+    const j = await r.json();
+    return res.status(200).json({ status: r.status, slug: j.client_slug, checkout: String(j.checkout_url || '').slice(0, 40), error: j.error });
+  }
+  if (b.action === 'pay') { // what the Stripe webhook does after a real checkout
+    const c = await row(); if (!c) return res.status(404).json({ error: 'no row' });
+    await sb(`clients?id=eq.${c.id}`, { method: 'PATCH', body: JSON.stringify({ payment_status: 'paid', payment_pending: false, status: 'active', active: true, paid_at: new Date().toISOString(), provision_requested_at: new Date().toISOString() }) });
+    const r = await fetch(`${SITE}/api/provision`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-internal-secret': process.env.SUPABASE_WEBHOOK_SECRET || '' }, body: JSON.stringify({ client_slug: SLUG }) });
+    return res.status(200).json({ status: r.status, out: await r.json() });
+  }
+  if (b.action === 'show') {
+    const c = await row(); if (!c) return res.status(200).json(null);
+    const calls = await (await sb(`calls?client_uuid=eq.${c.id}&select=created_at,caller_name,duration_seconds,lead_score,summary,ended_reason&order=created_at.desc&limit=5`)).json();
+    for (const k of ['ai_prompt', 'phone_number', 'forwarding_number', 'notify_email', 'ntfy_topic', 'payment_external_id', 'report_email', 'notes']) c[k] = c[k] ? `[${String(c[k]).length} chars]` : c[k];
+    return res.status(200).json({ ...c, calls });
+  }
+  if (b.action === 'chat') { // text a would-be assistant; nothing is created or dialled
+    const a = buildAssistantPayload({ business_name: b.form.business_name, client_slug: SLUG, forwarding_number: '+12085550142', ...quickConfig(readQuick(b.form)) });
+    const out = []; let prev;
+    for (const input of b.say) {
+      const r = await fetch('https://api.vapi.ai/chat', { method: 'POST', headers: { Authorization: `Bearer ${process.env.VAPI_PRIVATE_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ assistant: a, input, ...(prev ? { previousChatId: prev } : {}) }) });
+      const j = await r.json(); if (!r.ok) return res.status(200).json({ status: r.status, j, out });
+      prev = j.id; out.push({ input, output: (j.output || []).map((m) => m.content || m.toolCalls || m.tool_calls || m) });
+    }
+    return res.status(200).json(out);
+  }
+  if (b.action === 'call') { // a real recorded-free call into the pretend business's AI from an outside-looking line
+    const c = await row();
+    const { TWILIO_ACCOUNT_SID: sid, TWILIO_AUTH_TOKEN: tok } = process.env;
+    const esc = (x) => String(x).replace(/[<>&"']/g, '');
+    const twiml = `<Response><Pause length="9"/>${b.lines.map((l) => `<Say voice="Polly.Joanna-Neural">${esc(l)}</Say><Pause length="8"/>`).join('')}<Hangup/></Response>`;
+    const r = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Calls.json`, { method: 'POST', headers: { Authorization: 'Basic ' + Buffer.from(`${sid}:${tok}`).toString('base64'), 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ To: c.twilio_number, From: b.own ? '+19067622478' : process.env.TWILIO_TOLL_FREE_NUMBER || process.env.TWILIO_PHONE_NUMBER, Twiml: twiml }) });
+    const j = await r.json(); return res.status(200).json({ status: r.status, sid: j.sid, error: j.message });
+  }
+  return res.status(400).json({ error: 'unknown action' });
+}

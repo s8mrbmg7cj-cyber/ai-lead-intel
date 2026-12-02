@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Turn On Your AI | AI Lead Intel</title>
+<meta name="robots" content="noindex" />
+<meta name="referrer" content="no-referrer" />
+<link rel="icon" href="/favicon.ico" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/quick.css" />
+</head>
+<body>
+<main class="wrap">
+  <div class="brand"><img src="/logo.png" alt="" /><span>AI Lead Intel</span></div>
+  <h1 id="title">Turn on your AI</h1>
+  <p class="sub">A few quick questions so it answers right. Most are filled in. Takes about 2 minutes.</p>
+  <p class="card" id="canceled" hidden>You weren't charged. Your answers are still here. Tap the button at the bottom when you're ready.</p>
+
+  <form id="f" novalidate>
+    <section class="card" id="who">
+      <div id="whoShort" hidden><h2 id="wBiz"></h2><p class="hint" id="wInfo" style="margin:0;overflow-wrap:anywhere"></p><button class="link" type="button" id="whoEdit">Change this</button></div>
+      <div id="whoFull">
+        <div class="field"><label for="biz">Business name</label><input id="biz" autocomplete="organization" maxlength="80" placeholder="Miller Plumbing" /></div>
+        <div class="field"><label for="ph">Your cell</label><input id="ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="(555) 123-4567" /></div>
+        <div class="field"><label for="em">Your email</label><input id="em" type="email" inputmode="email" autocomplete="email" maxlength="160" placeholder="you@email.com" /></div>
+      </div>
+      <div id="tradeBox"><label id="tradeL" style="margin-top:15px">Your trade</label><div class="chips" id="trade" role="group" aria-labelledby="tradeL"></div></div>
+    </section>
+
+    <section class="card"><h2 id="q1">What jobs do you do?</h2><p class="hint">Tap to turn one on or off. Add any we missed.</p>
+      <div class="chips" id="jobs" role="group" aria-labelledby="q1"></div>
+      <div class="add"><input id="jobAdd" aria-label="Add a job" maxlength="60" placeholder="Add a job" /><button type="button" id="jobBtn">Add</button></div></section>
+
+    <section class="card"><h2 id="q2">What towns do you serve?</h2><p class="hint">Cities, a county, or "30 miles around Boise".</p>
+      <input id="area" aria-labelledby="q2" maxlength="200" placeholder="Boise, Meridian, Nampa" /></section>
+
+    <section class="card"><h2 id="q3">When can your AI ring your cell?</h2><p class="hint">Emergencies get connected to you live. For other calls, it rings you after and reads you the details. You get an email for every call too.</p>
+      <div class="opts" id="ring" role="group" aria-labelledby="q3"></div></section>
+
+    <section class="card"><h2 id="q4">Do you charge to come out?</h2><p class="hint">For an estimate or service call. Your AI won't give any other prices.</p>
+      <div class="opts" id="est" role="group" aria-labelledby="q4"></div>
+      <div class="field" id="feeBox" style="margin-top:12px" hidden><label for="fee">How much? ($)</label><input id="fee" inputmode="decimal" maxlength="8" placeholder="89" /></div></section>
+
+    <section class="card"><h2 id="q5">What counts as an emergency?</h2><p class="hint">Only these get connected to your cell.</p>
+      <div class="chips" id="emg" role="group" aria-labelledby="q5"></div>
+      <div class="add"><input id="emgAdd" aria-label="Add an emergency" maxlength="70" placeholder="Add one" /><button type="button" id="emgBtn">Add</button></div></section>
+
+    <section class="card"><h2 id="q6">Any jobs you don't do?</h2><p class="hint">Optional. Your AI will tell callers no, nicely.</p>
+      <input id="nope" aria-labelledby="q6" maxlength="200" placeholder="Septic tanks, new construction" /></section>
+
+    <input name="_gotcha" id="gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px" />
+    <p class="err" id="err" role="alert" hidden></p>
+    <button class="btn" id="go" type="submit">Start my free 7 days</button>
+    <p class="fine">$0 today. $79 a month after 7 days. Cancel anytime before then and pay nothing.</p>
+    <p class="fine">Next is a secure card page. By continuing you agree to our <a href="/terms" target="_blank">Terms</a> and <a href="/privacy" target="_blank">Privacy Policy</a>, and to the monthly charge after your free week.</p>
+  </form>
+</main>
+<script>
+// Jobs are all on to start. For emergencies, the ones after "|" start off.
+const T = {
+  plumbing: { name: 'Plumbing', jobs: 'Leaks,Clogged drains,Water heaters,Toilets,Faucets and sinks,Sewer lines,Burst pipes,Garbage disposals', emg: 'Burst pipe or flooding,Sewage backing up,No water in the house|No hot water,Only toilet is clogged' },
+  hvac: { name: 'HVAC', jobs: 'AC repair,Heating repair,New systems,Tune-ups,Thermostats,Duct work,Heat pumps', emg: 'No heat when it\'s freezing,No AC in extreme heat,Burning smell from the unit|Water leaking from the unit' },
+  roofing: { name: 'Roofing', jobs: 'Roof repair,Roof replacement,Leaks,Storm damage,Inspections,Gutters', emg: 'Water coming into the house,Storm left the roof open,Tree on the roof|Missing shingles after a storm' },
+  electrician: { name: 'Electrical', jobs: 'Outlets and switches,Panel upgrades,Lighting,Wiring,EV chargers,Ceiling fans,Generators', emg: 'Sparks or a burning smell,Power out in part of the house,Panel hot or buzzing|Breaker keeps tripping' },
+  cleaning: { name: 'Cleaning', jobs: 'House cleaning,Deep cleaning,Move-out cleaning,Office cleaning,Carpet cleaning,Windows', emg: '|Flood or water cleanup,Same-day cleaning needed' },
+  other: { name: 'Other', jobs: '', emg: '|Someone is stuck or unsafe,Damage getting worse right now' },
+};
+const RING = [['any', 'Any time, day or night', ''], ['day', '7am to 9pm', 'You get an email the rest of the time'], ['work', '8am to 5pm', 'You get an email the rest of the time'], ['never', "Don't ring me", 'Just email me every call']];
+const EST = [['free', 'No, estimates are free', ''], ['fee', 'Yes, a set fee', ''], ['skip', "Don't say", 'I\'ll go over it with them']];
+const $ = (id) => document.getElementById(id);
+const q = new URLSearchParams(location.search), l = q.get('l') || '', s = q.get('s') || '', K = 'ail_turn_on';
+const digits = (p) => String(p).replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
+const fmt = (p) => { const d = digits(p); return d.length === 10 ? `(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}` : String(p || ''); };
+const load = (k) => { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } };
+// jobs / emg: [{t: text, on: bool}]
+const st = { trade: '', jobs: [], emg: [], ring: 'any', est: '' };
+
+function button(cls, text, small, on, tap) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = cls; b.textContent = text; b.setAttribute('aria-pressed', on);
+  if (small) { const x = document.createElement('small'); x.textContent = small; b.append(x); }
+  b.addEventListener('click', tap); return b;
+}
+function chips(id, arr) { $(id).replaceChildren(...arr.map((o) => { const b = button('chip', o.t, '', o.on, () => { o.on = !o.on; b.setAttribute('aria-pressed', o.on); save(); }); return b; })); }
+function one(id, rows, key) { $(id).replaceChildren(...rows.map(([v, t, sm]) => button('opt', t, sm, st[key] === v, () => { st[key] = v; one(id, rows, key); $('feeBox').hidden = st.est !== 'fee'; save(); if (v === 'fee') $('fee').focus(); }))); }
+function setTrade(k) {
+  st.trade = k;
+  const split = (x, on) => x.split(',').filter(Boolean).map((t) => ({ t, on }));
+  const [a, b] = T[k].emg.split('|');
+  st.jobs = split(T[k].jobs, true); st.emg = [...split(a || '', true), ...split(b || '', false)];
+}
+function draw() {
+  $('trade').replaceChildren(...Object.keys(T).map((k) => button('chip', T[k].name, '', st.trade === k, () => { if (st.trade !== k) setTrade(k); draw(); save(); })));
+  chips('jobs', st.jobs); chips('emg', st.emg); one('ring', RING, 'ring'); one('est', EST, 'est');
+  $('feeBox').hidden = st.est !== 'fee';
+}
+function who() {
+  const biz = $('biz').value.trim(), ok = biz && digits($('ph').value).length === 10 && $('em').checkValidity() && $('em').value && st.trade;
+  $('whoShort').hidden = !ok; $('whoFull').hidden = $('tradeBox').hidden = !!ok;
+  $('wBiz').textContent = biz; $('wInfo').textContent = ok ? `${T[st.trade].name} · ${fmt($('ph').value)} · ${$('em').value}` : '';
+  $('title').textContent = biz ? `Turn on your AI for ${biz}` : 'Turn on your AI';
+}
+function save() { try { localStorage.setItem(K, JSON.stringify({ l, st, biz: $('biz').value, ph: $('ph').value, em: $('em').value, area: $('area').value, fee: $('fee').value, nope: $('nope').value })); } catch (e) {} }
+function adder(inp, btn, key) {
+  const add = () => { const t = $(inp).value.replace(/[{}]/g, '').trim(); if (!t) return; const had = st[key].find((o) => o.t.toLowerCase() === t.toLowerCase()); if (had) had.on = true; else st[key].push({ t, on: true }); $(inp).value = ''; chips(key, st[key]); save(); };
+  $(btn).addEventListener('click', add);
+  $(inp).addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } });
+  return add;
+}
+const addJob = adder('jobAdd', 'jobBtn', 'jobs'), addEmg = adder('emgAdd', 'emgBtn', 'emg');
+
+(async () => {
+  const d = load(K), old = load('aileadintel_onboarding_v11');
+  let j = null;
+  if (l && s) try { const r = await fetch(`/api/new-lead?action=start&l=${encodeURIComponent(l)}&s=${encodeURIComponent(s)}`); if (r.ok) j = await r.json(); } catch (e) {}
+  const mine = d.st && (d.l || '') === l; // a draft from a different person's link is not this person's
+  if (mine) { Object.assign(st, d.st); for (const k of ['biz', 'ph', 'em', 'area', 'fee', 'nope']) $(k).value = d[k] || ''; }
+  if (!T[st.trade]) st.trade = '';
+  const from = (id, ...v) => { if (!$(id).value) $(id).value = v.find(Boolean) || ''; };
+  from('biz', j?.business, !l && old.business_name); from('ph', fmt(j?.phone || ''), !l && old.transfer_primary); from('em', j?.email, !l && old.notify_email);
+  if (!st.trade && T[j?.trade]) setTrade(j.trade);
+  draw(); who();
+  if (q.get('canceled')) { $('canceled').hidden = false; }
+})();
+$('whoEdit').addEventListener('click', () => { $('whoShort').hidden = true; $('whoFull').hidden = $('tradeBox').hidden = false; $('biz').focus(); });
+$('f').addEventListener('input', save);
+$('ph').addEventListener('blur', () => { $('ph').value = fmt($('ph').value); });
+
+function bad(msg, id) { $('err').textContent = msg; $('err').hidden = false; const el = $(id); if (el) { if (['biz', 'ph', 'em', 'trade'].includes(id)) { $('whoShort').hidden = true; $('whoFull').hidden = $('tradeBox').hidden = false; } el.closest('.card').scrollIntoView({ block: 'center' }); if (el.focus && el.tagName === 'INPUT') el.focus({ preventScroll: true }); } }
+$('f').addEventListener('submit', async (e) => {
+  e.preventDefault(); $('err').hidden = true; addJob(); addEmg();
+  const on = (a) => a.filter((o) => o.on).map((o) => o.t);
+  const biz = $('biz').value.trim(), ph = digits($('ph').value), em = $('em').value.trim(), fee = $('fee').value.replace(/[^\d.]/g, '');
+  if (!biz) return bad('Type your business name.', 'biz');
+  if (ph.length !== 10) return bad('Type your 10-digit cell number.', 'ph');
+  if (!em || !$('em').checkValidity()) return bad('Type your email. Your calls get sent there.', 'em');
+  if (!st.trade) return bad('Tap your trade.', 'trade');
+  if (!on(st.jobs).length) return bad('Pick or add at least one job you do.', 'jobAdd');
+  if (!$('area').value.trim()) return bad('Type the towns you serve.', 'area');
+  if (!st.est) return bad('Tap if you charge to come out.', 'est');
+  if (st.est === 'fee' && !(Number(fee) > 0)) return bad('Type how much you charge to come out.', 'fee');
+  save(); $('go').disabled = true; $('go').textContent = 'One second…';
+  try {
+    const r = await fetch('/api/onboarding-submit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+      flow: 'quick', l, s, _gotcha: $('gotcha').value, business_name: biz, industry: st.trade, notify_email: em, business_phone: fmt(ph), transfer_primary: fmt(ph),
+      jobs: on(st.jobs), service_area: $('area').value.trim(), ring: st.ring, tz: Intl.DateTimeFormat().resolvedOptions().timeZone, estimate: st.est, estimate_fee: fee, emergencies: on(st.emg), not_done: $('nope').value.trim() }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.checkout_url) throw new Error(j.error || '');
+    location.href = j.checkout_url; return;
+  } catch (x) { bad(x.message && !/fetch|network/i.test(x.message) ? x.message : "That didn't go through. Check your signal and tap the button again."); }
+  $('go').disabled = false; $('go').textContent = 'Start my free 7 days';
+});
+addEventListener('pageshow', (e) => { if (e.persisted) { $('go').disabled = false; $('go').textContent = 'Start my free 7 days'; } });
+</script>
+</body>
+</html>

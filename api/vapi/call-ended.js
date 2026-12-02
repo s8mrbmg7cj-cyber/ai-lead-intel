@@ -89,6 +89,14 @@ export default async function handler(req, res) {
       return res.status(200).json({ received: true, skipped: "client_inactive" });
     }
 
+    // Our own lines are never leads: a lead alert that rolled over to the AI
+    // (owner's cell forwards missed calls here) or the /phone-setup test call.
+    // Without this, an unanswered alert becomes a "lead" that triggers another alert.
+    if (await isOurNumber(customer.number, client)) {
+      console.log("OWN-LINE CALL — not a lead:", client.business_name);
+      return res.status(200).json({ received: true, skipped: "own_line" });
+    }
+
     const transcript = message.transcript || formatTranscript(message.messages);
 
     const callData = {
@@ -197,6 +205,19 @@ export default async function handler(req, res) {
 // FIX: provision.js stores the Vapi assistant id in `vapi_assistant_id`, not
 // `assistant_id`. Query that column first, and fall back to the legacy column
 // for any older rows so nothing breaks either way.
+
+async function isOurNumber(raw, client) {
+  const d = String(raw || "").replace(/\D/g, "").slice(-10);
+  if (d.length !== 10) return false;
+  if (d === "9067622478" || d === String(client.twilio_number || "").replace(/\D/g, "").slice(-10)) return true;
+  try {
+    const r = await fetch(`${process.env.SUPABASE_URL}/rest/v1/phone_pool?phone_number=eq.${encodeURIComponent("+1" + d)}&select=id&limit=1`, {
+      headers: { apikey: process.env.SUPABASE_SERVICE_KEY, Authorization: `Bearer ${process.env.SUPABASE_SERVICE_KEY}` },
+    });
+    const rows = r.ok ? await r.json() : [];
+    return rows.length > 0;
+  } catch (_) { return false; }
+}
 
 async function getClientByAssistantId(assistantId) {
   if (!assistantId) return null;

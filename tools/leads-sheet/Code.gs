@@ -44,7 +44,7 @@ function rows_() {
     if (v.length < 2) return;
     const h = v[0].map((x) => x.toLowerCase().replace(/[^a-z0-9]+/g, '_'));
     const col = (...names) => { for (const n of names) { let i = h.indexOf(n); if (i < 0) i = h.findIndex((x) => x.includes(n)); if (i >= 0) return i; } return -1; };
-    const c = { lead_id: h.indexOf('id') >= 0 ? h.indexOf('id') : h.indexOf('lead_id'), name: col('full_name', 'first_name'), phone: col('phone'), email: col('email'), website: col('website'), missed_calls: col('how_many_calls', 'miss'), business_name: col('company_name', 'business_name') };
+    const c = { lead_id: h.indexOf('id') >= 0 ? h.indexOf('id') : h.indexOf('lead_id'), name: col('full_name', 'first_name'), phone: col('phone'), email: col('email'), website: col('website'), missed_calls: col('how_many_calls', 'miss'), business_name: col('company_name', 'business_name'), trade: col('trade', 'kind_of_work', 'what_do_you_do') };
     if (c.lead_id < 0 || (c.phone < 0 && c.email < 0)) return; // not a leads tab
     v.slice(1).forEach((r) => {
       const o = {};
