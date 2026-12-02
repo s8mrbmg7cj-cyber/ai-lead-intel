@@ -124,14 +124,20 @@ export default async function handler(req, res) {
     const ah = { apikey: key, Authorization: `Bearer ${key}` };
     const us = await (await fetch(`${base}/auth/v1/admin/users?per_page=1000`, { headers: ah })).json();
     const users = (us.users || []).filter((u) => /\+ailtest@/.test(u.email || '')); out.logins = users.length;
+    const sid = String(c?.payment_external_id || ''); out.stripe = { id: sid.slice(0, 8) };
+    if (sid) {
+      const sh = { Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY}` };
+      const path = sid.startsWith('cs_') ? `checkout/sessions/${sid}` : sid.startsWith('sub_') ? `subscriptions/${sid}` : sid.startsWith('cus_') ? `subscriptions?customer=${sid}` : '';
+      if (path) { const j = await (await fetch(`https://api.stripe.com/v1/${path}`, { headers: sh })).json(); Object.assign(out.stripe, { status: j.status, paid: j.payment_status, sub: j.subscription, n: j.data?.length, err: j.error?.message }); }
+    }
     if (b.go !== true) return res.status(200).json(out);
     const del = async (q) => { const r = await sb(q, { method: 'DELETE' }); return r.ok ? 'ok' : `${r.status} ${(await r.text()).slice(0, 160)}`; };
     const done = {};
     const nums = await V('/phone-number?limit=100'); const n = c && nums.find((x) => x.number === c.twilio_number);
-    if (n) done.unlink = (await V(`/phone-number/${n.id}`, { method: 'PATCH', body: JSON.stringify({ assistantId: null }) })).assistantId ?? 'unlinked';
+    if (n) done.number = (await V(`/phone-number/${n.id}`, { method: 'DELETE' })).id ? 'removed from Vapi' : 'failed';
     if (c?.vapi_assistant_id) done.assistant = (await V(`/assistant/${c.vapi_assistant_id}`, { method: 'DELETE' })).id || 'failed';
     if (c) {
-      const r = await sb(`phone_pool?client_id=eq.${c.id}`, { method: 'PATCH', body: JSON.stringify({ client_id: null }) }); done.pool = r.status;
+      const r = await sb(`phone_pool?client_id=eq.${c.id}`, { method: 'PATCH', body: JSON.stringify({ client_id: null, assigned_at: null, vapi_phone_number_id: null }) }); done.pool = r.status;
       done.calls = await del(`calls?client_uuid=eq.${c.id}`); done.client = await del(`clients?id=eq.${c.id}&client_slug=eq.${SLUG}`);
       if (onb.length) done.onboarding = await del(`client_onboarding?id=eq.${c.onboarding_id}`);
     }
