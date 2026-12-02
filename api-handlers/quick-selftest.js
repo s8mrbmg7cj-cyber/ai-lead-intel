@@ -38,6 +38,14 @@ export default async function handler(req, res) {
     const c = await row();
     return res.status(200).json({ lookup: await lookupCarrier(toE164(c.forwarding_number)), answered: await aiAnswered(c.vapi_assistant_id, new Date(b.since)) });
   }
+  if (b.action === 'replay') { // re-send the customer test call as if it came from an outside number
+    const c = await row();
+    const l = await (await fetch(`https://api.vapi.ai/call?assistantId=${c.vapi_assistant_id}&limit=5`, { headers: { Authorization: `Bearer ${process.env.VAPI_PRIVATE_KEY}` } })).json();
+    const x = l.find((k) => String(k.customer?.number || '').slice(-10) !== '9067622478');
+    const secs = Math.round((new Date(x.endedAt) - new Date(x.startedAt)) / 1000);
+    const r = await fetch(`${SITE}/api/vapi/call-ended`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-vapi-secret': process.env.VAPI_WEBHOOK_SECRET || '' }, body: JSON.stringify({ message: { type: 'end-of-call-report', durationSeconds: secs, endedReason: x.endedReason, transcript: x.artifact?.transcript || x.transcript, summary: x.analysis?.summary, analysis: x.analysis, call: { id: x.id, assistantId: x.assistantId, phoneNumberId: x.phoneNumberId, customer: { number: '+12085550142' } } } }) });
+    return res.status(200).json({ status: r.status, out: await r.json() });
+  }
   if (b.action === 'vapi') {
     const c = await row();
     const l = await (await fetch(`https://api.vapi.ai/call?assistantId=${c.vapi_assistant_id}&limit=5`, { headers: { Authorization: `Bearer ${process.env.VAPI_PRIVATE_KEY}` } })).json();
