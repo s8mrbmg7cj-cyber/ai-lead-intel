@@ -960,6 +960,9 @@
       const checkoutUrl = result.checkout_url || result.paypal_redirect;
 
       if (typeof checkoutUrl === 'string' && checkoutUrl.startsWith('https://')) {
+        if (result.no_trial && !window.confirm('This email already used its free week, so it would be $79 today. Continue to the card page?')) {
+          window.location.assign('/'); return;
+        }
         label.innerHTML = 'Redirecting to secure checkout…';
         await new Promise(r => setTimeout(r, 400));
         window.location.assign(checkoutUrl);

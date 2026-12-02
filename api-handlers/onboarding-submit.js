@@ -422,16 +422,16 @@ export default async function handler(req, res) {
     }
 
     // ── Trial-abuse guard ──────────────────────────────────────────────
-    // If this email has signed up before, they don't get the free trial again
-    // (they're routed to the no-trial plan). One exception: the owner's test
-    // email always gets the trial so testing isn't blocked.
-    const EXCEPTION_EMAILS = ['ay5570037@gmail.com'];
+    // If this email already STARTED a subscription, no second free trial. Reaching
+    // the card page and leaving doesn't count: paid_at is only set once checkout
+    // is finished. The owner's own emails always get the trial, for testing.
+    const EXCEPTION_EMAILS = ['ay5570037@gmail.com', 'andrew3333422@gmail.com'];
     let noTrial = false;
     try {
       const em = (clientRow.notify_email || '').trim().toLowerCase();
       if (em && !EXCEPTION_EMAILS.includes(em)) {
         const priorRes = await fetch(
-          `${supabaseUrl}/rest/v1/clients?notify_email=ilike.${encodeURIComponent(em)}&id=neq.${clientRow.id}&select=id`,
+          `${supabaseUrl}/rest/v1/clients?notify_email=ilike.${encodeURIComponent(em)}&id=neq.${clientRow.id}&paid_at=not.is.null&select=id`,
           { headers: { apikey: supabaseKey, Authorization: `Bearer ${supabaseKey}` } }
         );
         const prior = await priorRes.json().catch(() => []);
@@ -495,6 +495,7 @@ export default async function handler(req, res) {
       report_frequency: clientRow.report_frequency || null,
       report_email: clientRow.report_email || null,
       checkout_url: checkoutUrl,
+      no_trial: noTrial,   // the page must say it's $79 today before sending them on
       // kept for backward-compat with any older frontend still reading this key
       paypal_redirect: checkoutUrl,
     };

@@ -126,7 +126,7 @@ const addJob = adder('jobAdd', 'jobBtn', 'jobs'), addEmg = adder('emgAdd', 'emgB
   if (q.get('canceled')) { $('canceled').hidden = false; }
 })();
 $('whoEdit').addEventListener('click', () => { $('whoShort').hidden = true; $('whoFull').hidden = $('tradeBox').hidden = false; $('biz').focus(); });
-$('f').addEventListener('input', save);
+$('f').addEventListener('input', () => { save(); if ($('go').type === 'button') { $('go').type = 'submit'; $('go').onclick = null; $('go').textContent = 'Start my free 7 days'; $('err').hidden = true; } });
 $('ph').addEventListener('blur', () => { $('ph').value = fmt($('ph').value); });
 
 function bad(msg, id) { $('err').textContent = msg; $('err').hidden = false; const el = $(id); if (el) { if (['biz', 'ph', 'em', 'trade'].includes(id)) { $('whoShort').hidden = true; $('whoFull').hidden = $('tradeBox').hidden = false; } el.closest('.card').scrollIntoView({ block: 'center' }); if (el.focus && el.tagName === 'INPUT') el.focus({ preventScroll: true }); } }
@@ -149,11 +149,16 @@ $('f').addEventListener('submit', async (e) => {
       jobs: on(st.jobs), service_area: $('area').value.trim(), ring: st.ring, tz: Intl.DateTimeFormat().resolvedOptions().timeZone, estimate: st.est, estimate_fee: fee, emergencies: on(st.emg), not_done: $('nope').value.trim() }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.checkout_url) throw new Error(j.error || '');
+    if (j.no_trial) { // this email already had its free week: say so before the card page
+      $('err').textContent = 'This email already used its free week, so it would be $79 today. Tap the button to continue, or leave this page and you pay nothing.';
+      $('err').hidden = false; $('go').disabled = false; $('go').textContent = 'Continue, $79 today';
+      $('go').type = 'button'; $('go').onclick = () => { location.href = j.checkout_url; }; return;
+    }
     location.href = j.checkout_url; return;
   } catch (x) { bad(x.message && !/fetch|network/i.test(x.message) ? x.message : "That didn't go through. Check your signal and tap the button again."); }
   $('go').disabled = false; $('go').textContent = 'Start my free 7 days';
 });
-addEventListener('pageshow', (e) => { if (e.persisted) { $('go').disabled = false; $('go').textContent = 'Start my free 7 days'; } });
+addEventListener('pageshow', (e) => { if (e.persisted) { $('go').disabled = false; $('go').type = 'submit'; $('go').onclick = null; $('err').hidden = true; $('go').textContent = 'Start my free 7 days'; } });
 </script>
 </body>
 </html>
