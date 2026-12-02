@@ -62,7 +62,7 @@ fetch(`/api/new-lead?action=owner&l=${encodeURIComponent(q.get('l') || '')}&s=${
   if (!r.ok) throw new Error(r.status === 403 ? 'This link is not valid. Open it again from your email.' : 'Could not load this lead. Refresh to try again.');
   const j = await r.json(), m = Math.max(0, Math.round((Date.now() - new Date(j.created_at)) / 60000));
   $('nm').textContent = j.name || 'New lead';
-  $('ago').textContent = m < 1 ? 'Filled out your form just now' : m < 60 ? `Filled out your form ${m} min ago` : m < 2880 ? `Filled out your form ${Math.round(m / 60)} hr ago` : `Filled out your form ${Math.round(m / 1440)} days ago`;
+  $('ago').textContent = m < 1 ? 'Came in just now' : m < 60 ? `Came in ${m} min ago` : m < 2880 ? `Came in ${Math.round(m / 60)} hr ago` : `Came in ${Math.round(m / 1440)} days ago`;
   $('text').href = `sms:${j.phone}?&body=${encodeURIComponent(j.text)}`; $('call').href = `tel:${j.phone}`;
   $('text').hidden = $('call').hidden = !j.phone;
   $('mail').href = `mailto:${j.email}`; $('mail').hidden = !j.email;

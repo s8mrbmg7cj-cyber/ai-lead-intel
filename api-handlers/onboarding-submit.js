@@ -3,8 +3,8 @@ import crypto from "crypto";
 import { rateLimit, getClientIp } from '../lib/rate-limit.js';
 import { Resend } from "resend";
 import { createCheckoutRedirect } from '../lib/stripe-checkout.js';
-import { readQuick, quickConfig, tradeKey } from '../lib/quick-setup.js';
-import { okStart, okPhone, getLead } from '../lib/fb-lead.js';
+import { readQuick, quickConfig, tradeKey, NO_NAME } from '../lib/quick-setup.js';
+import { okStart, okPhone, getLead, processSiteLead } from '../lib/fb-lead.js';
 const NTFY_TOPIC = process.env.NTFY_TOPIC || "mcr-leads-andrew-2025";
 // MUST match the prices advertised on public/index.html and public/onboarding.html
 // AND the Stripe prices pointed at by STRIPE_STARTER_PRICE_ID / STRIPE_PRO_PRICE_ID.
@@ -271,6 +271,8 @@ async function createClientRow(data, onboardingId, finalSlug, supabaseUrl, supab
     ...(quick || {}),
   };
   if (existingId) {
+    // Their slug may already be on an open card page, so a second tap keeps it.
+    if (data.nameless) delete baseFields.client_slug;
     const r = await fetch(`${supabaseUrl}/rest/v1/clients?id=eq.${existingId}`, { method: "PATCH", headers: writeHeaders, body: JSON.stringify(baseFields) });
     if (!r.ok) { const t = await r.text().catch(() => ""); throw new Error(`Update failed (${r.status}): ${t.slice(0,300)}`); }
     const rows = await r.json().catch(() => []);
@@ -341,7 +343,7 @@ async function safeCustomerEmail(data, finalSlug) {
 async function runAllNotificationsSafely(data, finalSlug) {
   // Quick signups go live the moment they pay and get the "you're live" email then,
   // so the "within 24 hours our team builds…" email would be wrong for them.
-  try { await Promise.allSettled([safeNtfy(data), safeOwnerEmail(data), data.quick ? null : safeCustomerEmail(data, finalSlug)]); }
+  try { await Promise.allSettled([safeNtfy(data), data.nameless ? null : safeOwnerEmail(data), data.quick ? null : safeCustomerEmail(data, finalSlug)]); }
   catch (e) { console.error("[onboarding] notif wrap:", e.message); }
 }
 async function safeCheckoutFailAlert(data, finalSlug, errorDetail) {
@@ -376,7 +378,15 @@ export default async function handler(req, res) {
         for (const [k, v] of Object.entries(fill)) if (!String(body[k] || "").trim()) body[k] = v || "";
       }
     }
+    // The ad page (/free): only a cell and email before the card. /finish asks the rest.
+    const nameless = body.flow === "quick" && body.ad === true && !String(body.business_name || "").trim();
+    if (nameless) {
+      body.business_name = NO_NAME;
+      body.client_slug = `shop-${crypto.randomBytes(4).toString("hex")}`;
+      body.business_phone = body.transfer_primary;
+    }
     const data = normalizeData(body);
+    data.nameless = nameless;
     if (!data.business_name) return res.status(400).json({ success: false, error: "Missing business name" });
     if (!data.notify_email) return res.status(400).json({ success: false, error: "Missing notification email" });
     let cancelUrl = "https://aileadintel.com/onboarding.html?canceled=1";
@@ -388,6 +398,12 @@ export default async function handler(req, res) {
       const l = String(body.l || ""), s = String(body.s || "");
       cancelUrl = "https://aileadintel.com/turn-on?canceled=1" + (l && (okStart(l, s) || okPhone(l, s)) ? `&l=${encodeURIComponent(l)}&s=${encodeURIComponent(s)}` : "");
     }
+    // Runs alongside the steps below so it doesn't slow the tap down; awaited before we answer.
+    let leadSaved = Promise.resolve();
+    if (nameless) {
+      cancelUrl = `https://aileadintel.com/free?canceled=1${data.quick.trade !== "other" ? `&t=${data.quick.trade}` : ""}`;
+      leadSaved = processSiteLead({ phone: data.transfer_primary, email: data.notify_email, trade: data.quick.trade }).catch((e) => console.error("[onboarding] site lead:", e.message));
+    }
     const supabaseUrl = process.env.SUPABASE_URL;
     const supabaseKey = process.env.SUPABASE_SERVICE_KEY || process.env.SUPABASE_SECRET_KEY;
     if (!supabaseUrl || !supabaseKey) return res.status(500).json({ success: false, error: "Server misconfigured" });
@@ -398,6 +414,7 @@ export default async function handler(req, res) {
     try { clientResult = await createClientRow(data, onboardingId, finalSlug, supabaseUrl, supabaseKey); }
     catch (err) {
       console.error("[onboarding] FATAL clients save:", err.message);
+      await leadSaved;
       try { await runAllNotificationsSafely(data, finalSlug); } catch (_) {}
       return res.status(500).json({ success: false, error: "Could not save your submission." });
     }
@@ -466,6 +483,7 @@ export default async function handler(req, res) {
       successUrl: `https://aileadintel.com/api/onboarding-return?slug=${encodeURIComponent(clientRow.client_slug)}&session_id={CHECKOUT_SESSION_ID}`,
       cancelUrl,
     });
+    await leadSaved;
     if (!sub.ok) {
       // Log the real reason and alert the owner; the customer only sees a soft message.
       console.error("[onboarding] stripe create error:", sub.error);

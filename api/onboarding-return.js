@@ -306,7 +306,7 @@ async function autoProvisionStarter(client, supabaseUrl, sbAuthHeaders, baseUrl)
     console.log("[stripe-return] ✅ starter provisioned:", client.client_slug, number);
     await sendStarterLiveEmail(client, number);
     // Tell Andrew it worked, so he can test-call the new client right away.
-    await alertOwnerStarterProblem(`NEW CLIENT LIVE: ${client.business_name || client.client_slug} paid and their AI is on ${number}. Test-call it now. Calendar connect link for them: ${connectUrl(client.client_slug || '')}`, "New client live");
+    await alertOwnerStarterProblem(`NEW CLIENT LIVE: ${client.business_name || client.client_slug} (${[client.forwarding_number, client.notify_email].filter(Boolean).join(', ')}) started their free week and their AI is on ${number}. Test-call it now. Calendar connect link for them: ${connectUrl(client.client_slug || '')}`, "New client live");
   } else {
     await alertOwnerStarterProblem(
       `URGENT: Starter client ${client.business_name || client.client_slug} PAID but auto-provisioning FAILED` +

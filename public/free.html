@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>First Week Free | AI Lead Intel</title>
+<meta name="description" content="An AI receptionist that answers the calls you miss. First week free, $0 today." />
+<meta name="robots" content="noindex" />
+<link rel="icon" href="/favicon.ico" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/quick.css" />
+<style>
+.wrap{padding-top:20px}.brand{margin-bottom:20px}
+h1{font-size:clamp(34px,10vw,44px)}h1 span{color:var(--green);display:block}
+.sub{margin-bottom:18px}
+.why{margin-top:28px}
+.more{margin-top:28px;padding-top:24px;border-top:1px solid var(--line)}
+.next3{margin:10px 0 0;padding-left:22px;color:var(--dim);font-size:16px;display:grid;gap:7px}
+.more .hint{margin:4px 0 14px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="brand"><img src="/logo.png" alt="" /><span>AI Lead Intel</span></div>
+  <h1>First week free.<span>$0 today.</span></h1>
+  <p class="sub" id="sub">Your AI answers the calls you miss, gets the job details, then calls and emails you.</p>
+  <p class="card" id="canceled" hidden>You weren't charged. Tap the button when you're ready.</p>
+
+  <form id="f" class="card" novalidate>
+    <div class="field"><label for="ph">Your cell</label><input id="ph" name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="(555) 123-4567" /></div>
+    <div class="field"><label for="em">Your email</label><input id="em" name="email" type="email" inputmode="email" autocomplete="email" maxlength="160" placeholder="you@email.com" /></div>
+    <input name="_gotcha" id="gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px" />
+    <p class="err" id="err" role="alert" hidden></p>
+    <button class="btn" id="go" type="submit">Start my free week</button>
+    <p class="fine">$79 a month after 7 days, with 200 minutes of calls. Cancel before then and pay nothing.</p>
+    <p class="fine">Next is a secure card page. By continuing you agree to our <a href="/terms" target="_blank">Terms</a> and <a href="/privacy" target="_blank">Privacy Policy</a>, and to the monthly charge after your free week. We may call or email you to help you get set up.</p>
+  </form>
+
+  <ul class="why">
+    <li><b>Saves you time</b>Keep working. It talks to the customer and sends you the job.</li>
+    <li><b>Saves you money</b>One job you would have missed can pay for the month.</li>
+    <li><b>Answers day and night</b>While you're on a job, at dinner or asleep.</li>
+  </ul>
+
+  <section class="more"><h2>What happens next</h2>
+    <ol class="next3"><li>Add your card. You pay $0 today.</li><li>Tell us your business name and towns.</li><li>We show you how to send your missed calls to your AI.</li></ol>
+  </section>
+  <section class="more"><h2>Want to hear it first?</h2>
+    <p class="hint">Call it and act like a customer. Say: "I need someone to come out today."</p>
+    <a class="btn alt" href="tel:+19067622478">Call (906) 762-2478</a>
+  </section>
+</main>
+<script type="module">
+import { startFreeWeek } from '/js/free-week.js';
+import { track } from '/js/meta.js';
+track('PageView');
+const $ = (id) => document.getElementById(id), q = new URLSearchParams(location.search), K = 'ail_free';
+// The ad says which trade it is for: /free?t=roofing
+const trade = { roofing: 'roofing', plumbing: 'plumbing', hvac: 'hvac', electrician: 'electrician', cleaning: 'cleaning' }[q.get('t')] || '';
+const digits = (p) => String(p).replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
+const fmt = (p) => { const d = digits(p); return d.length === 10 ? `(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}` : p; };
+const who = { roofing: 'roofers', plumbing: 'plumbers' }[trade];
+if (who) $('sub').textContent = `For ${who}. Your AI answers the calls you miss, gets the job details, then calls and emails you.`;
+try { const d = JSON.parse(localStorage.getItem(K) || '{}') || {}; $('ph').value = d.ph || ''; $('em').value = d.em || ''; } catch (e) {}
+if (q.get('canceled')) $('canceled').hidden = false;
+
+const fresh = () => { const b = $('go'); b.disabled = false; b.textContent = 'Start my free week'; delete b.dataset.next; $('err').hidden = true; };
+$('f').addEventListener('input', () => { try { localStorage.setItem(K, JSON.stringify({ ph: $('ph').value, em: $('em').value })); } catch (e) {} if ($('go').dataset.next) fresh(); });
+$('ph').addEventListener('blur', () => { $('ph').value = fmt($('ph').value); });
+function bad(msg, id) { $('err').textContent = msg; $('err').hidden = false; $(id).focus(); }
+$('f').addEventListener('submit', (e) => {
+  e.preventDefault(); $('err').hidden = true;
+  if ($('go').dataset.next) { location.href = $('go').dataset.next; return; }
+  const ph = digits($('ph').value), em = $('em').value.trim();
+  if (ph.length !== 10) return bad('Type your 10-digit cell number.', 'ph');
+  if (!em || !$('em').checkValidity()) return bad('Type your email. Your calls get sent there.', 'em');
+  startFreeWeek({ ad: true, _gotcha: $('gotcha').value, industry: trade, notify_email: em, transfer_primary: fmt(ph) }, $('go'), $('err'), undefined, () => track('Lead'));
+});
+addEventListener('pageshow', (e) => { if (e.persisted) fresh(); });
+</script>
+</body>
+</html>

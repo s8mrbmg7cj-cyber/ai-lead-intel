@@ -22,10 +22,12 @@ summary .hint{margin-bottom:2px}details[open] summary .link,details[open] #setNo
   <div class="brand"><img src="/logo.png" alt="" /><span>AI Lead Intel</span></div>
   <div id="loading"><p class="sub">One second…</p></div>
   <div id="page" hidden>
-  <h1>You're in. Two quick questions</h1>
+  <h1 id="title">You're in. Two quick questions</h1>
   <p class="sub">So your AI tells callers the right things.</p>
 
   <form id="f" novalidate>
+    <section class="card" id="nameCard" hidden><div class="field"><label for="biz">What's your business name?</label><input id="biz" autocomplete="organization" maxlength="80" placeholder="Miller Plumbing" /></div>
+      <label id="tradeL">What do you do?</label><div class="chips" id="trade" role="group" aria-labelledby="tradeL"></div></section>
     <section class="card"><h2 id="q2">What towns do you serve?</h2><p class="hint">Cities, a county, or "30 miles around Boise".</p>
       <input id="area" aria-labelledby="q2" maxlength="200" placeholder="Boise, Meridian, Nampa" /></section>
     <section class="card"><h2 id="q4">Do you charge to come out?</h2><p class="hint">For an estimate or service call. Your AI won't give any other prices.</p>
@@ -54,13 +56,14 @@ summary .hint{margin-bottom:2px}details[open] summary .link,details[open] #setNo
 <script src="/supabase-config.js"></script>
 <script type="module">
 // The questions we used to ask before the card. The AI already works without them.
+// People from the ad page also give their business name and trade here.
 import { TRADE_LIST as T, tradeDefaults } from '/js/trades.js';
 const RING = [['any', 'Any time, day or night', ''], ['day', '7am to 9pm', 'You get an email the rest of the time'], ['work', '8am to 5pm', 'You get an email the rest of the time'], ['never', "Don't ring me", 'Just email me every call']];
 const EST = [['free', 'No, estimates are free', ''], ['fee', 'Yes, a set fee', ''], ['skip', "Don't say", 'I\'ll go over it with them']];
 const $ = (id) => document.getElementById(id);
 const want = (new URLSearchParams(location.search).get('slug') || '').toLowerCase().replace(/[^a-z0-9-]/g, '');
 const sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
-let token = '', slug = want;
+let token = '', slug = want, noName = false;
 const K = () => 'ail_finish_' + slug;
 // jobs / emg: [{t: text, on: bool}]
 const st = { trade: '', jobs: [], emg: [], ring: 'any', est: '' };
@@ -74,6 +77,7 @@ function button(cls, text, small, on, tap) {
 function chips(id, arr) { $(id).replaceChildren(...arr.map((o) => { const b = button('chip', o.t, '', o.on, () => { o.on = !o.on; b.setAttribute('aria-pressed', o.on); setNow(); save(); }); return b; })); }
 function one(id, rows, key) { $(id).replaceChildren(...rows.map(([v, t, sm]) => button('opt', t, sm, st[key] === v, () => { st[key] = v; one(id, rows, key); setNow(); $('feeBox').hidden = st.est !== 'fee'; save(); if (v === 'fee') $('fee').focus(); }))); }
 function draw() {
+  $('trade').replaceChildren(...Object.keys(T).map((k) => button('chip', T[k].name, '', st.trade === k, () => { if (st.trade === k) return; st.trade = k; Object.assign(st, tradeDefaults(k)); draw(); save(); })));
   chips('jobs', st.jobs); chips('emg', st.emg); one('ring', RING, 'ring'); one('est', EST, 'est');
   $('feeBox').hidden = st.est !== 'fee';
   $('jobHint').textContent = T[st.trade]?.jobs ? "We picked the usual ones. Tap off any you don't do." : 'Type each job and tap Add.';
@@ -85,7 +89,7 @@ function setNow() {
   const ring = { any: 'Rings your cell any time, day or night, with the job details.', day: 'Rings your cell 7am to 9pm.', work: 'Rings your cell 8am to 5pm.', never: 'Never rings your cell.' }[st.ring];
   $('setNow').textContent = `${ring} Emails you every call.${st.ring !== 'never' && n.length ? ` Connects emergencies to you live: ${n.join(', ')}.` : ''}`;
 }
-function save() { try { localStorage.setItem(K(), JSON.stringify({ st, area: $('area').value, fee: $('fee').value, nope: $('nope').value })); } catch (e) {} }
+function save() { try { localStorage.setItem(K(), JSON.stringify({ st, biz: $('biz').value, area: $('area').value, fee: $('fee').value, nope: $('nope').value })); } catch (e) {} }
 function adder(inp, btn, key) {
   const add = () => { const t = $(inp).value.replace(/[{}]/g, '').trim(); if (!t) return; const had = st[key].find((o) => o.t.toLowerCase() === t.toLowerCase()); if (had) had.on = true; else st[key].push({ t, on: true }); $(inp).value = ''; chips(key, st[key]); save(); };
   $(btn).addEventListener('click', add);
@@ -99,7 +103,7 @@ const next = () => { location.href = '/phone-setup' + (slug ? '?slug=' + encodeU
   const { data: { session } } = await sb.auth.getSession();
   if (!session) { location.replace('/sign-in?redirect=' + encodeURIComponent('/finish' + (want ? '?slug=' + want : ''))); return; }
   token = session.access_token;
-  let find = sb.from('clients').select('client_slug,business_type,service_area').eq('owner_user_id', session.user.id).order('created_at', { ascending: false }).limit(1);
+  let find = sb.from('clients').select('client_slug,business_name,business_type,service_area').eq('owner_user_id', session.user.id).order('created_at', { ascending: false }).limit(1);
   if (want) find = find.eq('client_slug', want);
   const { data } = await find, c = data && data[0];
   if (!c) return next();
@@ -108,7 +112,14 @@ const next = () => { location.href = '/phone-setup' + (slug ? '?slug=' + encodeU
   st.trade = Object.keys(T).find((k) => T[k].name.toLowerCase() === b) || 'other';
   Object.assign(st, tradeDefaults(st.trade));
   let d = {}; try { d = JSON.parse(localStorage.getItem(K()) || '{}') || {}; } catch (e) {}
-  if (d.st && d.st.trade === st.trade) Object.assign(st, d.st);
+  // Same words as NO_NAME in lib/quick-setup.js.
+  noName = ['', 'your business'].includes(String(c.business_name || '').trim().toLowerCase());
+  if (noName) {
+    $('nameCard').hidden = false; $('skip').hidden = true; $('biz').value = d.biz || '';
+    $('title').textContent = "You're in. Let's set up your AI";
+    if (st.trade === 'other') st.trade = ''; // they haven't told us yet
+  }
+  if (d.st && (noName || d.st.trade === st.trade)) Object.assign(st, d.st);
   for (const k of ['area', 'fee', 'nope']) $(k).value = d[k] || '';
   if (!$('area').value) $('area').value = c.service_area || '';
   draw(); $('loading').hidden = true; $('page').hidden = false;
@@ -120,6 +131,8 @@ function bad(msg, id) { $('err').textContent = msg; $('err').hidden = false; con
 $('f').addEventListener('submit', async (e) => {
   e.preventDefault(); $('err').hidden = true; addJob(); addEmg();
   const on = (a) => a.filter((o) => o.on).map((o) => o.t), fee = $('fee').value.replace(/[^\d.]/g, '');
+  if (noName && !$('biz').value.trim()) return bad('Type your business name. Your AI says it when it answers.', 'biz');
+  if (noName && !st.trade) return bad('Tap what you do.', 'trade');
   if (!$('area').value.trim()) return bad('Type the towns you serve.', 'area');
   if (!st.est) return bad('Tap if you charge to come out.', 'est');
   if (st.est === 'fee' && !(Number(fee) > 0)) return bad('Type how much you charge to come out.', 'fee');
@@ -127,6 +140,7 @@ $('f').addEventListener('submit', async (e) => {
   save(); $('go').disabled = true; $('go').textContent = 'Saving…';
   try {
     const r = await fetch('/api/save-setup', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ client_slug: slug, quick: {
+      ...(noName ? { business_name: $('biz').value.trim(), industry: st.trade } : {}),
       jobs: on(st.jobs), service_area: $('area').value.trim(), ring: st.ring, tz: Intl.DateTimeFormat().resolvedOptions().timeZone, estimate: st.est, estimate_fee: fee, emergencies: on(st.emg), not_done: $('nope').value.trim() } }) });
     if (!r.ok) throw new Error();
     return next();

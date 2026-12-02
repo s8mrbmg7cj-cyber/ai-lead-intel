@@ -17,7 +17,7 @@ const SUPABASE_URL = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABAS
 const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_GI1rZV3MZvCdL5Lvz9NNfA_bTjQQSbY';
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 
-import { readQuick, quickConfig, tradeKey } from '../lib/quick-setup.js';
+import { readQuick, quickConfig, tradeKey, hasName, TRADES } from '../lib/quick-setup.js';
 
 const ALLOWED_FIELDS = [
   'business_type', 'caller_greeting', 'ai_personality', 'voice_style',
@@ -84,7 +84,10 @@ export default async function handler(req, res) {
         headers: { apikey: k, Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY || token}` } });
       const row = cr.ok ? (await cr.json().catch(() => []))[0] : null;
       if (!row) { res.status(cr.ok ? 403 : 500).json({ error: 'Account not found' }); return; }
-      Object.assign(update, quickConfig(readQuick({ ...body.quick, business_name: row.business_name, industry: tradeKey(row.business_type) || 'other' })));
+      // People from the ad page paid before telling us these two, so /finish sends them.
+      const q = readQuick({ ...body.quick, business_name: hasName(row.business_name) ? row.business_name : body.quick.business_name, industry: TRADES[body.quick.industry] ? body.quick.industry : tradeKey(row.business_type) || 'other' });
+      if (!hasName(q.business)) { res.status(400).json({ error: 'Type your business name.' }); return; }
+      Object.assign(update, quickConfig(q), { business_name: q.business });
     }
     for (const key of ALLOWED_FIELDS) {
       if (key in body) update[key] = body[key] ?? null;
