@@ -111,6 +111,34 @@ export default async function handler(req, res) {
     }
     return res.status(200).json({ status: x.status, ended: x.endedReason, transcript: a.transcript, rec: a.recordingUrl, stereo: a.stereoRecordingUrl });
   }
+  if (b.action === 'cleanup') { // only this pretend business; counts first, deletes only with go:true
+    const c = await row(); const J = async (q) => { const r = await sb(q); return r.ok ? r.json() : [`${r.status} ${(await r.text()).slice(0, 120)}`]; };
+    const out = { client: c && [c.business_name, c.client_slug, c.twilio_number, c.payment_external_id ? 'HAS STRIPE ID' : 'no stripe id'] };
+    const me = (await J('clients?client_slug=eq.aileadintel&select=forwarding_number&limit=1'))[0];
+    const d10 = String(me.forwarding_number).replace(/\D/g, '').slice(-10);
+    const leads = await J('leads?business_name=eq.Young%20Test%20Plumbing&select=id,source,phone'); out.leads = leads.map((l) => [l.source, String(l.phone || '').replace(/\D/g, '').slice(-10) === d10]);
+    const calls = c ? await J(`calls?client_uuid=eq.${c.id}&select=id`) : []; out.calls = calls.length;
+    const onb = c?.onboarding_id ? await J(`client_onboarding?id=eq.${c.onboarding_id}&select=id,business_name`) : []; out.onboarding = onb.map((o) => o.business_name || o);
+    const pool = c ? await J(`phone_pool?client_id=eq.${c.id}&select=*`) : []; out.pool = pool.map((x) => [x.phone_number, Object.keys(x)]);
+    const base = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.SUPABASE_SERVICE_KEY || process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+    const ah = { apikey: key, Authorization: `Bearer ${key}` };
+    const us = await (await fetch(`${base}/auth/v1/admin/users?per_page=1000`, { headers: ah })).json();
+    const users = (us.users || []).filter((u) => /\+ailtest@/.test(u.email || '')); out.logins = users.length;
+    if (b.go !== true) return res.status(200).json(out);
+    const del = async (q) => { const r = await sb(q, { method: 'DELETE' }); return r.ok ? 'ok' : `${r.status} ${(await r.text()).slice(0, 160)}`; };
+    const done = {};
+    const nums = await V('/phone-number?limit=100'); const n = c && nums.find((x) => x.number === c.twilio_number);
+    if (n) done.unlink = (await V(`/phone-number/${n.id}`, { method: 'PATCH', body: JSON.stringify({ assistantId: null }) })).assistantId ?? 'unlinked';
+    if (c?.vapi_assistant_id) done.assistant = (await V(`/assistant/${c.vapi_assistant_id}`, { method: 'DELETE' })).id || 'failed';
+    if (c) {
+      const r = await sb(`phone_pool?client_id=eq.${c.id}`, { method: 'PATCH', body: JSON.stringify({ client_id: null }) }); done.pool = r.status;
+      done.calls = await del(`calls?client_uuid=eq.${c.id}`); done.client = await del(`clients?id=eq.${c.id}&client_slug=eq.${SLUG}`);
+      if (onb.length) done.onboarding = await del(`client_onboarding?id=eq.${c.onboarding_id}`);
+    }
+    done.leads = await del('leads?business_name=eq.Young%20Test%20Plumbing');
+    done.logins = await Promise.all(users.map(async (u) => (await fetch(`${base}/auth/v1/admin/users/${u.id}`, { method: 'DELETE', headers: ah })).status));
+    return res.status(200).json({ before: out, done });
+  }
   if (b.action === 'riley') {
     const id = 'd3795850-74fc-43b8-ae04-d55ed8ecc315';
     const j = b.patch ? await V(`/assistant/${id}`, { method: 'PATCH', body: JSON.stringify(b.patch) }) : await V(`/assistant/${id}`);
