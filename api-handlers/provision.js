@@ -16,7 +16,7 @@
 //      numbers), NTFY_TOPIC (optional, for low-stock alerts), CLAUDE_MODEL (optional),
 //      ANTHROPIC_API_KEY (optional — enables reading the client's website).
 
-import { VOICES, TALK, SOUND_PROMPT } from '../lib/voice.js';
+import { VOICES, TALK, CALL_MODEL, SOUND_PROMPT } from '../lib/voice.js';
 import { scanBusinessSite } from '../lib/site-scan.js';
 import { transferHoursPrompt } from '../lib/quick-setup.js';
 import { bookingPrompt, bookingTools } from '../lib/calendar-booking.js';
@@ -244,10 +244,11 @@ function buildNichePlaybook(c) {
     return '\n\n# PLUMBING INTAKE PLAYBOOK\n'
       + 'For every caller, work these in naturally (one question at a time):\n'
       + '1. What is happening — leak, clog/backup, no hot water, running/overflowing toilet, burst pipe, or a quote?\n'
-      + '2. Is water actively leaking or flooding right now? If YES, ask if they can shut off the water at the main valve.\n'
+      + '2. Is water leaking right now, and is it a drip or really pouring out?\n'
       + '3. Is it their home or a business, and what is the property address?\n'
       + '4. Which fixture or area (kitchen, bathroom, water heater, main line)?\n'
-      + '- Treat as URGENT to escalate right away: a burst pipe, active flooding, sewage backup, or no water to the whole property. Walk them to the shutoff valve first, then take their details.';
+      + '- Treat as URGENT to escalate right away: a burst pipe, active flooding, sewage backup, or no water to the whole property. \n'
+      + '- If water is pouring out, tell them ONCE to shut off the water (the valve by the fixture, or the main valve), then go straight on to their details. Do not ask whether they managed it. For a slow drip, don\'t bring up the valve.';
   }
 
   if (has('storage', 'self storage', 'self-storage')) {
@@ -313,7 +314,7 @@ export function buildAssistantPayload(client) {
   const voice = pickVoice(client);
   const sysPrompt = { role: 'system', content: buildSystemPrompt(client) };
   const model = CLAUDE_MODEL
-    ? { provider: 'anthropic', model: CLAUDE_MODEL, messages: [sysPrompt] }
+    ? { provider: 'anthropic', model: CALL_MODEL, messages: [sysPrompt] }
     : { provider: 'openai', model: 'gpt-4o', messages: [sysPrompt] };
   // The first message is whatever the client set as their greeting. The setup
   // page pre-fills it with a recording-disclosure version by default, but the
@@ -328,10 +329,6 @@ export function buildAssistantPayload(client) {
     firstMessage: firstMessage,
     model,
     voice,
-    // Phone-tuned speech recognition. nova-2-phonecall is Deepgram's model built
-    // for phone audio — it hears callers clearly the first time, which means
-    // fewer "sorry, can you repeat that" moments and shorter calls.
-    transcriber: { provider: 'deepgram', model: 'nova-2-phonecall', language: 'en-US' },
     // No audio recordings — the product runs on transcripts + summaries only.
     // (Transcription is unaffected; this just stops Vapi storing call audio,
     // which we never use and which raises recording-consent questions in
@@ -363,7 +360,7 @@ export function buildAssistantPayload(client) {
         },
       },
     },
-    ...TALK, // turn-taking, see lib/voice.js
+    ...TALK, // hearing and turn-taking, see lib/voice.js
     // No head-start delays — the AI starts forming its reply immediately.
     responseDelaySeconds: 0,
     llmRequestDelaySeconds: 0,

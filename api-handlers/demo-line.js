@@ -1,4 +1,4 @@
-import { VOICES, TALK, SOUND_PROMPT } from '../lib/voice.js';
+import { VOICES, TALK, CALL_MODEL, SOUND_PROMPT } from '../lib/voice.js';
 import { rateLimit, getClientIp } from '../lib/rate-limit.js';
 import { sendLeadCallAlert, sendSpokenCall } from '../lib/lead-call-alert.js';
 import { requireAdmin } from '../lib/auth.js';
@@ -62,11 +62,10 @@ function personalAssistant(lead) {
     name: `Demo — ${biz}`.slice(0, 40),
     firstMessage: `Hi, thanks for calling ${biz}! This is Riley. What can we do for you today?`,
     model: CLAUDE_MODEL
-      ? { provider: 'anthropic', model: CLAUDE_MODEL, messages: [sys] }
+      ? { provider: 'anthropic', model: CALL_MODEL, messages: [sys] }
       : { provider: 'openai', model: 'gpt-4o', messages: [sys] },
     voice: VOICES.warm_female,
     ...TALK,
-    transcriber: { provider: 'deepgram', model: 'nova-2-phonecall', language: 'en-US' },
     artifactPlan: { recordingEnabled: false, videoRecordingEnabled: false },
     maxDurationSeconds: 300,
     endCallFunctionEnabled: true,

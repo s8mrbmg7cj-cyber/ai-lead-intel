@@ -94,6 +94,11 @@ export default async function handler(req, res) {
     const j = await V(`/assistant/${c.vapi_assistant_id}`, { method: 'PATCH', body: JSON.stringify({ ...a, server: null }) });
     return res.status(200).json({ voice: j.voice, model: j.model?.model, server: j.server, msg: j.message });
   }
+  if (b.action === 'riley') {
+    const id = 'd3795850-74fc-43b8-ae04-d55ed8ecc315';
+    const j = b.patch ? await V(`/assistant/${id}`, { method: 'PATCH', body: JSON.stringify(b.patch) }) : await V(`/assistant/${id}`);
+    return res.status(200).json(j);
+  }
   if (b.action === 'metrics') {
     const c = await row(); const l = await V(`/call?assistantId=${c.vapi_assistant_id}&limit=${b.n || 1}`);
     return res.status(200).json(l.map((x) => ({ at: x.createdAt, ended: x.endedReason, transcript: x.artifact?.transcript, perf: x.artifact?.performanceMetrics, cost: x.cost, costs: (x.costs || []).map((k) => [k.type, k.cost, k.minutes, k.voice?.voiceId]) })));
