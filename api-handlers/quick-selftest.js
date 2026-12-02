@@ -46,6 +46,11 @@ export default async function handler(req, res) {
     const r = await fetch(`${SITE}/api/vapi/call-ended`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-vapi-secret': process.env.VAPI_WEBHOOK_SECRET || '' }, body: JSON.stringify({ message: { type: 'end-of-call-report', durationSeconds: secs, endedReason: x.endedReason, transcript: x.artifact?.transcript || x.transcript, summary: x.analysis?.summary, analysis: x.analysis, call: { id: x.id, assistantId: x.assistantId, phoneNumberId: x.phoneNumberId, customer: { number: '+12085550142' } } } }) });
     return res.status(200).json({ status: r.status, out: await r.json() });
   }
+  if (b.action === 'score') { // what type is the live column, and has any real call ever saved?
+    const t = async (v) => { const r = await sb(`calls?lead_score=eq.${v}&select=id&limit=1`); return [r.status, (await r.text()).slice(0, 160)]; };
+    const n = await sb('calls?select=created_at,lead_score,duration_seconds&order=created_at.desc&limit=5');
+    return res.status(200).json({ hot: await t('HOT'), one: await t('1'), last: await n.json() });
+  }
   if (b.action === 'vapi') {
     const c = await row();
     const l = await (await fetch(`https://api.vapi.ai/call?assistantId=${c.vapi_assistant_id}&limit=5`, { headers: { Authorization: `Bearer ${process.env.VAPI_PRIVATE_KEY}` } })).json();
