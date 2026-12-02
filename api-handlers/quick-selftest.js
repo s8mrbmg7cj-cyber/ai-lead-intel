@@ -33,7 +33,7 @@ export default async function handler(req, res) {
     return res.status(200).json({ ...c, calls });
   }
   if (b.action === 'chat') { // text a would-be assistant; nothing is created or dialled
-    const a = buildAssistantPayload({ business_name: b.form.business_name, client_slug: SLUG, forwarding_number: '+12085550142', ...quickConfig(readQuick(b.form)) });
+    const a = buildAssistantPayload({ business_name: b.form.business_name, client_slug: SLUG, forwarding_number: '+12085550142', ...quickConfig(readQuick(b.form)), ...(b.hours ? { transfer_destination: b.hours } : {}) });
     const out = []; let prev;
     for (const input of b.say) {
       const r = await fetch('https://api.vapi.ai/chat', { method: 'POST', headers: { Authorization: `Bearer ${process.env.VAPI_PRIVATE_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ assistant: a, input, ...(prev ? { previousChatId: prev } : {}) }) });

@@ -17,6 +17,7 @@
 //      ANTHROPIC_API_KEY (optional — enables reading the client's website).
 
 import { scanBusinessSite } from '../lib/site-scan.js';
+import { transferHoursPrompt } from '../lib/quick-setup.js';
 import { bookingPrompt, bookingTools } from '../lib/calendar-booking.js';
 
 // No hardcoded fallback here. There used to be one, naming the project
@@ -214,6 +215,7 @@ function buildSystemPrompt(c) {
       + 'what they need, then say "Got it — I\'ll pass this along and someone will get back to you shortly."\n'
       + 'If a transfer does not connect, do not try again. Apologize once, confirm you have their '
       + 'details, and promise an urgent callback.';
+    prompt += transferHoursPrompt(c.transfer_destination);
   } else {
     prompt += '\n\n# IF THEY WANT A PERSON\n'
       + 'Do NOT say you are transferring them and do NOT attempt a live transfer. '
