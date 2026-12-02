@@ -122,7 +122,9 @@ export default async function handler(req, res) {
 
     const leadAnalysis = analyzeLead(transcript);
 
-    callData.lead_score = leadAnalysis.score;
+    // calls.lead_score is an INTEGER column. Writing the word here made every
+    // single save fail until 2026-12-02. The dashboard maps it back.
+    callData.lead_score = { NONE: 0, COLD: 1, WARM: 2, HOT: 3 }[leadAnalysis.score] ?? 0;
     callData.outcome = leadAnalysis.outcome;
     callData.asked_for_transfer = leadAnalysis.askedForTransfer;
     callData.asked_for_pricing = leadAnalysis.askedForPricing;
@@ -131,7 +133,10 @@ export default async function handler(req, res) {
     // SAVE CALL
     // ─────────────────────────────────────────────
 
-    await saveToSupabase(callData);
+    // A failed save must never cost the owner the lead: the email and the phone
+    // alert below still go out. Only a repeat of the same call stops here.
+    const saved = await saveToSupabase(callData);
+    if (saved === "duplicate") return res.status(200).json({ received: true, skipped: "duplicate" });
 
     // ─────────────────────────────────────────────
     // USAGE CAP — margin protection (best-effort, never blocks)
@@ -184,7 +189,7 @@ export default async function handler(req, res) {
         const appt = (structured.appointment || "").trim();
         const pref = (structured.preferred_time || "").trim();
         const needFull = need + (appt ? `. Booked on your calendar for ${appt}` : pref ? `. They'd like ${pref}` : "");
-        await sendLeadCallAlert({ client, leadName, callbackNumber: bestNumber, need: needFull, hot: leadAnalysis.score === "HOT" });
+        await sendLeadCallAlert({ client, leadName, callbackNumber: bestNumber, need: needFull, hot: leadAnalysis.score === "HOT" || /emergency/i.test(structured.urgency || "") });
       }
     } catch (e) { console.error("CALL ALERT ERROR:", e.message); }
 
@@ -263,10 +268,12 @@ async function saveToSupabase(callData) {
     const err = await response.text();
     console.error("SUPABASE SAVE FAILED:");
     console.error(err);
-    throw new Error("Failed saving call");
+    if (response.status === 409) return "duplicate";
+    return false;
   }
 
   console.log("CALL SAVED");
+  return true;
 }
 
 // ─────────────────────────────────────────────

@@ -744,6 +744,8 @@ function renderAiConfig(client) {
   setCard('ai-services', client.services_summary || client.services_offered);
   setCard('ai-transfer', client.transfer_behavior || client.emergency_rules);
 }
+// calls.lead_score is stored as 0-3 (api/vapi/call-ended.js).
+function leadWord(v) { return ['NONE', 'COLD', 'WARM', 'HOT'][v] || String(v || '').toUpperCase(); }
 function renderCalls(calls) {
   const list = document.getElementById('calls-list');
   if (!list) return;
@@ -756,7 +758,7 @@ function renderCalls(calls) {
     // up into a visible wait on a list of 20.
     item.style.animationDelay = Math.min(i, 7) * 45 + 'ms';
     const durationLabel = call.duration_seconds ? ` · ${formatDuration(call.duration_seconds)}` : '';
-    const score = String(call.lead_score || '').toUpperCase();
+    const score = leadWord(call.lead_score);
     const pill = score === 'HOT' ? '<span class="lead-pill hot">HOT</span>' : score === 'WARM' ? '<span class="lead-pill warm">WARM</span>' : '';
     const who = (call.caller_name && String(call.caller_name).trim()) || formatPhone(call.caller_number);
     const num = String(call.caller_number || '').replace(/[^\d+]/g, '');
@@ -826,7 +828,7 @@ function renderLeadQuality(calls) {
   if (!el) return;
   let hot = 0, warm = 0, other = 0;
   (calls || []).forEach(c => {
-    const s = String(c.lead_score || '').toUpperCase();
+    const s = leadWord(c.lead_score);
     if (s === 'HOT') hot++;
     else if (s === 'WARM') warm++;
     else other++;
