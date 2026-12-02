@@ -1,10 +1,11 @@
 // Tells Meta when someone opens the ad page, starts a free week (Lead) and finishes the
 // card page (StartTrial), so the ads can find more people like them. Nothing they type is sent:
 // autoConfig is off, which stops Meta reading buttons and form boxes by itself.
-const PIXEL = '';
+const PIXEL = '3342430225956397';
 let on = false;
 export function track(name, params, id) {
   if (!/^\d+$/.test(PIXEL) || !/(^|\.)aileadintel\.com$/.test(location.hostname)) return;
+  if (navigator.globalPrivacyControl) return; // their browser asks sites not to share
   try {
     if (!on) {
       on = true;

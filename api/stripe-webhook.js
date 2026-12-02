@@ -17,6 +17,7 @@
 // If STRIPE_WEBHOOK_SECRET is unset, signature verification is SKIPPED (with a
 // warning) so you can do an initial test — set it before real customers.
 
+import { siteLeadPaid } from '../lib/fb-lead.js';
 import { connectUrl } from '../lib/calendar-booking.js';
 import crypto from 'crypto';
 
@@ -197,6 +198,7 @@ export default async function handler(req, res) {
       // renewals / cancellations (which only carry the sub id) match later.
       if (subscriptionId) patch.payment_external_id = subscriptionId;
       await patchClient(client.id, patch);
+      if (eventType === 'checkout.session.completed') await siteLeadPaid(client);
 
       // Starter never visits /setup, so make sure a paid Starter gets
       // provisioned even if they closed the browser and never returned. The

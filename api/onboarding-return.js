@@ -15,6 +15,7 @@
 // on the slug (confident) and look the session up on Stripe to record the real
 // subscription id.
 import { connectUrl } from "../lib/calendar-booking.js";
+import { siteLeadPaid } from "../lib/fb-lead.js";
 export const config = { maxDuration: 30 };
 
 // Look up the Checkout Session on Stripe. Returns the session object or null.
@@ -150,6 +151,7 @@ export default async function handler(req, res) {
     // subscription id here (a free-trial Checkout returns before any charge, so
     // the sub id may still be resolving; the webhook records/refreshes it).
     if (client && confidentMatch) {
+      await siteLeadPaid(client);
       try {
         const patchBody = {
           payment_pending: false,

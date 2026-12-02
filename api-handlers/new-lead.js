@@ -75,7 +75,7 @@ export default async function handler(req, res) {
       if (!okOwner(id, s)) return res.status(403).json({ error: 'bad link' });
       const lead = await getLead(id);
       if (!lead) return res.status(404).json({ error: 'not found' });
-      return res.status(200).json({ name: lead.contact_name || '', business: lead.business_name || '', phone: lead.phone || '', email: lead.email || '', notes: String(lead.notes || '').replace(/^fb:\S+( \| )?/, ''), created_at: lead.created_at, text: ownerText(lead), start_url: startUrl(lead.id) });
+      return res.status(200).json({ name: lead.contact_name || '', business: lead.business_name || '', phone: lead.phone || '', email: lead.email || '', notes: String(lead.notes || '').replace(/^fb:\S+( \| )?/, '').replace(/( \| )?rm:\S+/, ''), created_at: lead.created_at, text: ownerText(lead), start_url: startUrl(lead.id) });
     }
     return res.status(404).json({ error: 'Not found' });
   } catch (e) {
