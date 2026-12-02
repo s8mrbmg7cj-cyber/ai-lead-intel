@@ -16,6 +16,7 @@
 //      numbers), NTFY_TOPIC (optional, for low-stock alerts), CLAUDE_MODEL (optional),
 //      ANTHROPIC_API_KEY (optional — enables reading the client's website).
 
+import { VOICES, TALK, SOUND_PROMPT } from '../lib/voice.js';
 import { scanBusinessSite } from '../lib/site-scan.js';
 import { transferHoursPrompt } from '../lib/quick-setup.js';
 import { bookingPrompt, bookingTools } from '../lib/calendar-booking.js';
@@ -51,13 +52,6 @@ const VAPI_WEBHOOK_SECRET = process.env.VAPI_WEBHOOK_SECRET || '';
 // so confirm the wording for the states you operate in before relying on it.
 const CALL_DISCLOSURE = "Just so you know, you're speaking with our AI virtual assistant, and this call may be transcribed for quality and follow-up.";
 
-// Starter voices (OpenAI — solid, low-cost). Used for the $49 Starter plan.
-const VOICE_MAP = {
-  warm_female:         { provider: 'openai', voiceId: 'shimmer' },
-  professional_female: { provider: 'openai', voiceId: 'nova' },
-  calm_male:           { provider: 'openai', voiceId: 'echo' },
-  deep_male:           { provider: 'openai', voiceId: 'onyx' },
-};
 // Pro voices (ElevenLabs — more natural). Used for the $149 Pro plan.
 // NOTE: requires ElevenLabs to be connected in your Vapi account (provider key).
 // These are ElevenLabs stock voice IDs; same style/gender mapping as Starter.
@@ -69,8 +63,8 @@ const PRO_VOICE_MAP = {
 };
 function pickVoice(client) {
   const style = client.voice_style || 'professional_female';
-  // Nov 2026 single $79 plan: everyone gets the standard OpenAI voice (~1/3 the per-minute cost
-  // of ElevenLabs). The premium ElevenLabs voice is an opt-in add-on: client.premium_voice = true.
+  // Nov 2026 single $79 plan: everyone gets the standard voice in lib/voice.js (much cheaper
+  // than ElevenLabs). The premium ElevenLabs voice is an opt-in add-on: client.premium_voice = true.
   const premium = client.premium_voice === true;
   if (premium) {
     const v = PRO_VOICE_MAP[style] || PRO_VOICE_MAP.professional_female;
@@ -88,14 +82,7 @@ function pickVoice(client) {
       optimizeStreamingLatency: 3,
     };
   }
-  // Starter (OpenAI): tts-1-hd is the higher-clarity model — noticeably cleaner
-  // on a phone line than the standard tts-1.
-  const v = VOICE_MAP[style] || VOICE_MAP.professional_female;
-  return {
-    provider: 'openai',
-    voiceId: v.voiceId,
-    model: 'tts-1-hd',
-  };
+  return VOICES[style] || VOICES.professional_female;
 }
 
 const enc = encodeURIComponent;
@@ -155,20 +142,8 @@ function buildSystemPrompt(c) {
   let prompt = (c.ai_prompt && c.ai_prompt.trim())
     ? c.ai_prompt.trim()
     : buildBasicPrompt(c);
-  // Make every assistant fast and natural on a phone call.
-  prompt += '\n\n# HOW TO SOUND\n'
-    + '- Talk like a real receptionist, not a chatbot. Be warm, confident, and natural.\n'
-    + '- Keep every reply short — one or two sentences. Answer first, then ask the next question.\n'
-    + '- No filler, no long intros, no over-explaining. Get to the point.\n'
-    + '- Use contractions and a relaxed, human rhythm. Never read long lists out loud.\n'
-    + '- If you need a detail, ask one quick question at a time.';
-  // Keep the call tight — aim to capture everything the owner needs in under 2 minutes.
-  prompt += '\n\n# PACE — KEEP IT UNDER 2 MINUTES\n'
-    + '- Move efficiently. Your goal is to get the caller\'s name, phone number, and reason for calling — plus the key intake details — in under 2 minutes.\n'
-    + '- Do NOT repeat the caller\'s answers back word-for-word. A quick "got it" or "perfect" is enough before the next question.\n'
-    + '- Ask only what you actually need. No small talk, no padding, no restating what they already told you.\n'
-    + '- Confirm the callback number ONCE (read it back a single time to make sure it\'s right), then wrap up.\n'
-    + '- As soon as you have their name, number, and what they need, thank them and end the call politely. Don\'t keep them on the line.';
+  // Personality, wording and pace (lib/voice.js, shared with the demo line).
+  prompt += SOUND_PROMPT;
   // Niche-specific intake playbook — makes the receptionist ask the questions a
   // real dispatcher in THIS trade would ask, and flag the true emergencies.
   const niche = buildNichePlaybook(c);
@@ -388,23 +363,7 @@ export function buildAssistantPayload(client) {
         },
       },
     },
-    // ── Latency: make the AI respond faster ──
-    // The default endpointing waits up to 1.5s after the caller stops talking
-    // before the AI even begins. These settings cut that down so replies feel
-    // snappy. Applies to every assistant built here.
-    startSpeakingPlan: {
-      // How long to wait after the caller stops before the AI speaks (default 0.4).
-      waitSeconds: 0.3,
-      // LiveKit = best natural end-of-turn detection for English calls.
-      smartEndpointingPlan: { provider: 'livekit' },
-      // Text-based fallback timings. onNoPunctuationSeconds (default 1.5) is the
-      // big one — it's the long pause you hear when a caller trails off.
-      transcriptionEndpointingPlan: {
-        onPunctuationSeconds: 0.1,
-        onNoPunctuationSeconds: 0.5,
-        onNumberSeconds: 0.4,
-      },
-    },
+    ...TALK, // turn-taking, see lib/voice.js
     // No head-start delays — the AI starts forming its reply immediately.
     responseDelaySeconds: 0,
     llmRequestDelaySeconds: 0,

@@ -1,3 +1,4 @@
+import { VOICES, TALK, SOUND_PROMPT } from '../lib/voice.js';
 import { rateLimit, getClientIp } from '../lib/rate-limit.js';
 import { sendLeadCallAlert, sendSpokenCall } from '../lib/lead-call-alert.js';
 import { requireAdmin } from '../lib/auth.js';
@@ -52,19 +53,19 @@ function personalAssistant(lead) {
     `The person calling is most likely ${owner || 'the owner'}, the business owner, testing what their own AI receptionist sounds like.`,
     `Play the role for real: answer exactly as you would for a customer of ${biz}. Infer the trade from the business name.`,
     `Ask what they need, get their name, callback number, address or area, and how urgent it is — one short question at a time.`,
-    `Keep every reply to one or two sentences, warm and natural, like a great front-desk person. Never read lists.`,
     `If they ask what you are or how this works: you're the AI receptionist AI Lead Intel built for ${biz}. You answer every call 24/7, capture the job details, and call the owner's phone with the lead instantly (plus an email), and can book jobs on their Google Calendar. It's $79 a month with a 7-day free trial, and they can turn it on at aileadintel.com.`,
     `Never invent specific prices, hours, or guarantees for ${biz}; say the owner will confirm those when they call back.`,
     `When you have their name, number, area and the problem, tell them you're passing this to the team right now and someone will call them back shortly, thank them, and use the endCall tool to hang up.`,
-  ].join('\n');
+  ].join('\n') + SOUND_PROMPT;
   const sys = { role: 'system', content: prompt };
   return {
     name: `Demo — ${biz}`.slice(0, 40),
-    firstMessage: `Thanks for calling ${biz}, this is Riley. How can I help you today?`,
+    firstMessage: `Hi, thanks for calling ${biz}! This is Riley. What can we do for you today?`,
     model: CLAUDE_MODEL
       ? { provider: 'anthropic', model: CLAUDE_MODEL, messages: [sys] }
       : { provider: 'openai', model: 'gpt-4o', messages: [sys] },
-    voice: { provider: 'openai', voiceId: 'nova', model: 'tts-1-hd' },
+    voice: VOICES.warm_female,
+    ...TALK,
     transcriber: { provider: 'deepgram', model: 'nova-2-phonecall', language: 'en-US' },
     artifactPlan: { recordingEnabled: false, videoRecordingEnabled: false },
     maxDurationSeconds: 300,

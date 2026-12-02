@@ -79,9 +79,31 @@ export default async function handler(req, res) {
     const c = await row();
     const { TWILIO_ACCOUNT_SID: sid, TWILIO_AUTH_TOKEN: tok } = process.env;
     const esc = (x) => String(x).replace(/[<>&"']/g, '');
-    const twiml = `<Response><Pause length="9"/>${b.lines.map((l) => `<Say voice="Polly.Joanna-Neural">${esc(l)}</Say><Pause length="8"/>`).join('')}<Hangup/></Response>`;
-    const r = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Calls.json`, { method: 'POST', headers: { Authorization: 'Basic ' + Buffer.from(`${sid}:${tok}`).toString('base64'), 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ To: c.twilio_number, From: b.own ? '+19067622478' : process.env.TWILIO_TOLL_FREE_NUMBER || process.env.TWILIO_PHONE_NUMBER, Twiml: twiml }) });
+    const twiml = `<Response><Pause length="9"/>${b.lines.map((l) => `<Say voice="Polly.Joanna-Neural">${esc(l)}</Say><Pause length="${Number(b.gap) || 8}"/>`).join('')}<Hangup/></Response>`;
+    const r = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Calls.json`, { method: 'POST', headers: { Authorization: 'Basic ' + Buffer.from(`${sid}:${tok}`).toString('base64'), 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ To: c.twilio_number, From: b.own ? '+19067622478' : process.env.TWILIO_TOLL_FREE_NUMBER || process.env.TWILIO_PHONE_NUMBER, Twiml: twiml, ...(b.rec ? { Record: 'true', RecordingChannels: 'dual' } : {}) }) });
     const j = await r.json(); return res.status(200).json({ status: r.status, sid: j.sid, error: j.message });
+  }
+  const V = async (path, o = {}) => (await fetch('https://api.vapi.ai' + path, { ...o, headers: { Authorization: `Bearer ${process.env.VAPI_PRIVATE_KEY}`, 'Content-Type': 'application/json' } })).json();
+  if (b.action === 'list') return res.status(200).json((await V('/assistant?limit=100')).map((a) => ({ id: a.id, name: a.name, voice: a.voice, model: a.model?.model, first: a.firstMessage, tools: (a.model?.tools || []).length, created: a.createdAt })));
+  if (b.action === 'tryvoice') { // pretend business only: new settings, no reports or transfers, so nobody's phone rings
+    const c = await row(); const a = buildAssistantPayload({ ...c, offer_urgent_transfer: false });
+    delete a.server; a.serverMessages = [];
+    if (b.voice) a.voice = b.voice;
+    if (b.model) a.model = { ...a.model, ...b.model };
+    if (b.extra) Object.assign(a, b.extra);
+    const j = await V(`/assistant/${c.vapi_assistant_id}`, { method: 'PATCH', body: JSON.stringify({ ...a, server: null }) });
+    return res.status(200).json({ voice: j.voice, model: j.model?.model, server: j.server, msg: j.message });
+  }
+  if (b.action === 'metrics') {
+    const c = await row(); const l = await V(`/call?assistantId=${c.vapi_assistant_id}&limit=${b.n || 1}`);
+    return res.status(200).json(l.map((x) => ({ at: x.createdAt, ended: x.endedReason, transcript: x.artifact?.transcript, perf: x.artifact?.performanceMetrics, cost: x.cost, costs: (x.costs || []).map((k) => [k.type, k.cost, k.minutes, k.voice?.voiceId]) })));
+  }
+  if (b.action === 'rec') {
+    const { TWILIO_ACCOUNT_SID: sid, TWILIO_AUTH_TOKEN: tok } = process.env; const auth = { Authorization: 'Basic ' + Buffer.from(`${sid}:${tok}`).toString('base64') };
+    const j = await (await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Calls/${encodeURIComponent(b.sid)}/Recordings.json`, { headers: auth })).json();
+    const r = (j.recordings || [])[0]; if (!r) return res.status(200).json({ none: true });
+    const a = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Recordings/${r.sid}.wav?RequestedChannels=2`, { headers: auth });
+    return res.status(200).json({ status: r.status, wav: Buffer.from(await a.arrayBuffer()).toString('base64') });
   }
   return res.status(400).json({ error: 'unknown action' });
 }
