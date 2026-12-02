@@ -38,6 +38,11 @@ export default async function handler(req, res) {
     const c = await row();
     return res.status(200).json({ lookup: await lookupCarrier(toE164(c.forwarding_number)), answered: await aiAnswered(c.vapi_assistant_id, new Date(b.since)) });
   }
+  if (b.action === 'vapi') {
+    const c = await row();
+    const l = await (await fetch(`https://api.vapi.ai/call?assistantId=${c.vapi_assistant_id}&limit=5`, { headers: { Authorization: `Bearer ${process.env.VAPI_PRIVATE_KEY}` } })).json();
+    return res.status(200).json(await Promise.all(l.map(async (x) => ({ at: x.createdAt, status: x.status, ended: x.endedReason, from: String(x.customer?.number || '').slice(-4), pool: (await (await sb(`phone_pool?phone_number=eq.${encodeURIComponent(x.customer?.number || 'x')}&select=id`)).json()).length, transcript: x.artifact?.transcript || x.transcript, data: x.analysis?.structuredData }))));
+  }
   if (b.action === 'chat') { // text a would-be assistant; nothing is created or dialled
     const a = buildAssistantPayload({ business_name: b.form.business_name, client_slug: SLUG, forwarding_number: '+12085550142', ...quickConfig(readQuick(b.form)), ...(b.hours ? { transfer_destination: b.hours } : {}) });
     const out = []; let prev;
