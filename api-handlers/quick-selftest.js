@@ -3,6 +3,8 @@
 import crypto from 'crypto';
 import { sb } from '../lib/calendar-booking.js';
 import { readQuick, quickConfig } from '../lib/quick-setup.js';
+import { lookupCarrier, aiAnswered } from './phone-test.js';
+import { toE164 } from '../lib/fb-lead.js';
 import { buildAssistantPayload } from './provision.js';
 
 const HASH = 'e4add4e181fbc3c0bbbbf5fac54305dd4fb094008e03faedddaf1766d39f6fe7';
@@ -31,6 +33,10 @@ export default async function handler(req, res) {
     const calls = await (await sb(`calls?client_uuid=eq.${c.id}&select=created_at,caller_name,duration_seconds,lead_score,summary,ended_reason&order=created_at.desc&limit=5`)).json();
     for (const k of ['ai_prompt', 'phone_number', 'forwarding_number', 'notify_email', 'ntfy_topic', 'payment_external_id', 'report_email', 'notes']) c[k] = c[k] ? `[${String(c[k]).length} chars]` : c[k];
     return res.status(200).json({ ...c, calls });
+  }
+  if (b.action === 'probe') { // the two outside lookups /phone-setup relies on
+    const c = await row();
+    return res.status(200).json({ lookup: await lookupCarrier(toE164(c.forwarding_number)), answered: await aiAnswered(c.vapi_assistant_id, new Date(b.since)) });
   }
   if (b.action === 'chat') { // text a would-be assistant; nothing is created or dialled
     const a = buildAssistantPayload({ business_name: b.form.business_name, client_slug: SLUG, forwarding_number: '+12085550142', ...quickConfig(readQuick(b.form)), ...(b.hours ? { transfer_destination: b.hours } : {}) });

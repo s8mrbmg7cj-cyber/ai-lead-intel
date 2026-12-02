@@ -35,6 +35,22 @@ export function carrierKey(name) {
   return '';
 }
 
+export async function lookupCarrier(n) {
+  const r = await twilio(`https://lookups.twilio.com/v2/PhoneNumbers/${encodeURIComponent(n)}?Fields=line_type_intelligence`);
+  const t = (r.ok ? await r.json() : {}).line_type_intelligence || {};
+  if (!r.ok) console.log('[phone-test] lookup', r.status);
+  return { type: t.type || '', carrier: carrierKey(t.carrier_name) };
+}
+
+// Has this assistant picked up a call from our demo number since then?
+export async function aiAnswered(assistantId, since) {
+  const q = new URLSearchParams({ assistantId, createdAtGt: since.toISOString(), limit: '20' });
+  const r = await fetch(`https://api.vapi.ai/call?${q}`, { headers: { Authorization: `Bearer ${process.env.VAPI_PRIVATE_KEY}` } }).catch(() => null);
+  const v = r && r.ok ? await r.json().catch(() => []) : [];
+  if (r && !r.ok) console.error('[phone-test] vapi', r.status);
+  return Array.isArray(v) && v.some((x) => last10(x.customer?.number) === last10(DEMO_NUMBER));
+}
+
 async function owner(req, slug) {
   const token = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
   if (!token || !/^[a-z0-9-]{1,100}$/.test(slug)) return null;
@@ -57,11 +73,7 @@ export default async function handler(req, res) {
     if (b.action === 'carrier') {
       const n = usNumber(b.number);
       if (!n || !rateLimit(`carrier:${c.id}`, 10, 3600).ok) return res.status(200).json({ type: '', carrier: '' });
-      const r = await twilio(`https://lookups.twilio.com/v2/PhoneNumbers/${encodeURIComponent(n)}?Fields=line_type_intelligence`);
-      const j = r.ok ? await r.json() : {};
-      const t = j.line_type_intelligence || {};
-      if (!r.ok) console.log('[phone-test] lookup', r.status);
-      return res.status(200).json({ type: t.type || '', carrier: carrierKey(t.carrier_name) });
+      return res.status(200).json(await lookupCarrier(n));
     }
 
     if (b.action === 'start') {
@@ -82,12 +94,11 @@ export default async function handler(req, res) {
     if (b.action === 'check') {
       const since = new Date(b.since);
       if (!/^CA[0-9a-f]{32}$/.test(String(b.sid || '')) || isNaN(since)) return res.status(400).json({ error: 'bad test' });
-      const q = new URLSearchParams({ assistantId: c.vapi_assistant_id, createdAtGt: since.toISOString(), limit: '20' });
-      const [v, t] = await Promise.all([
-        fetch(`https://api.vapi.ai/call?${q}`, { headers: { Authorization: `Bearer ${process.env.VAPI_PRIVATE_KEY}` } }).then((r) => (r.ok ? r.json() : [])).catch(() => []),
+      const [answered, t] = await Promise.all([
+        aiAnswered(c.vapi_assistant_id, since),
         twilio(`https://api.twilio.com/2010-04-01/Accounts/{sid}/Calls/${b.sid}.json`).then((r) => (r.ok ? r.json() : {})).catch(() => ({})),
       ]);
-      if ((Array.isArray(v) ? v : []).some((x) => last10(x.customer?.number) === last10(DEMO_NUMBER))) return res.status(200).json({ state: 'answered' });
+      if (answered) return res.status(200).json({ state: 'answered' });
       const over = ['completed', 'busy', 'failed', 'no-answer', 'canceled'].includes(t.status);
       return res.status(200).json({ state: over ? 'missed' : 'ringing', call: t.status || '' });
     }
