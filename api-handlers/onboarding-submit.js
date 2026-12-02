@@ -462,6 +462,7 @@ export default async function handler(req, res) {
       clientSlug: clientRow.client_slug,
       customerEmail: clientRow.notify_email || data.notify_email || "",
       noTrial,
+      promoBox: !data.quick,
       successUrl: `https://aileadintel.com/api/onboarding-return?slug=${encodeURIComponent(clientRow.client_slug)}&session_id={CHECKOUT_SESSION_ID}`,
       cancelUrl,
     });
