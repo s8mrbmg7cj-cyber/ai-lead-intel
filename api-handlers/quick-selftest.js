@@ -86,13 +86,26 @@ export default async function handler(req, res) {
   const V = async (path, o = {}) => (await fetch('https://api.vapi.ai' + path, { ...o, headers: { Authorization: `Bearer ${process.env.VAPI_PRIVATE_KEY}`, 'Content-Type': 'application/json' } })).json();
   if (b.action === 'list') return res.status(200).json((await V('/assistant?limit=100')).map((a) => ({ id: a.id, name: a.name, voice: a.voice, model: a.model?.model, first: a.firstMessage, tools: (a.model?.tools || []).length, created: a.createdAt })));
   if (b.action === 'tryvoice') { // pretend business only: new settings, no reports or transfers, so nobody's phone rings
-    const c = await row(); const a = buildAssistantPayload({ ...c, offer_urgent_transfer: false });
+    const c = await row(); const a = buildAssistantPayload({ ...c, ...(b.client || {}), offer_urgent_transfer: false });
     delete a.server; a.serverMessages = [];
     if (b.voice) a.voice = b.voice;
     if (b.model) a.model = { ...a.model, ...b.model };
     if (b.extra) Object.assign(a, b.extra);
     const j = await V(`/assistant/${c.vapi_assistant_id}`, { method: 'PATCH', body: JSON.stringify({ ...a, server: null }) });
     return res.status(200).json({ voice: j.voice, model: j.model?.model, server: j.server, msg: j.message });
+  }
+  if (b.action === 'aicall') { // an AI pretending to be a customer phones the pretend business; recorded on the caller's side
+    const c = await row(); const nums = await V('/phone-number?limit=100');
+    const from = nums.find((p) => String(p.number).slice(-10) === '9067622478');
+    const j = await V('/call', { method: 'POST', body: JSON.stringify({ phoneNumberId: from.id, customer: { number: c.twilio_number }, assistant: {
+      name: 'Test customer', firstMessageMode: 'assistant-waits-for-user', maxDurationSeconds: 200, serverMessages: [], endCallFunctionEnabled: true,
+      model: { provider: 'anthropic', model: 'claude-haiku-5-5', messages: [{ role: 'system', content: b.persona }] },
+      voice: { provider: 'vapi', voiceId: 'Neil', version: 2 }, transcriber: { provider: 'deepgram', model: 'flux-general-en', language: 'en' }, artifactPlan: { recordingEnabled: true } } }) });
+    return res.status(200).json({ id: j.id, msg: j.message });
+  }
+  if (b.action === 'airesult') {
+    const x = await V(`/call/${encodeURIComponent(b.id)}`); const a = x.artifact || {};
+    return res.status(200).json({ status: x.status, ended: x.endedReason, transcript: a.transcript, rec: a.recordingUrl, stereo: a.stereoRecordingUrl });
   }
   if (b.action === 'riley') {
     const id = 'd3795850-74fc-43b8-ae04-d55ed8ecc315';
