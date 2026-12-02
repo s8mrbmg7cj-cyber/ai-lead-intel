@@ -4,7 +4,7 @@ import { rateLimit, getClientIp } from '../lib/rate-limit.js';
 import { Resend } from "resend";
 import { createCheckoutRedirect } from '../lib/stripe-checkout.js';
 import { readQuick, quickConfig } from '../lib/quick-setup.js';
-import { okStart } from '../lib/fb-lead.js';
+import { okStart, okPhone, getLead } from '../lib/fb-lead.js';
 const NTFY_TOPIC = process.env.NTFY_TOPIC || "mcr-leads-andrew-2025";
 // MUST match the prices advertised on public/index.html and public/onboarding.html
 // AND the Stripe prices pointed at by STRIPE_STARTER_PRICE_ID / STRIPE_PRO_PRICE_ID.
@@ -369,6 +369,9 @@ export default async function handler(req, res) {
   try {
     const data = normalizeData(body);
     if (!data.business_name) return res.status(400).json({ success: false, error: "Missing business name" });
+    // They found their Facebook form by cell number: the page never saw their email,
+    // so use the one on the form.
+    if (data.quick && !data.notify_email && okPhone(String(body.l || ""), String(body.s || ""))) data.notify_email = (await getLead(body.l))?.email || "";
     if (!data.notify_email) return res.status(400).json({ success: false, error: "Missing notification email" });
     let cancelUrl = "https://aileadintel.com/onboarding.html?canceled=1";
     if (data.quick) {
@@ -377,7 +380,7 @@ export default async function handler(req, res) {
       if (!/^[^\s@,<>]+@[^\s@,<>]+\.[A-Za-z]{2,}$/.test(data.notify_email)) return res.status(400).json({ success: false, error: "That email doesn't look right." });
       if (String(data.transfer_primary).replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "").length !== 10) return res.status(400).json({ success: false, error: "Type your 10-digit cell number." });
       const l = String(body.l || ""), s = String(body.s || "");
-      cancelUrl = "https://aileadintel.com/turn-on?canceled=1" + (l && okStart(l, s) ? `&l=${encodeURIComponent(l)}&s=${encodeURIComponent(s)}` : "");
+      cancelUrl = "https://aileadintel.com/turn-on?canceled=1" + (l && (okStart(l, s) || okPhone(l, s)) ? `&l=${encodeURIComponent(l)}&s=${encodeURIComponent(s)}` : "");
     }
     const supabaseUrl = process.env.SUPABASE_URL;
     const supabaseKey = process.env.SUPABASE_SERVICE_KEY || process.env.SUPABASE_SECRET_KEY;
@@ -493,7 +496,7 @@ export default async function handler(req, res) {
       plan: clientRow.plan || data.plan,
       business_name: clientRow.business_name || data.business_name || "",
       report_frequency: clientRow.report_frequency || null,
-      report_email: clientRow.report_email || null,
+      report_email: data.quick ? null : clientRow.report_email || null,   // /turn-on may not be allowed to see it
       checkout_url: checkoutUrl,
       no_trial: noTrial,   // the page must say it's $79 today before sending them on
       // kept for backward-compat with any older frontend still reading this key

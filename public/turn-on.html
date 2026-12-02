@@ -11,12 +11,24 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="/quick.css" />
+<style>
+summary{list-style:none;cursor:pointer}summary::-webkit-details-marker{display:none}
+summary .hint{margin-bottom:2px}details[open] summary .link,details[open] #setNow{display:none}
+.sub-q{margin-top:26px}
+.why{margin-bottom:26px}
+.next3{margin:24px 0 0;padding-left:22px;color:var(--dim);font-size:16px;display:grid;gap:7px}
+.whatnext{margin-top:30px;padding-top:24px;border-top:1px solid var(--line)}
+</style>
 </head>
 <body>
 <main class="wrap">
   <div class="brand"><img src="/logo.png" alt="" /><span>AI Lead Intel</span></div>
   <h1 id="title">Turn on your AI</h1>
-  <p class="sub">A few quick questions so it answers right. Most are filled in. Takes about 2 minutes.</p>
+  <p class="deal">7 days free. $0 today. Cancel anytime.</p>
+  <ul class="why">
+    <li><b>Saves you time</b>It answers while you work and sends you the job details.</li>
+    <li><b>Saves you money</b>One job you would have missed can pay for the month.</li>
+  </ul>
   <p class="card" id="canceled" hidden>You weren't charged. Your answers are still here. Tap the button at the bottom when you're ready.</p>
 
   <form id="f" novalidate>
@@ -30,33 +42,33 @@
       <div id="tradeBox"><label id="tradeL" style="margin-top:15px">Your trade</label><div class="chips" id="trade" role="group" aria-labelledby="tradeL"></div></div>
     </section>
 
-    <section class="card"><h2 id="q1">What jobs do you do?</h2><p class="hint">Tap to turn one on or off. Add any we missed.</p>
-      <div class="chips" id="jobs" role="group" aria-labelledby="q1"></div>
-      <div class="add"><input id="jobAdd" aria-label="Add a job" maxlength="60" placeholder="Add a job" /><button type="button" id="jobBtn">Add</button></div></section>
-
     <section class="card"><h2 id="q2">What towns do you serve?</h2><p class="hint">Cities, a county, or "30 miles around Boise".</p>
       <input id="area" aria-labelledby="q2" maxlength="200" placeholder="Boise, Meridian, Nampa" /></section>
-
-    <section class="card"><h2 id="q3">When can your AI ring your cell?</h2><p class="hint">Emergencies get connected to you live. For other calls, it rings you after and reads you the details. You get an email for every call too.</p>
-      <div class="opts" id="ring" role="group" aria-labelledby="q3"></div></section>
-
     <section class="card"><h2 id="q4">Do you charge to come out?</h2><p class="hint">For an estimate or service call. Your AI won't give any other prices.</p>
       <div class="opts" id="est" role="group" aria-labelledby="q4"></div>
       <div class="field" id="feeBox" style="margin-top:12px" hidden><label for="fee">How much? ($)</label><input id="fee" inputmode="decimal" maxlength="8" placeholder="89" /></div></section>
-
-    <section class="card"><h2 id="q5">What counts as an emergency?</h2><p class="hint">Only these get connected to your cell.</p>
+    <section class="card"><h2 id="q1">What jobs do you do?</h2><p class="hint" id="jobHint"></p>
+      <div class="chips" id="jobs" role="group" aria-labelledby="q1"></div>
+      <div class="add"><input id="jobAdd" aria-label="Add a job" maxlength="60" placeholder="Add a job" /><button type="button" id="jobBtn">Add</button></div></section>
+    <details class="card" id="more"><summary><h2>Already set for you</h2><p class="hint" id="setNow"></p><span class="link">Change these</span></summary>
+    <div class="sub-q"><h2 id="q3">When can your AI ring your cell?</h2><p class="hint">Emergencies get connected to you live. For other calls, it rings you after and reads you the details. You get an email for every call too.</p>
+      <div class="opts" id="ring" role="group" aria-labelledby="q3"></div></div>
+    <div class="sub-q"><h2 id="q5">What counts as an emergency?</h2><p class="hint">Only these get connected to your cell.</p>
       <div class="chips" id="emg" role="group" aria-labelledby="q5"></div>
-      <div class="add"><input id="emgAdd" aria-label="Add an emergency" maxlength="70" placeholder="Add one" /><button type="button" id="emgBtn">Add</button></div></section>
-
-    <section class="card"><h2 id="q6">Any jobs you don't do?</h2><p class="hint">Optional. Your AI will tell callers no, nicely.</p>
-      <input id="nope" aria-labelledby="q6" maxlength="200" placeholder="Septic tanks, new construction" /></section>
+      <div class="add"><input id="emgAdd" aria-label="Add an emergency" maxlength="70" placeholder="Add one" /><button type="button" id="emgBtn">Add</button></div></div>
+    <div class="sub-q"><h2 id="q6">Any jobs you don't do?</h2><p class="hint">Optional. Your AI will tell callers no, nicely.</p>
+      <input id="nope" aria-labelledby="q6" maxlength="200" placeholder="Septic tanks, new construction" /></div>
+    </details>
 
     <input name="_gotcha" id="gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px" />
     <p class="err" id="err" role="alert" hidden></p>
-    <button class="btn" id="go" type="submit">Start my free 7 days</button>
-    <p class="fine">$0 today. $79 a month after 7 days. Cancel anytime before then and pay nothing.</p>
+    <button class="btn" id="go" type="submit">Start my free week</button>
+    <p class="fine">$0 today. $79 a month after 7 days, with 200 minutes of calls included. Cancel before then and pay nothing.</p>
     <p class="fine">Next is a secure card page. By continuing you agree to our <a href="/terms" target="_blank">Terms</a> and <a href="/privacy" target="_blank">Privacy Policy</a>, and to the monthly charge after your free week.</p>
   </form>
+  <section class="whatnext"><h2>What happens next</h2>
+    <ol class="next3"><li>Add your card. You pay $0 today.</li><li>Your AI gets its own phone number.</li><li>We show you how to send your missed calls to it.</li></ol>
+  </section>
 </main>
 <script>
 // Jobs are all on to start. For emergencies, the ones after "|" start off.
@@ -71,11 +83,13 @@ const T = {
 const RING = [['any', 'Any time, day or night', ''], ['day', '7am to 9pm', 'You get an email the rest of the time'], ['work', '8am to 5pm', 'You get an email the rest of the time'], ['never', "Don't ring me", 'Just email me every call']];
 const EST = [['free', 'No, estimates are free', ''], ['fee', 'Yes, a set fee', ''], ['skip', "Don't say", 'I\'ll go over it with them']];
 const $ = (id) => document.getElementById(id);
-const q = new URLSearchParams(location.search), l = q.get('l') || '', s = q.get('s') || '', K = 'ail_turn_on';
+let l = '', s = '', hint = ''; // hint = the email on their form, hidden except the first letter
+const q = new URLSearchParams(location.search), K = 'ail_turn_on';
 const digits = (p) => String(p).replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
 const fmt = (p) => { const d = digits(p); return d.length === 10 ? `(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}` : String(p || ''); };
 const load = (k) => { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } };
 // jobs / emg: [{t: text, on: bool}]
+l = q.get('l') || ''; s = q.get('s') || '';
 const st = { trade: '', jobs: [], emg: [], ring: 'any', est: '' };
 
 function button(cls, text, small, on, tap) {
@@ -84,8 +98,8 @@ function button(cls, text, small, on, tap) {
   if (small) { const x = document.createElement('small'); x.textContent = small; b.append(x); }
   b.addEventListener('click', tap); return b;
 }
-function chips(id, arr) { $(id).replaceChildren(...arr.map((o) => { const b = button('chip', o.t, '', o.on, () => { o.on = !o.on; b.setAttribute('aria-pressed', o.on); save(); }); return b; })); }
-function one(id, rows, key) { $(id).replaceChildren(...rows.map(([v, t, sm]) => button('opt', t, sm, st[key] === v, () => { st[key] = v; one(id, rows, key); $('feeBox').hidden = st.est !== 'fee'; save(); if (v === 'fee') $('fee').focus(); }))); }
+function chips(id, arr) { $(id).replaceChildren(...arr.map((o) => { const b = button('chip', o.t, '', o.on, () => { o.on = !o.on; b.setAttribute('aria-pressed', o.on); setNow(); save(); }); return b; })); }
+function one(id, rows, key) { $(id).replaceChildren(...rows.map(([v, t, sm]) => button('opt', t, sm, st[key] === v, () => { st[key] = v; one(id, rows, key); setNow(); $('feeBox').hidden = st.est !== 'fee'; save(); if (v === 'fee') $('fee').focus(); }))); }
 function setTrade(k) {
   st.trade = k;
   const split = (x, on) => x.split(',').filter(Boolean).map((t) => ({ t, on }));
@@ -96,11 +110,19 @@ function draw() {
   $('trade').replaceChildren(...Object.keys(T).map((k) => button('chip', T[k].name, '', st.trade === k, () => { if (st.trade !== k) setTrade(k); draw(); save(); })));
   chips('jobs', st.jobs); chips('emg', st.emg); one('ring', RING, 'ring'); one('est', EST, 'est');
   $('feeBox').hidden = st.est !== 'fee';
+  $('jobHint').textContent = T[st.trade]?.jobs ? "We picked the usual ones. Tap off any you don't do." : 'Type each job and tap Add.';
+  setNow();
+}
+// What the folded questions are set to, in plain words.
+function setNow() {
+  const n = st.emg.filter((o) => o.on).map((o) => o.t.toLowerCase());
+  const ring = { any: 'Rings your cell any time, day or night, with the job details.', day: 'Rings your cell 7am to 9pm.', work: 'Rings your cell 8am to 5pm.', never: 'Never rings your cell.' }[st.ring];
+  $('setNow').textContent = `${ring} Emails you every call.${st.ring !== 'never' && n.length ? ` Connects emergencies to you live: ${n.join(', ')}.` : ''}`;
 }
 function who() {
-  const biz = $('biz').value.trim(), ok = biz && digits($('ph').value).length === 10 && $('em').checkValidity() && $('em').value && st.trade;
+  const biz = $('biz').value.trim(), ok = biz && digits($('ph').value).length === 10 && $('em').checkValidity() && ($('em').value || hint) && st.trade;
   $('whoShort').hidden = !ok; $('whoFull').hidden = $('tradeBox').hidden = !!ok;
-  $('wBiz').textContent = biz; $('wInfo').textContent = ok ? `${T[st.trade].name} · ${fmt($('ph').value)} · ${$('em').value}` : '';
+  $('wBiz').textContent = biz; $('wInfo').textContent = ok ? `${T[st.trade].name} · ${fmt($('ph').value)} · ${$('em').value || hint}` : '';
   $('title').textContent = biz ? `Turn on your AI for ${biz}` : 'Turn on your AI';
 }
 function save() { try { localStorage.setItem(K, JSON.stringify({ l, st, biz: $('biz').value, ph: $('ph').value, em: $('em').value, area: $('area').value, fee: $('fee').value, nope: $('nope').value })); } catch (e) {} }
@@ -114,19 +136,24 @@ const addJob = adder('jobAdd', 'jobBtn', 'jobs'), addEmg = adder('emgAdd', 'emgB
 
 (async () => {
   const d = load(K), old = load('aileadintel_onboarding_v11');
+  let typed = !l; // what they typed on /start beats the form
   let j = null;
+  // No link, but they typed their cell on /start: their form may have come in by now.
+  if (!l && digits(old.transfer_primary || '').length === 10) try { const r = await fetch('/api/new-lead?action=find', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: old.transfer_primary }) }); const x = r.ok ? await r.json() : {}; if (x.found) { l = x.l; s = x.s; typed = true; } } catch (e) {}
   if (l && s) try { const r = await fetch(`/api/new-lead?action=start&l=${encodeURIComponent(l)}&s=${encodeURIComponent(s)}`); if (r.ok) j = await r.json(); } catch (e) {}
   const mine = d.st && (d.l || '') === l; // a draft from a different person's link is not this person's
   if (mine) { Object.assign(st, d.st); for (const k of ['biz', 'ph', 'em', 'area', 'fee', 'nope']) $(k).value = d[k] || ''; }
   if (!T[st.trade]) st.trade = '';
   const from = (id, ...v) => { if (!$(id).value) $(id).value = v.find(Boolean) || ''; };
-  from('biz', j?.business, !l && old.business_name); from('ph', fmt(j?.phone || ''), !l && old.transfer_primary); from('em', j?.email, !l && old.notify_email);
+  from('biz', typed && old.business_name, j?.business); from('ph', typed && old.transfer_primary, fmt(j?.phone || '')); from('em', j?.email, typed && old.notify_email);
+  hint = j?.email_hint || '';
+  if (hint) $('em').placeholder = `Using ${hint}`;
   if (!st.trade && T[j?.trade]) setTrade(j.trade);
   draw(); who();
   if (q.get('canceled')) { $('canceled').hidden = false; }
 })();
 $('whoEdit').addEventListener('click', () => { $('whoShort').hidden = true; $('whoFull').hidden = $('tradeBox').hidden = false; $('biz').focus(); });
-$('f').addEventListener('input', () => { save(); if ($('go').type === 'button') { $('go').type = 'submit'; $('go').onclick = null; $('go').textContent = 'Start my free 7 days'; $('err').hidden = true; } });
+$('f').addEventListener('input', () => { save(); if ($('go').type === 'button') { $('go').type = 'submit'; $('go').onclick = null; $('go').textContent = 'Start my free week'; $('err').hidden = true; } });
 $('ph').addEventListener('blur', () => { $('ph').value = fmt($('ph').value); });
 
 function bad(msg, id) { $('err').textContent = msg; $('err').hidden = false; const el = $(id); if (el) { if (['biz', 'ph', 'em', 'trade'].includes(id)) { $('whoShort').hidden = true; $('whoFull').hidden = $('tradeBox').hidden = false; } el.closest('.card').scrollIntoView({ block: 'center' }); if (el.focus && el.tagName === 'INPUT') el.focus({ preventScroll: true }); } }
@@ -136,7 +163,7 @@ $('f').addEventListener('submit', async (e) => {
   const biz = $('biz').value.trim(), ph = digits($('ph').value), em = $('em').value.trim(), fee = $('fee').value.replace(/[^\d.]/g, '');
   if (!biz) return bad('Type your business name.', 'biz');
   if (ph.length !== 10) return bad('Type your 10-digit cell number.', 'ph');
-  if (!em || !$('em').checkValidity()) return bad('Type your email. Your calls get sent there.', 'em');
+  if ((!em && !hint) || !$('em').checkValidity()) return bad('Type your email. Your calls get sent there.', 'em');
   if (!st.trade) return bad('Tap your trade.', 'trade');
   if (!on(st.jobs).length) return bad('Pick or add at least one job you do.', 'jobAdd');
   if (!$('area').value.trim()) return bad('Type the towns you serve.', 'area');
@@ -156,9 +183,9 @@ $('f').addEventListener('submit', async (e) => {
     }
     location.href = j.checkout_url; return;
   } catch (x) { bad(x.message && !/fetch|network/i.test(x.message) ? x.message : "That didn't go through. Check your signal and tap the button again."); }
-  $('go').disabled = false; $('go').textContent = 'Start my free 7 days';
+  $('go').disabled = false; $('go').textContent = 'Start my free week';
 });
-addEventListener('pageshow', (e) => { if (e.persisted) { $('go').disabled = false; $('go').type = 'submit'; $('go').onclick = null; $('err').hidden = true; $('go').textContent = 'Start my free 7 days'; } });
+addEventListener('pageshow', (e) => { if (e.persisted) { $('go').disabled = false; $('go').type = 'submit'; $('go').onclick = null; $('err').hidden = true; $('go').textContent = 'Start my free week'; } });
 </script>
 </body>
 </html>

@@ -4,14 +4,15 @@
 //                      Auth = Google-signed identity token of the sheet owner, so
 //                      there is no shared secret to store or leak.
 // GET  ?action=start   /start page: the lead's own details (signed link)
+// POST ?action=find    /start page: they typed their cell, so find the form they just sent
 // POST ?action=name    /start page: save their business name so the demo line answers as them
 // GET  ?action=owner   /lead page: Andrew's one-tap text / call (signed link)
 
 import { rateLimit, getClientIp } from '../lib/rate-limit.js';
 import { parseNotifyTo } from '../lib/notify-to.js';
-import { sb } from '../lib/calendar-booking.js';
+import { sb, signSlug } from '../lib/calendar-booking.js';
 import { tradeKey } from '../lib/quick-setup.js';
-import { processLead, getLead, okStart, okOwner, ownerText, startUrl, firstName, toE164 } from '../lib/fb-lead.js';
+import { processLead, getLead, okStart, okPhone, findByPhone, maskEmail, okOwner, ownerText, startUrl, firstName, toE164 } from '../lib/fb-lead.js';
 
 // Only tokens minted by our own Apps Script project count. Empty = intake closed.
 const INTAKE_AUD = process.env.LEAD_INTAKE_AUD || '';
@@ -32,7 +33,7 @@ async function verifiedSheetOwner(req) {
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   const action = String(req.query.action || '');
-  const limit = rateLimit(`new-lead:${action}:${getClientIp(req)}`, action === 'intake' ? 60 : 30, 600);
+  const limit = rateLimit(`new-lead:${action}:${getClientIp(req)}`, action === 'intake' || action === 'find' ? 60 : 30, 600);
   if (!limit.ok) return res.status(429).json({ error: 'Too many requests' });
   try {
     if (action === 'intake' && req.method === 'POST') {
@@ -42,12 +43,24 @@ export default async function handler(req, res) {
       const out = await processLead(b, { test: b.test === true });
       return res.status(out.ok ? 200 : out.retry ? 503 : 422).json(out);
     }
+    if (action === 'find' && req.method === 'POST') {
+      const phone = toE164(req.body?.phone);
+      if (!phone) return res.status(400).json({ error: 'phone required' });
+      // The page asks again every few seconds for ONE number while the form comes in.
+      // Trying lots of different numbers is someone fishing.
+      const ip = getClientIp(req);
+      if (rateLimit(`find-one:${ip}:${phone}`, 1e6, 3600).count === 1 && !rateLimit(`find-new:${ip}`, 5, 3600).ok) return res.status(429).json({ error: 'Too many requests' });
+      const lead = await findByPhone(phone);
+      if (!lead) return res.status(200).json({ found: false });
+      return res.status(200).json({ found: true, l: lead.id, s: signSlug(lead.id, 'leadphone'), name: firstName(lead.contact_name), business: lead.business_name || '' });
+    }
     const id = String(req.query.l || ''), s = String(req.query.s || '');
     if (action === 'start' && req.method === 'GET') {
-      if (!okStart(id, s)) return res.status(403).json({ error: 'bad link' });
+      const full = okStart(id, s);
+      if (!full && !okPhone(id, s)) return res.status(403).json({ error: 'bad link' });
       const lead = await getLead(id);
       if (!lead) return res.status(404).json({ error: 'not found' });
-      return res.status(200).json({ name: firstName(lead.contact_name), business: lead.business_name || '', phone: lead.phone || '', email: lead.email || '', trade: tradeKey(lead.industry) });
+      return res.status(200).json({ full, name: firstName(lead.contact_name), business: lead.business_name || '', phone: lead.phone || '', email: full ? lead.email || '' : '', email_hint: full ? '' : maskEmail(lead.email), trade: tradeKey(lead.industry) });
     }
     if (action === 'name' && req.method === 'POST') {
       if (!okStart(id, s)) return res.status(403).json({ error: 'bad link' });
