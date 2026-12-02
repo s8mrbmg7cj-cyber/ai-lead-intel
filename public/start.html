@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Hear Your AI Answer | AI Lead Intel</title>
+<meta name="robots" content="noindex" />
+<meta name="referrer" content="no-referrer" />
+<link rel="icon" href="/favicon.ico" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&display=swap" rel="stylesheet" />
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#14141c;--surface:#1e1e28;--input:#191921;--line:rgba(255,255,255,.13);--text:#fafafa;--dim:#b4b4bd;--faint:#8f8f9a;--brand:#ff6a00;--brand2:#ff9a00;--green:#34d399}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Geist',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.5;-webkit-font-smoothing:antialiased}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 90% 45% at 50% -10%,rgba(255,106,0,.17),transparent 60%);pointer-events:none}
+.wrap{position:relative;max-width:480px;margin:0 auto;padding:28px 20px calc(48px + env(safe-area-inset-bottom))}
+.brand{display:flex;align-items:center;gap:9px;justify-content:center;margin-bottom:34px;font-weight:700}
+.brand img{height:30px}
+h1{font-size:clamp(30px,8.5vw,40px);line-height:1.1;letter-spacing:-.03em;margin-bottom:12px;text-wrap:balance}
+.sub{font-size:17px;color:var(--dim);margin-bottom:24px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px 18px;margin-bottom:14px}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:7px}
+.field{margin-bottom:15px}
+input{width:100%;background:var(--input);border:1px solid var(--line);border-radius:12px;padding:16px;color:var(--text);font:inherit;font-size:17px}
+input::placeholder{color:var(--faint)}
+input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(255,106,0,.2)}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:18px;font:inherit;font-size:18px;font-weight:700;text-align:center;text-decoration:none;cursor:pointer;background:linear-gradient(180deg,var(--brand2),var(--brand));color:#180a00;box-shadow:0 12px 30px -12px rgba(255,106,0,.5)}
+.btn:disabled{opacity:.6}
+.btn.alt{background:transparent;color:var(--text);border:1px solid var(--line);box-shadow:none}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.fine{font-size:14px;color:var(--faint);margin-top:12px;text-align:center}
+.err{color:#f87171;font-size:14.5px;margin-bottom:12px}
+[hidden]{display:none!important}
+.say{font-size:16px;color:var(--dim);border-left:3px solid var(--brand);padding:2px 0 2px 14px;margin:20px 0 0}
+.say b{color:var(--text)}
+.next{margin-top:26px;padding-top:24px;border-top:1px solid var(--line)}
+.next h2{font-size:21px;letter-spacing:-.02em;margin-bottom:6px}
+.next p{color:var(--dim);font-size:16px;margin-bottom:16px}
+.back{background:none;border:0;color:var(--faint);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer;display:block;margin:16px auto 0;padding:10px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="brand"><img src="/logo.png" alt="" /><span>AI Lead Intel</span></div>
+
+  <section id="ask">
+    <h1 id="askTitle">Hear your AI answer your phone</h1>
+    <p class="sub">Type your business name, then call it. Takes 20 seconds. No card.</p>
+    <form id="f" class="card" novalidate>
+      <div class="field"><label for="biz">Business name</label><input id="biz" type="text" autocomplete="organization" placeholder="Miller Plumbing" maxlength="80" required /></div>
+      <div class="field" id="nameField"><label for="nm">Your first name</label><input id="nm" type="text" autocomplete="given-name" maxlength="40" /></div>
+      <div class="field"><label for="ph">The cell you'll call from</label><input id="ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="(555) 123-4567" required /></div>
+      <p class="err" id="err" role="alert" hidden></p>
+      <button class="btn" id="go" type="submit">Make my AI</button>
+    </form>
+  </section>
+
+  <section id="ready" hidden>
+    <h1>Your AI is ready. Call it now.</h1>
+    <p class="sub">It will answer as <b id="bizOut"></b>. Act like a customer.</p>
+    <a class="btn" href="tel:+19067622478" id="callBtn">Call my AI</a>
+    <p class="fine">(906) 762-2478. Call from <span id="phOut"></span> so it knows it's you.</p>
+    <p class="say">Try saying: <b>"Hi, I need someone to come out today."</b></p>
+    <div class="next">
+      <h2>Like it? Turn it on.</h2>
+      <p>Free for 7 days, then $79/mo. Cancel anytime. Takes about 10 minutes.</p>
+      <a class="btn alt" href="/onboarding" id="turnOn">Start my free 7 days</a>
+    </div>
+    <button class="back" id="edit" type="button">Change my business name or number</button>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const q = new URLSearchParams(location.search), l = q.get('l'), s = q.get('s');
+const link = l && s ? `l=${encodeURIComponent(l)}&s=${encodeURIComponent(s)}` : '';
+let known = { name: '', email: '' }, linked = false;
+const fmt = (p) => { const d = String(p).replace(/\D/g, '').slice(-10); return d.length === 10 ? `(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}` : p; };
+const digits = (p) => { const d = String(p).replace(/\D/g, ''); return d.length === 11 && d[0] === '1' ? d.slice(1) : d; };
+const fail = (m) => { $('err').textContent = m; $('err').hidden = false; };
+
+function show(biz, phone) {
+  $('bizOut').textContent = biz; $('phOut').textContent = fmt(phone);
+  $('ask').hidden = true; $('ready').hidden = false; scrollTo(0, 0);
+  // Carry what they already typed into signup so they never type it twice.
+  try {
+    const K = 'aileadintel_onboarding_v11', old = JSON.parse(localStorage.getItem(K) || '{}');
+    localStorage.setItem(K, JSON.stringify({ ...old, business_name: biz, business_phone: old.business_phone || fmt(phone), transfer_primary: old.transfer_primary || fmt(phone), notify_email: old.notify_email || known.email || '' }));
+  } catch (e) {}
+}
+
+if (link) fetch(`/api/new-lead?action=start&${link}`).then((r) => r.ok ? r.json() : null).then((j) => {
+  if (!j) return;
+  linked = true; known = j;
+  if (j.name) { $('askTitle').textContent = `${j.name}, hear your AI answer your phone`; $('nameField').hidden = true; $('nm').value = j.name; }
+  if (j.phone && !$('ph').value) $('ph').value = fmt(j.phone);
+  if (j.business && !$('biz').value) $('biz').value = j.business;
+}).catch(() => {});
+
+$('f').addEventListener('submit', async (e) => {
+  e.preventDefault(); $('err').hidden = true;
+  const biz = $('biz').value.trim(), ph = digits($('ph').value), nm = $('nm').value.trim();
+  if (!biz) { $('biz').focus(); return fail('Type your business name.'); }
+  if (!linked && !nm) { $('nm').focus(); return fail('Type your first name.'); }
+  if (ph.length !== 10) { $('ph').focus(); return fail('Type your 10-digit cell number.'); }
+  $('go').disabled = true; $('go').textContent = 'Making it…';
+  try {
+    const r = linked
+      ? await fetch(`/api/new-lead?action=name&${link}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ business: biz, phone: ph }) })
+      : await fetch('/api/lead-submit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: nm, phone: ph, business_type: 'FREE DEMO REQUEST — ' + biz }) });
+    if (!r.ok) throw new Error();
+    show(biz, ph);
+  } catch (_) { fail("That didn't save. Check your signal and tap the button again."); }
+  $('go').disabled = false; $('go').textContent = 'Make my AI';
+});
+$('edit').addEventListener('click', () => { $('ready').hidden = true; $('ask').hidden = false; $('biz').focus(); });
+</script>
+</body>
+</html>

@@ -11,6 +11,8 @@
     { "source": "/payment-success", "destination": "/payment-success.html" },
     { "source": "/create-password", "destination": "/create-password.html" },
     { "source": "/setup", "destination": "/setup.html" },
+    { "source": "/start", "destination": "/start.html" },
+    { "source": "/lead", "destination": "/lead.html" },
     { "source": "/onboarding", "destination": "/onboarding.html" },
     { "source": "/onboarding/", "destination": "/onboarding.html" },
     { "source": "/phone-setup", "destination": "/phone-setup.html" },

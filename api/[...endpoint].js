@@ -40,6 +40,7 @@ import health from '../api-handlers/health.js';
 import leadSubmit from '../api-handlers/lead-submit.js';
 import markLive from '../api-handlers/mark-live.js';
 import matchIntake from '../api-handlers/match-intake.js';
+import newLead from '../api-handlers/new-lead.js';
 import onboardingSubmit from '../api-handlers/onboarding-submit.js';
 import provision from '../api-handlers/provision.js';
 import reportError from '../api-handlers/report-error.js';
@@ -73,6 +74,7 @@ const routes = {
   'lead-submit': leadSubmit,
   'mark-live': markLive,
   'match-intake': matchIntake,
+  'new-lead': newLead,
   'onboarding-submit': onboardingSubmit,
   'provision': provision,
   'report-error': reportError,
