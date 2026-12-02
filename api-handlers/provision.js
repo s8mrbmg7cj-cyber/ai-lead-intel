@@ -365,7 +365,7 @@ export function buildAssistantPayload(client) {
     responseDelaySeconds: 0,
     llmRequestDelaySeconds: 0,
     // Be polite if a call runs long, and end cleanly.
-    endCallMessage: 'Thanks for calling. Have a great day!',
+    endCallMessage: 'Bye now!',
     endCallFunctionEnabled: true,
   };
 

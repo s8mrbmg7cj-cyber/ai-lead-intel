@@ -105,6 +105,10 @@ export default async function handler(req, res) {
   }
   if (b.action === 'airesult') {
     const x = await V(`/call/${encodeURIComponent(b.id)}`); const a = x.artifact || {};
+    if (b.wav) {
+      const u = a.recordingUrl; let r = await fetch(u); if (!r.ok) r = await fetch(u, { headers: { Authorization: `Bearer ${process.env.VAPI_PRIVATE_KEY}` } });
+      const buf = Buffer.from(await r.arrayBuffer()); return res.status(200).json({ s: r.status, type: r.headers.get('content-type'), err: r.ok ? '' : buf.toString().slice(0, 300), len: buf.length, b64: r.ok ? buf.subarray(b.from || 0, (b.from || 0) + 3000000).toString('base64') : '' });
+    }
     return res.status(200).json({ status: x.status, ended: x.endedReason, transcript: a.transcript, rec: a.recordingUrl, stereo: a.stereoRecordingUrl });
   }
   if (b.action === 'riley') {

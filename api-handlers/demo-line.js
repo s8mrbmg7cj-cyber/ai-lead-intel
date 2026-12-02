@@ -55,7 +55,7 @@ function personalAssistant(lead) {
     `Ask what they need, get their name, callback number, address or area, and how urgent it is — one short question at a time.`,
     `If they ask what you are or how this works: you're the AI receptionist AI Lead Intel built for ${biz}. You answer every call 24/7, capture the job details, and call the owner's phone with the lead instantly (plus an email), and can book jobs on their Google Calendar. It's $79 a month with a 7-day free trial, and they can turn it on at aileadintel.com.`,
     `Never invent specific prices, hours, or guarantees for ${biz}; say the owner will confirm those when they call back.`,
-    `When you have their name, number, area and the problem, tell them you're passing this to the team right now and someone will call them back shortly, thank them, and use the endCall tool to hang up.`,
+    `When you have their name, number, area and the problem, tell them you're passing this to the team right now and someone will call them back shortly, then wrap up the call.`,
   ].join('\n') + SOUND_PROMPT;
   const sys = { role: 'system', content: prompt };
   return {
@@ -69,7 +69,7 @@ function personalAssistant(lead) {
     artifactPlan: { recordingEnabled: false, videoRecordingEnabled: false },
     maxDurationSeconds: 300,
     endCallFunctionEnabled: true,
-    endCallMessage: `Thanks for calling ${biz}. Someone will call you back shortly. Bye!`,
+    endCallMessage: 'Bye now!',
     serverMessages: [],
   };
 }
