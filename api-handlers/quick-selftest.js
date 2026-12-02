@@ -4,7 +4,7 @@ import crypto from 'crypto';
 import { sb } from '../lib/calendar-booking.js';
 import { readQuick, quickConfig } from '../lib/quick-setup.js';
 import { lookupCarrier, aiAnswered } from './phone-test.js';
-import { toE164 } from '../lib/fb-lead.js';
+import { toE164, processLead, startUrl } from '../lib/fb-lead.js';
 import { buildAssistantPayload } from './provision.js';
 
 const HASH = 'e4add4e181fbc3c0bbbbf5fac54305dd4fb094008e03faedddaf1766d39f6fe7';
@@ -50,6 +50,15 @@ export default async function handler(req, res) {
     const t = async (v) => { const r = await sb(`calls?lead_score=eq.${v}&select=id&limit=1`); return [r.status, (await r.text()).slice(0, 160)]; };
     const n = await sb('calls?select=created_at,lead_score,duration_seconds&order=created_at.desc&limit=5');
     return res.status(200).json({ hot: await t('HOT'), one: await t('1'), last: await n.json() });
+  }
+  if (b.action === 'lead') { // a new-form lead with Andrew's own details, through the real lead path
+    const me = (await (await sb('clients?client_slug=eq.aileadintel&select=forwarding_number&limit=1')).json())[0];
+    const out = await processLead({ lead_id: 'zzquick' + b.n, name: 'Andrew Young', phone: me.forwarding_number, email: b.email, business_name: 'Young Test Plumbing', trade: 'Plumbing' }, { test: true });
+    return res.status(200).json({ ...out, start: out.id ? startUrl(out.id) : '' });
+  }
+  if (b.action === 'mail') {
+    const r = await fetch('https://api.resend.com/emails?limit=12', { headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}` } });
+    const j = await r.json(); return res.status(200).json({ status: r.status, err: j.message, list: (j.data || []).filter((m) => /ailtest/.test(String(m.to))).map((m) => [m.created_at, m.subject, m.last_event]) });
   }
   if (b.action === 'vapi') {
     const c = await row();
