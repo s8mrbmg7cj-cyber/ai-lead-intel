@@ -1,6 +1,7 @@
 import { VOICES, TALK, CALL_MODEL, SOUND_PROMPT } from '../lib/voice.js';
 import { rateLimit, getClientIp } from '../lib/rate-limit.js';
 import { sendLeadCallAlert, sendSpokenCall } from '../lib/lead-call-alert.js';
+import { sendOwnerText, textStatus, leadText } from '../lib/lead-text-alert.js';
 import { requireAdmin } from '../lib/auth.js';
 // api-handlers/demo-line.js — the INSTANT personal demo on the (906) line.
 //
@@ -111,6 +112,18 @@ async function admin(req, res) {
     const message = `New AI Lead Intel lead from Facebook. You have ${n} new lead${n > 1 ? 's' : ''}. Open Meta Business Suite, Leads Center, and call them now while they're hot.`;
     const r = await sendSpokenCall({ to: c.forwarding_number || c.alert_sms_number, from: DEMO_NUMBER, message });
     return res.status(200).json({ ...r, to_last4: String(c.forwarding_number || c.alert_sms_number || '').replace(/\D/g, '').slice(-4) });
+  }
+  // Test text to Andrew's own saved cell (asked for 2026-12-02). Admin cookie only.
+  if (action === 'textstatus') { if (!requireAdmin(req, res)) return; return res.status(200).json(await textStatus(String(req.query.sid || ''))); }
+  if (action === 'texttest') {
+    if (!requireAdmin(req, res)) return;
+    const rl3 = rateLimit('texttest', 4, 3600);
+    if (rl3 && rl3.ok === false) return res.status(429).json({ error: 'slow down' });
+    const cr = await fetch(`${SUPABASE_URL}/rest/v1/clients?client_slug=eq.aileadintel&select=forwarding_number,alert_sms_number,twilio_number&limit=1`, { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } });
+    const c = ((await cr.json().catch(() => [])) || [])[0] || {};
+    const to = c.forwarding_number || c.alert_sms_number;
+    const r = await sendOwnerText({ client: { ...c, alert_sms_number: to }, body: leadText({ businessName: 'Summit Roofing (test)', leadName: 'Sarah', callbackNumber: '8015550142', need: 'roof leaking after the storm, wants someone out this week' }) });
+    return res.status(200).json({ ...r, to_last4: String(to || '').replace(/\D/g, '').slice(-4) });
   }
   if (!['status', 'selftest-result', 'callinfo', 'twiliorec'].includes(action)) {
     const rl = rateLimit('demo-line-admin:' + getClientIp(req), 6, 3600);

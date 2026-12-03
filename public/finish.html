@@ -15,6 +15,7 @@
 summary{list-style:none;cursor:pointer}summary::-webkit-details-marker{display:none}
 summary .hint{margin-bottom:2px}details[open] summary .link,details[open] #setNow{display:none}
 .sub-q{margin-top:26px}
+.tick{display:flex;gap:12px;align-items:flex-start;font-weight:400;font-size:14px;line-height:1.45;color:var(--dim);cursor:pointer;margin:0}.tick input{flex:none;width:24px;height:24px;margin:0;padding:0;accent-color:var(--brand)}.tick strong{color:var(--text);font-size:16px}.tick a{color:inherit}
 </style>
 </head>
 <body>
@@ -36,6 +37,9 @@ summary .hint{margin-bottom:2px}details[open] summary .link,details[open] #setNo
     <section class="card" id="jobsCard"><h2 id="q1">What jobs do you do?</h2><p class="hint" id="jobHint"></p>
       <div class="chips" id="jobs" role="group" aria-labelledby="q1"></div>
       <div class="add"><input id="jobAdd" aria-label="Add a job" maxlength="60" placeholder="Add a job" /><button type="button" id="jobBtn">Add</button></div></section>
+    <section class="card"><h2>Want a text for every lead?</h2><p class="hint">Their name, number and what they need. You get an email either way.</p>
+      <div class="field"><label for="cell">Your cell</label><input id="cell" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" /></div>
+      <label class="tick" for="sms"><input id="sms" type="checkbox" /><span><strong>Text me new-lead alerts (optional).</strong> By checking this box, I agree to receive text messages from AI Lead Intel at the mobile number above with new-lead alerts and call summaries for my business. Message frequency varies (about one per call). Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. Consent is not a condition of purchase. See our <a href="/privacy.html" target="_blank">Privacy Policy</a> and <a href="/terms.html" target="_blank">Terms</a>.</span></label></section>
     <details class="card" id="more"><summary><h2>Already set for you</h2><p class="hint" id="setNow"></p><span class="link">Change these</span></summary>
     <div class="sub-q"><h2 id="q3">When can your AI ring your cell?</h2><p class="hint">Emergencies get connected to you live. For other calls, it rings you after and reads you the details. You get an email for every call too.</p>
       <div class="opts" id="ring" role="group" aria-labelledby="q3"></div></div>
@@ -64,6 +68,8 @@ const $ = (id) => document.getElementById(id);
 const want = (new URLSearchParams(location.search).get('slug') || '').toLowerCase().replace(/[^a-z0-9-]/g, '');
 const sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
 let token = '', slug = want, noName = false;
+const digits = (v) => String(v || '').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
+const fmt = (v) => { const d = digits(v); return d.length === 10 ? `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` : String(v || ''); };
 const K = () => 'ail_finish_' + slug;
 // jobs / emg: [{t: text, on: bool}]
 const st = { trade: '', jobs: [], emg: [], ring: 'any', est: '' };
@@ -103,7 +109,7 @@ const next = () => { location.href = '/phone-setup' + (slug ? '?slug=' + encodeU
   const { data: { session } } = await sb.auth.getSession();
   if (!session) { location.replace('/sign-in?redirect=' + encodeURIComponent('/finish' + (want ? '?slug=' + want : ''))); return; }
   token = session.access_token;
-  let find = sb.from('clients').select('client_slug,business_name,business_type,service_area').eq('owner_user_id', session.user.id).order('created_at', { ascending: false }).limit(1);
+  let find = sb.from('clients').select('client_slug,business_name,business_type,service_area,forwarding_number,alert_sms_number').eq('owner_user_id', session.user.id).order('created_at', { ascending: false }).limit(1);
   if (want) find = find.eq('client_slug', want);
   const { data } = await find, c = data && data[0];
   if (!c) return next();
@@ -122,6 +128,8 @@ const next = () => { location.href = '/phone-setup' + (slug ? '?slug=' + encodeU
   if (d.st && (noName || d.st.trade === st.trade)) Object.assign(st, d.st);
   for (const k of ['area', 'fee', 'nope']) $(k).value = d[k] || '';
   if (!$('area').value) $('area').value = c.service_area || '';
+  // Never ticked for them. It only starts ticked if they already said yes before.
+  $('cell').value = fmt(c.alert_sms_number || c.forwarding_number); $('sms').checked = !!c.alert_sms_number;
   draw(); $('loading').hidden = true; $('page').hidden = false;
 })().catch(() => next());
 $('f').addEventListener('input', save);
@@ -137,11 +145,13 @@ $('f').addEventListener('submit', async (e) => {
   if (!st.est) return bad('Tap if you charge to come out.', 'est');
   if (st.est === 'fee' && !(Number(fee) > 0)) return bad('Type how much you charge to come out.', 'fee');
   if (!on(st.jobs).length) return bad('Pick or add at least one job you do.', 'jobAdd');
+  if ($('sms').checked && digits($('cell').value).length !== 10) return bad('Type your 10-digit cell number, or untick the text box.', 'cell');
   save(); $('go').disabled = true; $('go').textContent = 'Saving…';
   try {
     const r = await fetch('/api/save-setup', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ client_slug: slug, quick: {
       ...(noName ? { business_name: $('biz').value.trim(), industry: st.trade } : {}),
-      jobs: on(st.jobs), service_area: $('area').value.trim(), ring: st.ring, tz: Intl.DateTimeFormat().resolvedOptions().timeZone, estimate: st.est, estimate_fee: fee, emergencies: on(st.emg), not_done: $('nope').value.trim() } }) });
+      jobs: on(st.jobs), service_area: $('area').value.trim(), ring: st.ring, tz: Intl.DateTimeFormat().resolvedOptions().timeZone, estimate: st.est, estimate_fee: fee, emergencies: on(st.emg), not_done: $('nope').value.trim(),
+      sms_opt_in: $('sms').checked, sms_cell: digits($('cell').value) } }) });
     if (!r.ok) throw new Error();
     return next();
   } catch (x) { bad("That didn't save. Check your signal and tap the button again."); }

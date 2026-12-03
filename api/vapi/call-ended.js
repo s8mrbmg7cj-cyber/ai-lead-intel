@@ -4,6 +4,7 @@ export const config = {
 import crypto from "crypto";
 import { chargeOverage, overageRateCents, BLOCK_MINUTES } from "../../lib/stripe-overage.js";
 import { sendLeadCallAlert } from "../../lib/lead-call-alert.js";
+import { sendOwnerText, leadText } from "../../lib/lead-text-alert.js";
 
 // ─────────────────────────────────────────────
 // VERIFY THE REQUEST IS REALLY FROM VAPI
@@ -170,13 +171,21 @@ export default async function handler(req, res) {
     // reads like it's from their receptionist. Email above is the full backup.
     // Best-effort: never blocks or fails the webhook.
 
-    await sendLeadTextAlert({ client, callData, leadAnalysis, structured });
+    // Only owners who ticked the box have alert_sms_number. Hang-ups get no text.
+    if (client.alert_sms_number && (callData.duration_seconds || 0) >= 15) {
+      await sendOwnerText({ client, body: leadText({
+        businessName: client.business_name,
+        leadName: (structured.caller_name || callData.caller_name || "").trim(),
+        callbackNumber: (structured.callback_number || "").trim() || callData.caller_number,
+        need: (structured.service_requested || "").trim() || (callData.summary || "").trim().split(/(?<=[.!?])\s/)[0],
+        urgent: leadAnalysis.score === "HOT" || /emergency/i.test(structured.urgency || ""),
+      }) });
+    }
 
     // ─────────────────────────────────────────────
     // PHONE-CALL LEAD ALERT (owner's cell) — 2026-11-30
     // ─────────────────────────────────────────────
-    // Texts are carrier-blocked until A2P approval; a voice call needs no
-    // registration. Skip hang-ups/robocalls (<15s) and calls the AI already
+    // Goes to every owner, with or without texts. Skip hang-ups/robocalls (<15s) and calls the AI already
     // transferred live to the owner.
     try {
       const ended = String(callData.ended_reason || "").toLowerCase();
@@ -702,85 +711,6 @@ async function sendPushNotification({ client, callData, leadAnalysis = {}, struc
     }
   } catch (err) {
     console.error("PUSH FAILED:", err);
-  }
-}
-
-// ─────────────────────────────────────────────
-// SMS LEAD ALERT (Twilio)
-// ─────────────────────────────────────────────
-// Sends a short branded text to the owner's cell (alert_sms_number, set at
-// onboarding from their transfer/cell number). Sent FROM the client's own AI
-// number so it looks like it's from their receptionist. If the number or
-// Twilio creds are missing, it quietly no-ops — the email is the full backup.
-
-function toE164(raw) {
-  const d = String(raw || "").replace(/\D/g, "");
-  if (!d) return "";
-  if (d.length === 10) return `+1${d}`;
-  if (d.length === 11 && d[0] === "1") return `+${d}`;
-  if (String(raw).trim().startsWith("+")) return `+${d}`;
-  return "";
-}
-
-async function sendLeadTextAlert({ client, callData, leadAnalysis = {}, structured = {} }) {
-  const to = toE164(client.alert_sms_number || "");
-  if (!to) {
-    console.log("NO SMS ALERT NUMBER for client:", client.business_name);
-    return;
-  }
-
-  const sid = process.env.TWILIO_ACCOUNT_SID;
-  const token = process.env.TWILIO_AUTH_TOKEN;
-  const from = toE164(client.twilio_number || process.env.TWILIO_PHONE_NUMBER || "");
-  if (!sid || !token || !from) {
-    console.log("SMS alert skipped — Twilio creds or from-number missing");
-    return;
-  }
-
-  const isHot = leadAnalysis.score === "HOT";
-  const bestNumber =
-    (structured.callback_number || "").trim() ||
-    callData.caller_number ||
-    "Unknown number";
-  const leadName =
-    (structured.caller_name || callData.caller_name || "").trim() ||
-    prettyPhone(bestNumber);
-  const service =
-    (structured.service_requested || "").trim() ||
-    prettyIndustry(client.industry);
-  const biz = client.business_name || "your business";
-
-  const summaryText = (callData.summary || "").trim();
-  const shortSummary =
-    summaryText.length > 220 ? summaryText.slice(0, 217) + "…" : summaryText;
-
-  const lines = [
-    `${isHot ? "🔥 " : ""}New ${service} lead — ${biz}`,
-    `${leadName}`,
-    `${prettyPhone(bestNumber)}`,
-  ];
-  if (shortSummary) lines.push(`\n${shortSummary}`);
-  const body = lines.join("\n");
-
-  try {
-    const resp = await fetch(
-      `https://api.twilio.com/2010-04-01/Accounts/${sid}/Messages.json`,
-      {
-        method: "POST",
-        headers: {
-          Authorization: "Basic " + Buffer.from(`${sid}:${token}`).toString("base64"),
-          "Content-Type": "application/x-www-form-urlencoded",
-        },
-        body: new URLSearchParams({ To: to, From: from, Body: body }),
-      }
-    );
-    if (!resp.ok) {
-      console.error("SMS ALERT FAILED:", resp.status, await resp.text());
-    } else {
-      console.log("SMS ALERT SENT to owner");
-    }
-  } catch (err) {
-    console.error("SMS ALERT ERROR:", err.message);
   }
 }
 

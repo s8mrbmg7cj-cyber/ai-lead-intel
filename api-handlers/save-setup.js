@@ -17,6 +17,7 @@ const SUPABASE_URL = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABAS
 const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_GI1rZV3MZvCdL5Lvz9NNfA_bTjQQSbY';
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 
+import { sendOwnerText, welcomeText, toE164 } from '../lib/lead-text-alert.js';
 import { readQuick, quickConfig, tradeKey, hasName, TRADES } from '../lib/quick-setup.js';
 
 const ALLOWED_FIELDS = [
@@ -77,10 +78,11 @@ export default async function handler(req, res) {
     }
 
     const update = { setup_complete: true };
+    let newlyTexting = false;
     // /finish: the questions asked after the card. Built into the same AI setup as sign-up.
     if (body.quick && typeof body.quick === 'object') {
       const k = SUPABASE_SERVICE_ROLE_KEY || SUPABASE_ANON_KEY;
-      const cr = await fetch(`${SUPABASE_URL}/rest/v1/clients?client_slug=eq.${encodeURIComponent(clientSlug)}&owner_user_id=eq.${encodeURIComponent(userId)}&select=business_name,business_type&limit=1`, {
+      const cr = await fetch(`${SUPABASE_URL}/rest/v1/clients?client_slug=eq.${encodeURIComponent(clientSlug)}&owner_user_id=eq.${encodeURIComponent(userId)}&select=business_name,business_type,alert_sms_number&limit=1`, {
         headers: { apikey: k, Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY || token}` } });
       const row = cr.ok ? (await cr.json().catch(() => []))[0] : null;
       if (!row) { res.status(cr.ok ? 403 : 500).json({ error: 'Account not found' }); return; }
@@ -88,6 +90,15 @@ export default async function handler(req, res) {
       const q = readQuick({ ...body.quick, business_name: hasName(row.business_name) ? row.business_name : body.quick.business_name, industry: TRADES[body.quick.industry] ? body.quick.industry : tradeKey(row.business_type) || 'other' });
       if (!hasName(q.business)) { res.status(400).json({ error: 'Type your business name.' }); return; }
       Object.assign(update, quickConfig(q), { business_name: q.business });
+      // The text box. Ticked saves their cell, unticked turns texts off, and a page that
+      // never showed the box changes nothing.
+      if (body.quick.sms_opt_in === true) {
+        const cell = toE164(body.quick.sms_cell);
+        if (!cell) { res.status(400).json({ error: 'Type the cell number to text.' }); return; }
+        update.alert_sms_number = cell;
+        newlyTexting = cell !== toE164(row.alert_sms_number);
+        console.log('[save-setup] owner ticked the text box on /finish', clientSlug);
+      } else if (body.quick.sms_opt_in === false) update.alert_sms_number = null;
     }
     for (const key of ALLOWED_FIELDS) {
       if (key in body) update[key] = body[key] ?? null;
@@ -142,6 +153,8 @@ export default async function handler(req, res) {
       console.error('save-setup: provision call threw', e);
       provision = { error: String(e && e.message || e) };
     }
+
+    if (newlyTexting) await sendOwnerText({ client: rows[0], body: welcomeText(rows[0].business_name) });
 
     res.status(200).json({ ok: true, client_slug: clientSlug, provision });
   } catch (err) {
