@@ -171,9 +171,12 @@ export default async function handler(req, res) {
     // reads like it's from their receptionist. Email above is the full backup.
     // Best-effort: never blocks or fails the webhook.
 
-    // Only owners who ticked the box have alert_sms_number. Hang-ups get no text.
-    if (client.alert_sms_number && (callData.duration_seconds || 0) >= 15) {
+    // Only owners who ticked the box have alert_sms_number. Someone who hangs up on the
+    // greeting is still a missed call worth a text (2026-12-02); under 5 seconds is noise.
+    if (client.alert_sms_number && (callData.duration_seconds || 0) >= 5) {
+      const said = (structured.service_requested || "").trim() || (structured.caller_name || "").trim();
       await sendOwnerText({ client, body: leadText({
+        hungUp: !said && callData.duration_seconds < 15,
         businessName: client.business_name,
         leadName: (structured.caller_name || callData.caller_name || "").trim(),
         callbackNumber: (structured.callback_number || "").trim() || callData.caller_number,
