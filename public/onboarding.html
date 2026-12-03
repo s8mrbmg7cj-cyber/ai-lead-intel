@@ -173,6 +173,11 @@
     .legal-note a { color: var(--text-dim); transition: color 0.15s; font-weight: 500; }
     .legal-note a:hover { color: var(--brand); }
     .legal-note .sep { margin: 0 6px; color: var(--text-muted); }
+.promise{display:flex;gap:12px;align-items:flex-start;text-align:left;margin:16px 0 4px;padding:14px;border-radius:14px;background:rgba(52,211,153,.09);border:1px solid rgba(52,211,153,.38)}
+.promise svg{flex:none;width:26px;height:26px;fill:none;stroke:#34d399;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.promise p{margin:0;font-size:15px;line-height:1.45;color:var(--text-dim)}
+.promise b{display:block;font-size:16px;color:var(--text)}
+.promise a{color:inherit;text-decoration:underline}
     .activation-card { background: radial-gradient(circle at 0% 0%, var(--brand-tint) 0%, transparent 60%), var(--surface-input); border: 1px solid var(--brand-line); border-radius: 16px; padding: 28px; position: relative; overflow: hidden; margin-bottom: 24px; }
     .activation-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--brand), transparent); }
     .activation-icon { width: 56px; height: 56px; margin: 0 auto 18px; border-radius: 16px; background: linear-gradient(135deg, var(--brand), var(--brand-2)); box-shadow: 0 16px 36px var(--brand-glow), 0 0 0 6px var(--brand-tint); display: flex; align-items: center; justify-content: center; color: #fff; animation: float 3s ease-in-out infinite; }
@@ -287,7 +292,8 @@
       <div class="trial-strip-item"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Cancel anytime</div>
       <div class="trial-strip-item"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Live in ~10 minutes</div>
     </div>
-    <div class="progress" id="progress">
+    <div class="promise"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 4.5 5.5v6c0 4.7 3.2 8.6 7.5 10 4.3-1.4 7.5-5.3 7.5-10v-6z"/><path d="m8.6 12 2.4 2.4 4.5-4.7"/></svg><p><b>30-day money-back guarantee</b>If it doesn't help you catch a job in your first 30 days, just ask and we'll give you your $79 back. <a href="/terms#guarantee" target="_blank">Details</a></p></div>
+    <div class="progress" id="progress" style="margin-top:22px">
       <div class="progress-step active" data-step="1"><div class="progress-num"><span>1</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div class="progress-label">Business</div></div>
       <div class="progress-line" data-line="1"></div>
       <div class="progress-step" data-step="2"><div class="progress-num"><span>2</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div class="progress-label">AI Setup</div></div>
@@ -415,6 +421,7 @@
               <div><strong>Days 1–7:</strong> Free — every lead rings your phone · <strong>Day 8:</strong> Billing starts · Cancel anytime before</div>
             </div>
           </div>
+          <div style="max-width:460px;margin:0 auto"><div class="promise"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 4.5 5.5v6c0 4.7 3.2 8.6 7.5 10 4.3-1.4 7.5-5.3 7.5-10v-6z"/><path d="m8.6 12 2.4 2.4 4.5-4.7"/></svg><p><b>30-day money-back guarantee</b>If it doesn't help you catch a job in your first 30 days, just ask and we'll give you your $79 back. <a href="/terms#guarantee" target="_blank">Details</a></p></div></div>
         </div>
         <div class="review-list" id="review-content"></div>
       </section>

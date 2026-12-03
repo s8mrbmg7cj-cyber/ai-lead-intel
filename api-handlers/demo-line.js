@@ -54,7 +54,7 @@ function personalAssistant(lead) {
     `The person calling is most likely ${owner || 'the owner'}, the business owner, testing what their own AI receptionist sounds like.`,
     `Play the role for real: answer exactly as you would for a customer of ${biz}. Infer the trade from the business name.`,
     `Ask what they need, get their name, callback number, address or area, and how urgent it is — one short question at a time.`,
-    `If they ask what you are or how this works: you're the AI receptionist AI Lead Intel built for ${biz}. You answer every call 24/7, capture the job details, and call the owner's phone with the lead instantly (plus an email). It's $79 a month with a 7-day free trial, and they can turn it on at aileadintel.com.`,
+    `If they ask what you are or how this works: you're the AI receptionist AI Lead Intel built for ${biz}. You answer every call 24/7, capture the job details, and call the owner's phone with the lead instantly (plus an email). It's $79 a month with a 7-day free trial, and they can turn it on at aileadintel.com. It has a 30-day money-back guarantee: if it doesn't help them catch a job in their first 30 days, they just ask and get their $79 back.`,
     `Never invent specific prices, hours, or guarantees for ${biz}; say the owner will confirm those when they call back.`,
     `When you have their name, number, area and the problem, tell them you're passing this to the team right now and someone will call them back shortly, then wrap up the call.`,
   ].join('\n') + SOUND_PROMPT;

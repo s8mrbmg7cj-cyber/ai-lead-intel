@@ -44,3 +44,9 @@ input:focus,textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0
 .why li::before{content:'';position:absolute;left:3px;top:5px;width:14px;height:8px;border-left:3px solid var(--green);border-bottom:3px solid var(--green);transform:rotate(-45deg)}
 .deal{font-size:16px;font-weight:600;color:var(--green);margin-bottom:20px}
 .btn.white{background:#fff;color:#14141c;box-shadow:none}
+/* Money-back promise. Same words as lib/guarantee.js and /terms#guarantee. */
+.promise{display:flex;gap:12px;align-items:flex-start;text-align:left;margin:16px 0 4px;padding:14px;border-radius:14px;background:rgba(52,211,153,.09);border:1px solid rgba(52,211,153,.38)}
+.promise svg{flex:none;width:26px;height:26px;fill:none;stroke:#34d399;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.promise p{margin:0;font-size:15px;line-height:1.45;color:var(--dim)}
+.promise b{display:block;font-size:16px;color:var(--text)}
+.promise a{color:inherit;text-decoration:underline}

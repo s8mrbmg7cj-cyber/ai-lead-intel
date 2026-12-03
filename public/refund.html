@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Get Your Money Back | AI Lead Intel</title>
+<meta name="robots" content="noindex" />
+<link rel="icon" href="/favicon.ico" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/quick.css" />
+</head>
+<body>
+<main class="wrap">
+  <div class="brand"><img src="/logo.png" alt="" /><span>AI Lead Intel</span></div>
+  <section id="ask">
+    <h1>Get your $79 back</h1>
+    <p class="sub">Didn't catch a job in your first 30 days? Tell us here and we'll refund you.</p>
+    <form id="f" class="card" novalidate>
+      <div class="field"><label for="em">The email you signed up with</label><input id="em" type="email" inputmode="email" autocomplete="email" maxlength="160" placeholder="you@email.com" /></div>
+      <div class="field"><label for="note">What went wrong? (optional)</label><textarea id="note" maxlength="1000"></textarea></div>
+      <input id="gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px" />
+      <p class="err" id="err" role="alert" hidden></p>
+      <button class="btn" id="go" type="submit">Ask for my refund</button>
+      <p class="fine">For your first payment, within 30 days of paying it. We cancel your plan when we refund you. <a href="/terms#guarantee">Full details</a></p>
+    </form>
+    <p class="fine">Still in your free week? You haven't paid anything. <a href="/account">Cancel here</a></p>
+  </section>
+  <section id="done" hidden>
+    <h1>We got it</h1>
+    <p class="sub">We'll check your account and email you about your refund.</p>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+$('f').addEventListener('submit', async (e) => {
+  e.preventDefault(); $('err').hidden = true; $('go').disabled = true; $('go').textContent = 'Sending…';
+  let msg = "That didn't send. Check your signal and try again.";
+  try {
+    const r = await fetch('/api/refund', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: $('em').value, note: $('note').value, _gotcha: $('gotcha').value }) });
+    const j = await r.json();
+    if (r.ok && j.ok) { $('ask').hidden = true; $('done').hidden = false; return; }
+    msg = j.error || msg;
+  } catch (_) {}
+  $('err').textContent = msg; $('err').hidden = false; $('go').disabled = false; $('go').textContent = 'Ask for my refund';
+});
+</script>
+</body>
+</html>

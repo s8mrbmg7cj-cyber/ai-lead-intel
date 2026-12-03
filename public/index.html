@@ -480,6 +480,11 @@ img { max-width: 100%; display: block; }
 .price-feature svg { color: var(--brand); flex-shrink: 0; margin-top: 3px; }
 .price-feature strong { color: var(--text); font-weight: 600; }
 .price-cta { width: 100%; }
+.promise{display:flex;gap:12px;align-items:flex-start;text-align:left;margin:16px 0 4px;padding:14px;border-radius:14px;background:rgba(52,211,153,.09);border:1px solid rgba(52,211,153,.38)}
+.promise svg{flex:none;width:26px;height:26px;fill:none;stroke:#34d399;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.promise p{margin:0;font-size:15px;line-height:1.45;color:var(--text-dim)}
+.promise b{display:block;font-size:16px;color:var(--text)}
+.promise a{color:inherit;text-decoration:underline}
 .price-note { margin-top: 12px; text-align: center; font-size: 11.5px; color: var(--text-faint); font-family: 'Geist Mono', monospace; letter-spacing: 0.04em; }
 @media (max-width: 720px) { .pricing-grid { grid-template-columns: 1fr; } .price-card { padding: 26px 22px; } }
 .signup-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
@@ -655,6 +660,7 @@ img { max-width: 100%; display: block; }
     </button>
     <a href="tel:9067622478" class="btn btn-secondary btn-large">📞 Hear it live: (906) 762-2478</a>
   </div>
+  <div class="promise" style="max-width:560px;margin:0 auto 24px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 4.5 5.5v6c0 4.7 3.2 8.6 7.5 10 4.3-1.4 7.5-5.3 7.5-10v-6z"/><path d="m8.6 12 2.4 2.4 4.5-4.7"/></svg><p><b>30-day money-back guarantee</b>If it doesn't help you catch a job in your first 30 days, just ask and we'll give you your $79 back. <a href="/terms#guarantee">Details</a></p></div>
   <div class="trust-row">
     <div class="trust-item"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>7-day free trial</div>
     <div class="trust-item"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>No setup fees</div>
@@ -1001,6 +1007,7 @@ img { max-width: 100%; display: block; }
         </ul>
         <a href="/onboarding.html?plan=pro" class="btn btn-primary price-cta">Start 7-Day Free Trial</a>
         <div class="price-note">No charge today · Cancel anytime</div>
+        <div class="promise"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 4.5 5.5v6c0 4.7 3.2 8.6 7.5 10 4.3-1.4 7.5-5.3 7.5-10v-6z"/><path d="m8.6 12 2.4 2.4 4.5-4.7"/></svg><p><b>30-day money-back guarantee</b>If it doesn't help you catch a job in your first 30 days, just ask and we'll give you your $79 back. <a href="/terms#guarantee" target="_blank">Details</a></p></div>
       </div>
     </div>
   </div>
@@ -1037,6 +1044,7 @@ img { max-width: 100%; display: block; }
       <div class="faq-item"><button class="faq-q" type="button"><span>What do I get for $79 a month?</span><span class="faq-toggle"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span></button><div class="faq-a"><div class="faq-a-inner">Everything: 24/7 AI answering, lead capture, a phone call + email for every lead, text alerts if you want them, a live dashboard with every call and transcript, hot-lead flags, and 200 talk minutes (about 100 calls) a month. Extra minutes are $0.30 each and your line is never cut off. One plan, no tiers, no setup fee.</div></div></div>
       <div class="faq-item"><button class="faq-q" type="button"><span>Do I need technical knowledge?</span><span class="faq-toggle"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span></button><div class="faq-a"><div class="faq-a-inner">No. We handle all the technical setup. Your only job is to fill out a quick onboarding form and tap a few buttons on your phone to forward calls.</div></div></div>
       <div class="faq-item"><button class="faq-q" type="button"><span>When do I get charged?</span><span class="faq-toggle"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span></button><div class="faq-a"><div class="faq-a-inner">Your first 7 days are free. You authorize the subscription at signup through Stripe, but you are not charged during the trial. Billing begins automatically on day 8 unless you cancel beforehand. We build, test, and launch your AI receptionist during the trial so you can see it working before your first payment.</div></div></div>
+      <div class="faq-item"><button class="faq-q" type="button"><span>What if it doesn't work for me?</span><span class="faq-toggle"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span></button><div class="faq-a"><div class="faq-a-inner">You get your money back. If it doesn't help you catch a job in your first 30 days, just ask and we'll give you your $79 back. That covers your first monthly payment, and you don't have to prove anything. <a href="/terms#guarantee" style="color:var(--brand-3)">Read the details</a>.</div></div></div>
       <div class="faq-item"><button class="faq-q" type="button"><span>How do I cancel during the trial?</span><span class="faq-toggle"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span></button><div class="faq-a"><div class="faq-a-inner">You can cancel anytime, yourself, from the Settings page when signed in at aileadintel.com — no calls or emails required. Or email hello@aileadintel.com and we'll cancel for you. If you cancel during the trial, you pay nothing. No questions asked.</div></div></div>
       <div class="faq-item"><button class="faq-q" type="button"><span>Will my AI be ready before billing starts?</span><span class="faq-toggle"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span></button><div class="faq-a"><div class="faq-a-inner">Yes — it's usually live within minutes of signing up, so you get the full 7 days to test it before your first payment. In the rare case something needs fixing, we extend your trial — you never pay for a product that isn't running.</div></div></div>
     </div>
@@ -1048,7 +1056,7 @@ img { max-width: 100%; display: block; }
       <div class="final-cta-content">
         <div class="final-cta-eyebrow"><span class="live-dot"></span>Stop the leak</div>
         <h2>Every missed call is a <span class="accent">potential lost customer.</span></h2>
-        <p class="final-cta-sub">Most local businesses lose tens of thousands of dollars a year to missed calls. Start your 7-day free trial today — your AI is live in about 10 minutes, and you pay nothing for 7 days.</p>
+        <p class="final-cta-sub">Most local businesses lose tens of thousands of dollars a year to missed calls. Start your 7-day free trial today — your AI is live in about 10 minutes, and you pay nothing for 7 days. Then you're covered by our 30-day money-back guarantee.</p>
         <button class="btn btn-primary btn-large" data-open-plan-modal>
           Start Free Trial — 7 days free
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>

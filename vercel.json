@@ -13,6 +13,7 @@
     { "source": "/setup", "destination": "/setup.html" },
     { "source": "/free", "destination": "/free.html" },
     { "source": "/start", "destination": "/start.html" },
+    { "source": "/refund", "destination": "/refund.html" },
     { "source": "/turn-on", "destination": "/turn-on.html" },
     { "source": "/finish", "destination": "/finish.html" },
     { "source": "/lead", "destination": "/lead.html" },
