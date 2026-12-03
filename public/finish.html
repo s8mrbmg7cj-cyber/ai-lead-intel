@@ -56,6 +56,7 @@ summary .hint{margin-bottom:2px}details[open] summary .link,details[open] #setNo
   </form>
   </div>
 </main>
+<script src="/js/phone-format.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="/supabase-config.js"></script>
 <script type="module">
@@ -69,7 +70,7 @@ const want = (new URLSearchParams(location.search).get('slug') || '').toLowerCas
 const sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
 let token = '', slug = want, noName = false;
 const digits = (v) => String(v || '').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
-const fmt = (v) => { const d = digits(v); return d.length === 10 ? `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` : String(v || ''); };
+const fmt = (v) => { const d = digits(v); return d.length === 10 ? `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}` : String(v || ''); };
 const K = () => 'ail_finish_' + slug;
 // jobs / emg: [{t: text, on: bool}]
 const st = { trade: '', jobs: [], emg: [], ring: 'any', est: '' };

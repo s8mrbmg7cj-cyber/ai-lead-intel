@@ -43,7 +43,7 @@ h1{font-size:clamp(34px,10vw,44px)}h1 span{color:var(--green);display:block}
     <label id="q1">How many calls do you miss a week?</label><div class="four" id="calls" role="group" aria-labelledby="q1"></div>
     <label id="q2">What's a usual job worth?</label><div class="four" id="job" role="group" aria-labelledby="q2"></div>
     <p class="cost" id="cost" role="status" hidden></p>
-    <div class="field"><label for="ph">Your cell</label><input id="ph" name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="(555) 123-4567" /></div>
+    <div class="field"><label for="ph">Your cell</label><input id="ph" name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="555-123-4567" /></div>
     <div class="field"><label for="em">Your email</label><input id="em" name="email" type="email" inputmode="email" autocomplete="email" maxlength="160" placeholder="you@email.com" /></div>
     <input name="_gotcha" id="gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px" />
     <p class="err" id="err" role="alert" hidden></p>
@@ -68,6 +68,7 @@ h1{font-size:clamp(34px,10vw,44px)}h1 span{color:var(--green);display:block}
   </section>
   <p class="fine" style="margin-top:28px" id="trk">We use Meta tracking to measure and improve our ads. <a href="/privacy#ads" target="_blank">How it works and how to opt out</a></p>
 </main>
+<script src="/js/phone-format.js"></script>
 <script type="module">
 import { startFreeWeek } from '/js/free-week.js';
 import { track } from '/js/meta.js';
@@ -80,7 +81,7 @@ if (l && s) fetch(`/api/new-lead?action=start&l=${encodeURIComponent(l)}&s=${enc
 // The ad says which trade it is for: /free?t=roofing
 const trade = { roofing: 'roofing', plumbing: 'plumbing', hvac: 'hvac', electrician: 'electrician', cleaning: 'cleaning' }[q.get('t')] || '';
 const digits = (p) => String(p).replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
-const fmt = (p) => { const d = digits(p); return d.length === 10 ? `(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}` : p; };
+const fmt = (p) => { const d = digits(p); return d.length === 10 ? `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}` : p; };
 const who = { roofing: 'roofers', plumbing: 'plumbers' }[trade];
 if (who) $('playT').textContent = `Hear it answer a ${trade} call`;
 if (trade === 'plumbing') $('playS').textContent = 'Sample call, 20 seconds';

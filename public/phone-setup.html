@@ -63,13 +63,14 @@ details p,details .code{margin-top:10px}details p{font-size:15.5px;color:var(--d
     <p class="fine">Stuck? Email <a href="mailto:hello@aileadintel.com">hello@aileadintel.com</a> and we'll walk you through it.</p>
   </div>
 </main>
+<script src="/js/phone-format.js"></script>
 <script>
 (() => {
 const $ = (id) => document.getElementById(id);
 const sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ten = (p) => String(p || '').replace(/\D/g, '').slice(-10);
-const fmt = (p) => { const d = ten(p); return d.length === 10 ? `(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}` : String(p || ''); };
+const fmt = (p) => { const d = ten(p); return d.length === 10 ? `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}` : String(p || ''); };
 const ANDROID = /Android/i.test(navigator.userAgent), IPHONE = /iPhone/i.test(navigator.userAgent);
 let C = null, token = '', AI = '', kind = '', pick = '', guess = { type: '', carrier: '' };
 

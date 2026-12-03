@@ -27,7 +27,7 @@
     <p class="sub" id="askSub">Type your cell number. We'll fill in the rest from your form.</p>
     <form id="f" class="card" novalidate>
       <div class="field" id="bizField" hidden><label for="biz">Business name</label><input id="biz" type="text" autocomplete="organization" placeholder="Miller Plumbing" maxlength="80" /></div>
-      <div class="field"><label for="ph">Your cell number</label><input id="ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="(555) 123-4567" /></div>
+      <div class="field"><label for="ph">Your cell number</label><input id="ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="555-123-4567" /></div>
       <p class="err" id="err" role="alert" hidden></p>
       <button class="btn" id="go" type="submit">Show me my AI</button>
       <p class="fine">Free to hear. $0 today if you turn it on.</p>
@@ -61,6 +61,7 @@
     <li><b>Answers day and night</b>While you're on a job, at dinner or asleep.</li>
   </ul>
 </main>
+<script src="/js/phone-format.js"></script>
 <script type="module">
 import { startFreeWeek } from '/js/free-week.js';
 const $ = (id) => document.getElementById(id);
@@ -69,7 +70,7 @@ let l = q.get('l') || '', s = q.get('s') || ''; // their Facebook form, once we 
 let linked = false, typing = false, looking = 0, typed = false;
 const link = () => l && s ? `l=${encodeURIComponent(l)}&s=${encodeURIComponent(s)}` : '';
 const digits = (p) => { const d = String(p).replace(/\D/g, ''); return d.length === 11 && d[0] === '1' ? d.slice(1) : d; };
-const fmt = (p) => { const d = digits(p); return d.length === 10 ? `(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}` : p; };
+const fmt = (p) => { const d = digits(p); return d.length === 10 ? `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}` : p; };
 const fail = (m) => { $('err').textContent = m; $('err').hidden = false; };
 const post = (u, b) => fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) });
 function view(id) { for (const x of ['ask', 'ready']) $(x).hidden = x !== id; scrollTo(0, 0); }
