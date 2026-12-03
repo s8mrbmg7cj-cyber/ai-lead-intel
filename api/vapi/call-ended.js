@@ -121,7 +121,7 @@ export default async function handler(req, res) {
     // LEAD ANALYSIS
     // ─────────────────────────────────────────────
 
-    const leadAnalysis = analyzeLead(transcript);
+    const leadAnalysis = analyzeLead(transcript, (message.analysis && message.analysis.structuredData) || {});
 
     // calls.lead_score is an INTEGER column. Writing the word here made every
     // single save fail until 2026-12-02. The dashboard maps it back.
@@ -718,7 +718,9 @@ async function sendPushNotification({ client, callData, leadAnalysis = {}, struc
 // LEAD ANALYZER
 // ─────────────────────────────────────────────
 
-function analyzeLead(transcript) {
+// `said` is what Vapi pulled out of the call (see analysisPlan in provision.js). It decides
+// first: "my roof is leaking" has none of the words below and used to come out COLD.
+export function analyzeLead(transcript, said = {}) {
   const t = (transcript || "").toLowerCase();
 
   const hotSignals = ["ready to book", "want to rent", "reserve", "sign up", "i'll take it", "move in"];
@@ -748,6 +750,13 @@ function analyzeLead(transcript) {
       outcome = "Interested lead";
     }
   }
+
+  const has = (k) => !!String(said[k] || "").trim();
+  if (said.call_type !== "sales_or_spam") {
+    if (has("appointment")) { score = "HOT"; outcome = "Booked an appointment"; }
+    else if (/emergency/i.test(said.urgency || "")) { score = "HOT"; outcome = "Urgent lead"; }
+    else if (score === "COLD" && has("service_requested") && (has("caller_name") || has("callback_number"))) { score = "WARM"; outcome = "New lead"; }
+  } else { score = "COLD"; outcome = "Sales call or spam"; }
 
   if (!t || t.length < 40) {
     score = "NONE";

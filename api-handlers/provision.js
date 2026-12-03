@@ -353,7 +353,8 @@ export function buildAssistantPayload(client) {
             email: { type: 'string', description: 'Email address the caller provided, or empty string.' },
             service_requested: { type: 'string', description: 'The specific service or reason for the call in a few words, e.g. "Toilet installation".' },
             address: { type: 'string', description: 'The service address or location the caller gave, or empty string.' },
-            urgency: { type: 'string', description: 'How urgent the request is: one of emergency, soon, flexible, or unknown.' },
+            call_type: { type: 'string', description: 'One of: customer (wants work done, a quote, or help with a job), sales_or_spam (selling something to the business, a robocall, or a wrong number), or other.' },
+            urgency: { type: 'string', description: 'How urgent the request is: one of emergency (active leak, flooding, no heat or AC, safety risk, or they need someone today), soon, flexible, or unknown.' },
             appointment: { type: 'string', description: 'If an appointment was successfully booked on the call (book_appointment returned BOOKED), the day and time exactly as confirmed, e.g. "Tuesday, December 2 at 9 AM". Otherwise empty string.' },
             preferred_time: { type: 'string', description: 'When the caller said they would like someone to come out or call back (e.g. "Tuesday morning"), or empty string.' },
           },
@@ -425,6 +426,20 @@ async function resolveClientWebsite(client, token) {
   } catch {
     return '';
   }
+}
+
+// Vapi used to answer TEXTS to these numbers with an AI chat (found 2026-12-02). Texting
+// is approved for owner lead alerts only, so texts go to our own STOP/HELP handler.
+export async function textsToUs(number) {
+  try {
+    const base = `https://api.twilio.com/2010-04-01/Accounts/${TWILIO_ACCOUNT_SID}/IncomingPhoneNumbers`;
+    const headers = { Authorization: 'Basic ' + Buffer.from(`${TWILIO_ACCOUNT_SID}:${TWILIO_AUTH_TOKEN}`).toString('base64') };
+    const n = ((await (await fetch(`${base}.json?PhoneNumber=${enc(number)}`, { headers })).json()).incoming_phone_numbers || [])[0];
+    if (!n) return 'not in Twilio';
+    const r = await fetch(`${base}/${n.sid}.json`, { method: 'POST', headers, body: new URLSearchParams({ SmsUrl: 'https://aileadintel.com/api/twilio-webhook', SmsMethod: 'POST' }) });
+    if (!r.ok) console.error('[provision] text webhook', r.status);
+    return { was: n.sms_url, voice: n.voice_url, status: r.status };
+  } catch (e) { console.error('[provision] text webhook', e.message); return e.message; }
 }
 
 // Release a claimed number back to the pool (used if provisioning fails mid-way).
@@ -630,7 +645,7 @@ export default async function handler(req, res) {
     let vapiPhoneId = claimed.vapi_phone_number_id;
     if (vapiPhoneId) {
       try {
-        await vapi(`/phone-number/${vapiPhoneId}`, 'PATCH', { assistantId });
+        await vapi(`/phone-number/${vapiPhoneId}`, 'PATCH', { assistantId, smsEnabled: false });
       } catch (e) {
         // Stale ID — the Vapi import was deleted by a past cancel. Re-import fresh.
         console.warn('[provision] stale vapi phone id, re-importing:', e.message);
@@ -649,6 +664,7 @@ export default async function handler(req, res) {
           twilioAccountSid: TWILIO_ACCOUNT_SID,
           twilioAuthToken: TWILIO_AUTH_TOKEN,
           assistantId,
+          smsEnabled: false,
         });
       } catch (e) {
         // The number may already be imported in Vapi without us knowing its id
@@ -658,13 +674,15 @@ export default async function handler(req, res) {
         const found = Array.isArray(all) ? all.find(p => p && p.number === claimedNumber) : null;
         if (!found) throw e;
         imported = found;
-        await vapi(`/phone-number/${found.id}`, 'PATCH', { assistantId });
+        await vapi(`/phone-number/${found.id}`, 'PATCH', { assistantId, smsEnabled: false });
       }
       vapiPhoneId = imported.id;
       await fetch(`${SUPABASE_URL}/rest/v1/phone_pool?phone_number=eq.${enc(claimedNumber)}`, {
         method: 'PATCH', headers: sbHeaders(token), body: JSON.stringify({ vapi_phone_number_id: vapiPhoneId }),
       });
     }
+
+    await textsToUs(claimedNumber);
 
     // 4) Save to the client + mark ready (fires your webhook → email + dashboard live).
     const saveResp = await fetch(`${SUPABASE_URL}/rest/v1/clients?client_slug=eq.${enc(clientSlug)}${ownerFilter}`, {

@@ -3,6 +3,7 @@
 import crypto from 'crypto';
 import { requireAdmin } from '../lib/auth.js';
 import { sb } from '../lib/calendar-booking.js';
+import { textsToUs } from './provision.js';
 const SITE = 'https://aileadintel.com', MAIL = 'delivered+ailtest@resend.dev', DEMO = '+19067622478', CELL = '4065550146', BIZ = 'ZZ Selftest Roofing';
 const BASE = (process.env.SUPABASE_URL || '').replace(/\/$/, ''), KEY = process.env.SUPABASE_SERVICE_KEY || process.env.SUPABASE_SECRET_KEY;
 const J = async (r) => ({ status: r.status, body: await r.json().catch(() => null) });
@@ -39,6 +40,19 @@ export default async function handler(req, res) {
     const q = async (t, f, s) => (await sb(`${t}?${f}&select=${s}`)).json();
     return res.json({ clients: (await q('clients', 'order=created_at.desc&limit=30', 'created_at,client_slug,business_name,notify_email,status,payment_status,payment_external_id,paid_at')).map((x) => ({ ...x, notify_email: String(x.notify_email || '').replace(/^(..).*(\+[^@]*)?(@.*)$/, '$1…$2$3'), payment_external_id: String(x.payment_external_id || '').slice(0, 8) })),
       leads: (await q('leads', 'order=created_at.desc&limit=30', 'created_at,business_name,source,status,notes,email')).map((x) => ({ ...x, email: String(x.email || '').replace(/^(..).*(@.*)$/, '$1…$2') })) });
+  }
+  if (a === 'texts') { // every number we own stops chatting by text
+    const V = async (p, o = {}) => (await fetch('https://api.vapi.ai' + p, { ...o, headers: { Authorization: `Bearer ${process.env.VAPI_PRIVATE_KEY}`, 'Content-Type': 'application/json' } })).json();
+    const pool = (await (await sb('phone_pool?select=phone_number')).json()).map((x) => x.phone_number);
+    const vn = await V('/phone-number?limit=100'); out.vapi = [];
+    for (const n of vn.filter((x) => x.number === DEMO || pool.includes(x.number))) out.vapi.push([n.number, (await V(`/phone-number/${n.id}`, { method: 'PATCH', body: JSON.stringify({ smsEnabled: false }) })).smsEnabled]);
+    out.twilio = []; for (const n of [...pool, DEMO]) out.twilio.push([n, await textsToUs(n)]);
+    return res.json(out);
+  }
+  if (a === 'ping') { // a text to a number should now get no AI reply
+    const { TWILIO_ACCOUNT_SID: s, TWILIO_AUTH_TOKEN: k } = process.env, H = { Authorization: 'Basic ' + Buffer.from(`${s}:${k}`).toString('base64') }, U = `https://api.twilio.com/2010-04-01/Accounts/${s}/Messages.json`;
+    if (b.send) return res.json(await J(await fetch(U, { method: 'POST', headers: H, body: new URLSearchParams({ To: DEMO, From: b.send, Body: 'AI Lead Intel: test text, no reply needed. Reply STOP to opt out.' }) })).then((x) => [x.status, x.body.status, x.body.message]));
+    return res.json((await J(await fetch(U + '?PageSize=12', { headers: H }))).body.messages.map((m) => [m.date_created.slice(5, 25), m.from.slice(-4), m.to.slice(-4), m.direction, m.status, m.error_code, m.body.slice(0, 50)]));
   }
   if (a === 'cleanup') {
     for (const x of await (await sb(`clients?notify_email=in.(${encodeURIComponent(`"${MAIL}","zztest@aileadintel.com"`)})&select=id,onboarding_id,twilio_number,payment_external_id,client_slug`)).json()) {

@@ -139,7 +139,7 @@ async function admin(req, res) {
       return res.status(409).json({ error: 'Set DEMO_FALLBACK_ASSISTANT_ID first so other callers still reach Riley', current: view(n) });
     }
     const server = VAPI_SECRET ? { url: SELF_URL, secret: VAPI_SECRET } : { url: SELF_URL };
-    const r = await vapi(`/phone-number/${n.id}`, { method: 'PATCH', body: JSON.stringify({ assistantId: null, server }) });
+    const r = await vapi(`/phone-number/${n.id}`, { method: 'PATCH', body: JSON.stringify({ assistantId: null, server, smsEnabled: false }) });
     return res.status(r.ok ? 200 : 500).json(r.ok ? { applied: true, now: view(r.json) } : { error: r.text.slice(0, 400) });
   }
   if (action === 'validate') {

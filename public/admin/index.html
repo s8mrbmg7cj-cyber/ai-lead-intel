@@ -653,7 +653,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     </div>
     <div class="signups-text">
       <div class="signups-title" id="signups-title">New signups need attention</div>
-      <div class="signups-desc">Build the Vapi AI, assign a number, then flip status to ready to auto-send the setup link.</div>
+      <div class="signups-desc">They paid but their AI has no number yet. Open them and fix it now.</div>
     </div>
     <div class="signups-count" id="signups-count">0</div>
   </div>
@@ -789,10 +789,14 @@ function renderAll() {
   }
 }
 
+// Typed their details but never finished the card page. Nothing to build for these.
+const unpaid = (c) => !['paid', 'past_due', 'failed', 'cancelled'].includes(c.payment_status || '');
+const needsHelp = (c) => !unpaid(c) && c.payment_status !== 'cancelled' && (c.ai_setup_status || 'pending') === 'pending';
+
 function renderStats() {
-  const live = allClients.filter(c => c.ai_setup_status === 'live').length;
-  const pending = allClients.filter(c => (c.ai_setup_status || 'pending') === 'pending').length;
-  const ready = allClients.filter(c => c.ai_setup_status === 'ready').length;
+  const live = allClients.filter(c => c.status === 'active' && c.twilio_number).length;
+  const pending = allClients.filter(needsHelp).length;
+  const ready = allClients.filter(c => c.status === 'active' && c.ai_setup_status === 'ready').length;
   document.getElementById('stat-total').textContent = allClients.length;
   document.getElementById('stat-active').textContent = live;
   document.getElementById('stat-active-sub').textContent = live === 1 ? 'customer live' : 'customers live';
@@ -805,7 +809,7 @@ function renderStats() {
 }
 
 function renderBanner() {
-  const pending = allClients.filter(c => (c.ai_setup_status || 'pending') === 'pending');
+  const pending = allClients.filter(needsHelp);
   const banner = document.getElementById('signups-banner');
   if (pending.length === 0) { banner.style.display = 'none'; return; }
   banner.style.display = 'flex';
@@ -891,7 +895,7 @@ function renderClientList() {
           </div>
         </div>
         <span class="ai-pill ${aiPill.cls}"><span class="ai-pill-dot"></span>${aiPill.label}</span>
-        <span class="status-badge ${status}"><span class="status-dot"></span>${status}</span>
+        <span class="status-badge ${status}"><span class="status-dot"></span>${unpaid(c) ? 'no card yet' : c.payment_status === 'cancelled' ? 'cancelled' : status}</span>
         <span class="client-date">${timeAgo(c.created_at)}</span>
         <svg class="row-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
       </div>
