@@ -401,7 +401,6 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   gtag('config', 'AW-18217723734');
 </script>
   <script src="/supabase-config.js"></script>
-  <script src="/js/calendar-card.js"></script>
 </head>
 <body>
 <nav class="topnav">
@@ -511,11 +510,10 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     </div>
   </div>
   <div class="setup-card" id="setup-card" style="display:none;">
-    <div class="setup-head"><div class="setup-title">Get the most out of your AI</div><div class="setup-count" id="setup-count">0 of 3 done</div></div>
+    <div class="setup-head"><div class="setup-title">Get the most out of your AI</div><div class="setup-count" id="setup-count">0 of 2 done</div></div>
     <div class="setup-bar"><span id="setup-bar" style="width:0%"></span></div>
     <a class="setup-item" id="setup-test" href="#"><div class="setup-dot">1</div><div class="setup-text"><b>Call your AI to test it</b><small>Pretend to be a customer — your phone rings with the lead when you hang up.</small></div><div class="setup-go">Call now →</div></a>
     <a class="setup-item" id="setup-forward" href="/phone-setup"><div class="setup-dot">2</div><div class="setup-text"><b>Send your business calls to the AI</b><small>Dial one short code on your phone — takes 2 minutes.</small></div><div class="setup-go">Show me →</div></a>
-    <a class="setup-item" id="setup-cal" href="#cal-slot"><div class="setup-dot">3</div><div class="setup-text"><b>Let it book jobs on your calendar</b><small>Connect Google Calendar in one tap — optional.</small></div><div class="setup-go">Connect →</div></a>
   </div>
   <div class="ai-number-card" id="ai-number-card" style="display:none;">
     <div class="ai-number-left">
@@ -594,7 +592,6 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     <div class="chart" id="chart"></div>
     <div class="lead-quality" id="lead-quality"></div>
   </div>
-  <div id="cal-slot"></div>
   <div class="alerts-card" id="alerts-card" style="display:none;">
     <div class="alerts-head">
       <div class="alerts-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
@@ -1091,8 +1088,6 @@ async function init() {
   }
 
 
-  // Calendar booking card — shared widget (public/js/calendar-card.js).
-  if (window.AILCalendarCard) window.AILCalendarCard.mount(document.getElementById('cal-slot'), { token: session.access_token, slug: getSlugFromUrl() });
 
   const slug = getSlugFromUrl();
   let client = null;
@@ -1181,7 +1176,7 @@ async function init() {
   renderSetupChecklist(client, calls || []);
 }
 
-// "Get the most out of your AI" checklist — test call, forwarding, calendar.
+// "Get the most out of your AI" checklist — test call, forwarding.
 function renderSetupChecklist(client, calls) {
   const card = document.getElementById('setup-card');
   if (!card) return;
@@ -1189,7 +1184,6 @@ function renderSetupChecklist(client, calls) {
   const steps = [
     { el: 'setup-test', done: (calls || []).length > 0 },
     { el: 'setup-forward', done: !!client.phone_setup_method },
-    { el: 'setup-cal', done: client.booking_enabled === true },
   ];
   const t = document.getElementById('setup-test');
   if (t && num) t.href = 'tel:' + num;

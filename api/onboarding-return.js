@@ -15,7 +15,6 @@
 // on the slug (confident) and look the session up on Stripe to record the real
 // subscription id.
 import { parseNotifyTo } from "../lib/notify-to.js";
-import { connectUrl } from "../lib/calendar-booking.js";
 import { siteLeadPaid } from "../lib/fb-lead.js";
 export const config = { maxDuration: 30 };
 
@@ -309,7 +308,7 @@ async function autoProvisionStarter(client, supabaseUrl, sbAuthHeaders, baseUrl)
     console.log("[stripe-return] ✅ starter provisioned:", client.client_slug, number);
     await sendStarterLiveEmail(client, number);
     // Tell Andrew it worked, so he can test-call the new client right away.
-    await alertOwnerStarterProblem(`NEW CLIENT LIVE: ${client.business_name || client.client_slug} (${[client.forwarding_number, client.notify_email].filter(Boolean).join(', ')}) started their free week and their AI is on ${number}. Test-call it now. Calendar connect link for them: ${connectUrl(client.client_slug || '')}`, "New client live");
+    await alertOwnerStarterProblem(`NEW CLIENT LIVE: ${client.business_name || client.client_slug} (${[client.forwarding_number, client.notify_email].filter(Boolean).join(', ')}) started their free week and their AI is on ${number}. Test-call it now.`, "New client live");
   } else {
     await alertOwnerStarterProblem(
       `URGENT: Starter client ${client.business_name || client.client_slug} PAID but auto-provisioning FAILED` +
@@ -341,7 +340,7 @@ async function sendStarterLiveEmail(client, number) {
           `YOUR AI'S NUMBER: ${pretty}`,
           `Save it in your phone as "AI Receptionist" — when a lead comes in, that number calls you and reads you the lead.`,
           ``,
-          `3 QUICK STEPS`,
+          `2 QUICK STEPS`,
           ``,
           `STEP 1 — Test it (30 seconds)`,
           `Call ${pretty} and pretend to be a customer. After you hang up, the details land in this inbox. When a real customer calls, your phone also rings with the lead.`,
@@ -350,13 +349,6 @@ async function sendStarterLiveEmail(client, number) {
           `Open this on your phone and tap what kind of phone you have. It shows only your steps, then checks that it worked:`,
           `https://aileadintel.com/phone-setup?slug=${client.client_slug || ''}`,
           `(Or skip this and use ${pretty} as your business number on Google, your website and your cards.)`,
-          ``,
-          `STEP 3 — Let the AI book jobs on your calendar (optional, 1 minute)`,
-          `1. Open this link: ${connectUrl(client.client_slug || '')}`,
-          `2. Pick your Google account.`,
-          `3. If Google says "hasn't verified this app", tap Advanced → Go to aileadintel.com (normal — we're in Google's approval process).`,
-          `4. Tick "Select all" → Continue. Done.`,
-          `Your AI then offers callers your open times (Mon–Fri 8am–5pm) and puts each job on your calendar with the customer's name, number and address.`,
           ``,
           `Manage or cancel your subscription anytime at: https://aileadintel.com/account`,
           `(First time? Create your login here: https://aileadintel.com/create-password?plan=${(client.plan || "starter").toLowerCase()}&slug=${client.client_slug || ""}&email=${encodeURIComponent(to)})`,
