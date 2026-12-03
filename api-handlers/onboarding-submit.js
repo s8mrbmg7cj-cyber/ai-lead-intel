@@ -402,7 +402,7 @@ export default async function handler(req, res) {
     let leadSaved = Promise.resolve();
     if (nameless) {
       cancelUrl = `https://aileadintel.com/free?canceled=1${data.quick.trade !== "other" ? `&t=${data.quick.trade}` : ""}`;
-      leadSaved = processSiteLead({ phone: data.transfer_primary, email: data.notify_email, trade: data.quick.trade }).catch((e) => console.error("[onboarding] site lead:", e.message));
+      leadSaved = processSiteLead({ phone: data.transfer_primary, email: data.notify_email, trade: data.quick.trade, calls: body.missed_calls, job: body.job_value }).catch((e) => console.error("[onboarding] site lead:", e.message));
     }
     const supabaseUrl = process.env.SUPABASE_URL;
     const supabaseKey = process.env.SUPABASE_SERVICE_KEY || process.env.SUPABASE_SECRET_KEY;

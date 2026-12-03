@@ -22,6 +22,8 @@
 .wrap{padding-top:20px}.brand{margin-bottom:20px}
 h1{font-size:clamp(34px,10vw,44px)}h1 span{color:var(--green);display:block}
 .sub{margin-bottom:18px}
+.four{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:16px}.four .chip{text-align:center;padding:9px 2px;border-radius:12px;min-width:0}
+.cost{border-left:3px solid var(--brand);padding:2px 0 2px 14px;margin:2px 0 20px;font-size:16px;line-height:1.45;color:var(--dim)}.cost b{display:block;color:var(--text);font-size:21px;line-height:1.25;margin-bottom:3px}
 .why{margin-top:28px}
 .more{margin-top:28px;padding-top:24px;border-top:1px solid var(--line)}
 .next3{margin:10px 0 0;padding-left:22px;color:var(--dim);font-size:16px;display:grid;gap:7px}
@@ -32,12 +34,15 @@ h1{font-size:clamp(34px,10vw,44px)}h1 span{color:var(--green);display:block}
 <main class="wrap">
   <div class="brand"><img src="/logo.png" alt="" /><span>AI Lead Intel</span></div>
   <h1>First week free.<span>$0 today.</span></h1>
-  <p class="sub" id="sub">Your AI answers the calls you miss, gets the job details, then calls and emails you.</p>
+  <p class="sub" id="sub">Your AI answers the calls you miss, gets the job details and sends them straight to you.</p>
   <button class="play" id="play" type="button" aria-label="Play a sample call"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path id="ic" d="M7 4v16l13-8z"/></svg></i>
     <div><b id="playT">Hear it answer a call</b><small id="playS">Sample call, 24 seconds</small><div class="bar"><span id="bar"></span></div></div></button>
   <p class="card" id="canceled" hidden>You weren't charged. Tap the button when you're ready.</p>
 
   <form id="f" class="card" novalidate>
+    <label id="q1">How many calls do you miss a week?</label><div class="four" id="calls" role="group" aria-labelledby="q1"></div>
+    <label id="q2">What's a usual job worth?</label><div class="four" id="job" role="group" aria-labelledby="q2"></div>
+    <p class="cost" id="cost" role="status" hidden></p>
     <div class="field"><label for="ph">Your cell</label><input id="ph" name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="(555) 123-4567" /></div>
     <div class="field"><label for="em">Your email</label><input id="em" name="email" type="email" inputmode="email" autocomplete="email" maxlength="160" placeholder="you@email.com" /></div>
     <input name="_gotcha" id="gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px" />
@@ -50,6 +55,7 @@ h1{font-size:clamp(34px,10vw,44px)}h1 span{color:var(--green);display:block}
   <ul class="why">
     <li><b>Saves you time</b>Keep working. It talks to the customer and sends you the job.</li>
     <li><b>Saves you money</b>One job you would have missed can pay for the month.</li>
+    <li><b>Sends you every lead</b>Their name, number and what they need, by phone call and email. Texts too, if you want them.</li>
     <li><b>Answers day and night</b>While you're on a job, at dinner or asleep.</li>
   </ul>
 
@@ -78,9 +84,28 @@ const fmt = (p) => { const d = digits(p); return d.length === 10 ? `(${d.slice(0
 const who = { roofing: 'roofers', plumbing: 'plumbers' }[trade];
 if (who) $('playT').textContent = `Hear it answer a ${trade} call`;
 if (trade === 'plumbing') $('playS').textContent = 'Sample call, 20 seconds';
-if (who) $('sub').textContent = `For ${who}. Your AI answers the calls you miss, gets the job details, then calls and emails you.`;
+if (who) $('sub').textContent = `For ${who}. Your AI answers the calls you miss, gets the job details and sends them straight to you.`;
 try { const d = JSON.parse(localStorage.getItem(K) || '{}') || {}; $('ph').value = d.ph || ''; $('em').value = d.em || ''; } catch (e) {}
 if (q.get('canceled')) $('canceled').hidden = false;
+
+// Two taps that show what missed calls cost. Optional: the button works without them.
+// The sum uses the low end of what they tap and counts 1 call in 4 as a job, over 4 weeks.
+const CALLS = [[1, '1-2'], [3, '3-5'], [6, '6-10'], [10, '10+']], usd = (n) => '$' + n.toLocaleString('en-US');
+const JOBS = { roofing: [500, 2000, 5000, 9000], hvac: [200, 500, 2000, 5000], cleaning: [100, 200, 300, 500] }[trade] || [150, 400, 1000, 3000];
+const pick = { calls: 0, job: 0 };
+function four(id, rows) {
+  $(id).replaceChildren(...rows.map(([v, t]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = t; b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', () => { pick[id] = v; for (const x of $(id).children) x.setAttribute('aria-pressed', x === b); cost(); });
+    return b;
+  }));
+}
+function cost() {
+  if (!pick.calls || !pick.job) return;
+  const n = pick.calls, b = document.createElement('b'); b.textContent = `That could be ${usd(n * pick.job)} a month in missed jobs.`;
+  $('cost').replaceChildren(b, `If 1 in 4 of those calls is a job, that's ${n} job${n > 1 ? 's' : ''} a month. Your AI is $79 a month.`); $('cost').hidden = false;
+}
+four('calls', CALLS); four('job', JOBS.map((v) => [v, usd(v)]));
 
 // The sample call. The file loads only when they tap.
 let au = null;
@@ -105,7 +130,7 @@ $('f').addEventListener('submit', (e) => {
   const ph = digits($('ph').value), em = $('em').value.trim();
   if (ph.length !== 10) return bad('Type your 10-digit cell number.', 'ph');
   if (!em || !$('em').checkValidity()) return bad('Type your email. Your calls get sent there.', 'em');
-  startFreeWeek({ ad: true, _gotcha: $('gotcha').value, industry: trade, notify_email: em, transfer_primary: fmt(ph) }, $('go'), $('err'), undefined, () => track('Lead'));
+  startFreeWeek({ ad: true, _gotcha: $('gotcha').value, industry: trade, notify_email: em, transfer_primary: fmt(ph), missed_calls: pick.calls, job_value: pick.job }, $('go'), $('err'), undefined, () => track('Lead'));
 });
 addEventListener('pageshow', (e) => { if (e.persisted) fresh(); });
 </script>
