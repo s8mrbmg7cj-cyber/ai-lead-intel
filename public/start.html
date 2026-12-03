@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Hear Your AI Answer | AI Lead Intel</title>
+<title>Start Your Free Week | AI Lead Intel</title>
 <meta name="robots" content="noindex" />
 <meta name="referrer" content="no-referrer" />
 <link rel="icon" href="/favicon.ico" />
@@ -23,14 +23,14 @@
   <div class="brand"><img src="/logo.png" alt="" /><span>AI Lead Intel</span></div>
 
   <section id="ask" hidden>
-    <h1 id="askTitle">Hear your AI answer your phone</h1>
+    <h1 id="askTitle">Start your free week</h1>
     <p class="sub" id="askSub">Type your cell number. We'll fill in the rest from your form.</p>
     <form id="f" class="card" novalidate>
       <div class="field" id="bizField" hidden><label for="biz">Business name</label><input id="biz" type="text" autocomplete="organization" placeholder="Miller Plumbing" maxlength="80" /></div>
       <div class="field"><label for="ph">Your cell number</label><input id="ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="555-123-4567" /></div>
       <p class="err" id="err" role="alert" hidden></p>
-      <button class="btn" id="go" type="submit">Show me my AI</button>
-      <p class="fine">Free to hear. $0 today if you turn it on.</p>
+      <button class="btn" id="go" type="submit">Continue</button>
+      <p class="fine">$0 today. $79 a month after 7 days. Cancel anytime.</p>
     </form>
     <button class="link center" id="noForm" type="button">I didn't fill out a form</button>
   </section>
@@ -78,7 +78,7 @@ function view(id) { for (const x of ['ask', 'ready']) $(x).hidden = x !== id; sc
 // Ask for the business name too, when there is no form to read it from.
 function typeIt(why) {
   typing = true;
-  $('bizField').hidden = false; $('noForm').hidden = true; $('go').disabled = false; $('go').textContent = 'Make my AI';
+  $('bizField').hidden = false; $('noForm').hidden = true; $('go').disabled = false; $('go').textContent = 'Continue';
   $('askSub').textContent = why || 'Two quick things and it\'s ready.';
   view('ask'); $('biz').focus();
 }
@@ -118,7 +118,7 @@ if (link()) fetch(`/api/new-lead?action=start&${link()}`).then((r) => r.ok ? r.j
   if (j.phone) $('ph').value = fmt(j.phone);
   if (j.business) $('biz').value = j.business;
   if (j.business && j.phone) return ready(j.business, j.phone, j.name);
-  if (j.name) $('askTitle').textContent = `${j.name}, hear your AI answer your phone`;
+  if (j.name) $('askTitle').textContent = `${j.name}, start your free week`;
   typeIt();
 }).catch(() => view('ask'));
 else view('ask');
