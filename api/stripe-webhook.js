@@ -17,6 +17,7 @@
 // If STRIPE_WEBHOOK_SECRET is unset, signature verification is SKIPPED (with a
 // warning) so you can do an initial test — set it before real customers.
 
+import { parseNotifyTo } from '../lib/notify-to.js';
 import { siteLeadPaid } from '../lib/fb-lead.js';
 import { connectUrl } from '../lib/calendar-booking.js';
 import { sendCancelEmailToCustomer } from './cancel-subscription.js';
@@ -354,15 +355,15 @@ async function sendPaymentRetryAlert(client, invoice) {
   }
 
   const resendKey = process.env.RESEND_API_KEY;
-  const to = process.env.NOTIFY_EMAIL;
-  if (resendKey && to) {
+  const to = parseNotifyTo(process.env.NOTIFY_EMAIL).to;
+  if (resendKey && to.length) {
     try {
       await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: { Authorization: `Bearer ${resendKey}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
           from: 'AI Lead Intel <hello@aileadintel.com>',
-          to: [to],
+          to,
           subject: `Payment retrying — ${biz}`,
           text: `${msg}\n\nClient: ${client.client_slug || ''}\nInvoice: ${invoice.id || ''}`,
         }),
@@ -394,15 +395,15 @@ async function sendCancelAlert(client, eventType) {
   }
 
   const resendKey = process.env.RESEND_API_KEY;
-  const to = process.env.NOTIFY_EMAIL;
-  if (resendKey && to) {
+  const to = parseNotifyTo(process.env.NOTIFY_EMAIL).to;
+  if (resendKey && to.length) {
     try {
       await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: { Authorization: `Bearer ${resendKey}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
           from: 'AI Lead Intel <hello@aileadintel.com>',
-          to: [to],
+          to,
           subject: `${title} — ${biz}`,
           text: `${msg}\n\nEvent: ${eventType}\nClient: ${client.client_slug || ''}`,
         }),
@@ -554,15 +555,15 @@ async function alertOwnerStarterProblem(message, subject) {
     } catch (e) { console.error('[stripe-webhook] ntfy alert failed:', e.message); }
   }
   const key = process.env.RESEND_API_KEY;
-  const to = process.env.NOTIFY_EMAIL;
-  if (key && to) {
+  const to = parseNotifyTo(process.env.NOTIFY_EMAIL).to;
+  if (key && to.length) {
     try {
       await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
           from: 'AI Lead Intel <hello@aileadintel.com>',
-          to: [to],
+          to,
           subject: subject || 'URGENT: Starter provisioning failed',
           text: message,
         }),

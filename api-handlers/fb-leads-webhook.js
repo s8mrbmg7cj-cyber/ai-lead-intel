@@ -20,6 +20,7 @@
 //   (reuses) NTFY_TOPIC, RESEND_API_KEY, NOTIFY_EMAIL, SUPABASE_URL,
 //            SUPABASE_SERVICE_KEY — same ones lead-submit.js already uses.
 
+import { parseNotifyTo } from "../lib/notify-to.js";
 const NTFY_TOPIC = process.env.NTFY_TOPIC || "mcr-leads-andrew-2025";
 const FB_VERIFY_TOKEN = process.env.FB_VERIFY_TOKEN || "";
 const FB_PAGE_TOKEN = process.env.FB_PAGE_TOKEN || "";
@@ -114,7 +115,7 @@ async function notifyOwnerEmail({ name, phone, email, business_type }) {
       // Verified domain — the resend.dev sandbox address only delivers to your
       // own Resend account email, so it breaks the moment NOTIFY_EMAIL differs.
       from: "AI Lead Intel <hello@aileadintel.com>",
-      to: NOTIFY_EMAIL,
+      to: parseNotifyTo(NOTIFY_EMAIL).to,
       subject: `New Facebook Lead: ${name || "Unknown"} (${business_type || "n/a"})`,
       html: `
         <div style="font-family:sans-serif;max-width:500px;background:#0d1422;color:#f0f4ff;padding:28px;border-radius:10px;">

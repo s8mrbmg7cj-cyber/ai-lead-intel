@@ -13,6 +13,7 @@
 //      VAPI_PRIVATE_KEY (optional),
 //      NTFY_TOPIC / RESEND_API_KEY / NOTIFY_EMAIL (for the owner alert)
 
+import { parseNotifyTo } from '../lib/notify-to.js';
 export const config = { maxDuration: 30 };
 
 const SUPABASE_URL = (process.env.SUPABASE_URL || '').replace(/\/$/, '');
@@ -329,15 +330,15 @@ async function alertOwnerCancelled(client) {
     } catch (e) { console.error('[cancel-subscription] ntfy failed:', e.message); }
   }
   const key = process.env.RESEND_API_KEY;
-  const to = process.env.NOTIFY_EMAIL;
-  if (key && to) {
+  const to = parseNotifyTo(process.env.NOTIFY_EMAIL).to;
+  if (key && to.length) {
     try {
       await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
           from: 'AI Lead Intel <hello@aileadintel.com>',
-          to: [to],
+          to,
           subject: `Client cancelled — ${biz}`,
           text: msg,
         }),

@@ -9,6 +9,7 @@
  * Saves lead to Supabase + emails Andrew at hello@aileadintel.com.
  */
 
+import { parseNotifyTo } from '../lib/notify-to.js';
 import { rateLimit, getClientIp } from '../lib/rate-limit.js';
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
@@ -253,7 +254,7 @@ async function sendNotification(input, score, findings, estimate) {
       },
       body: JSON.stringify({
         from: 'AI Lead Intel <hello@aileadintel.com>',
-        to: [NOTIFY_EMAIL],
+        to: parseNotifyTo(NOTIFY_EMAIL, 'hello@aileadintel.com').to,
         reply_to: input.email,
         subject: `🎯 New Scanner Lead: ${input.business_name} (Score ${score}/100)`,
         html,

@@ -14,6 +14,7 @@
 // The Stripe success_url embeds ?slug=<client_slug>&session_id=<id>. We match
 // on the slug (confident) and look the session up on Stripe to record the real
 // subscription id.
+import { parseNotifyTo } from "../lib/notify-to.js";
 import { connectUrl } from "../lib/calendar-booking.js";
 import { siteLeadPaid } from "../lib/fb-lead.js";
 export const config = { maxDuration: 30 };
@@ -385,15 +386,15 @@ async function alertOwnerStarterProblem(message, subject) {
     } catch (e) { console.error("[stripe-return] ntfy alert failed:", e.message); }
   }
   const key = process.env.RESEND_API_KEY;
-  const to = process.env.NOTIFY_EMAIL;
-  if (key && to) {
+  const to = parseNotifyTo(process.env.NOTIFY_EMAIL).to;
+  if (key && to.length) {
     try {
       await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
         body: JSON.stringify({
           from: "AI Lead Intel <hello@aileadintel.com>",
-          to: [to],
+          to,
           subject: subject || "URGENT: Starter provisioning failed",
           text: message,
         }),

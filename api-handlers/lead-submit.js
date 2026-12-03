@@ -5,6 +5,7 @@
 // - Saves lead to Supabase
 // - SMS-to-lead DISABLED until A2P approves (uncomment when ready)
 
+import { parseNotifyTo } from "../lib/notify-to.js";
 import { getWelcomeMessage } from "../lib/frontdesk.js";
 
 const NTFY_TOPIC = process.env.NTFY_TOPIC || "mcr-leads-andrew-2025";
@@ -64,7 +65,7 @@ async function notifyOwnerEmail({ name, phone, business_type }) {
       // Verified domain — the resend.dev sandbox address only delivers to your
       // own Resend account email, so it breaks the moment NOTIFY_EMAIL differs.
       from: "AI Lead Intel <hello@aileadintel.com>",
-      to: NOTIFY_EMAIL,
+      to: parseNotifyTo(NOTIFY_EMAIL).to,
       subject: `New Lead: ${name} (${business_type})`,
       html: `
         <div style="font-family:sans-serif;max-width:500px;background:#0d1422;color:#f0f4ff;padding:28px;border-radius:10px;">

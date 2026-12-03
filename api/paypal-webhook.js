@@ -14,6 +14,7 @@
 // If PAYPAL_WEBHOOK_ID is unset, signature verification is SKIPPED (with a
 // warning) so you can do an initial test — set it before real customers.
 
+import { parseNotifyTo } from '../lib/notify-to.js';
 export const config = { maxDuration: 30 };
 
 const PAYPAL_ENV = process.env.PAYPAL_ENV || 'live';
@@ -311,15 +312,15 @@ async function sendCancelAlert(client, eventType) {
 
   // Email via Resend.
   const resendKey = process.env.RESEND_API_KEY;
-  const to = process.env.NOTIFY_EMAIL;
-  if (resendKey && to) {
+  const to = parseNotifyTo(process.env.NOTIFY_EMAIL).to;
+  if (resendKey && to.length) {
     try {
       await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: { Authorization: `Bearer ${resendKey}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
           from: 'AI Lead Intel <hello@aileadintel.com>',
-          to: [to],
+          to,
           subject: `${title} — ${biz}`,
           text: `${msg}\n\nEvent: ${eventType}\nClient: ${client.client_slug || ''}`,
         }),
@@ -465,15 +466,15 @@ async function alertOwnerStarterProblem(message) {
     } catch (e) { console.error('[paypal-webhook] ntfy alert failed:', e.message); }
   }
   const key = process.env.RESEND_API_KEY;
-  const to = process.env.NOTIFY_EMAIL;
-  if (key && to) {
+  const to = parseNotifyTo(process.env.NOTIFY_EMAIL).to;
+  if (key && to.length) {
     try {
       await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
           from: 'AI Lead Intel <hello@aileadintel.com>',
-          to: [to],
+          to,
           subject: 'URGENT: Starter provisioning failed',
           text: message,
         }),
