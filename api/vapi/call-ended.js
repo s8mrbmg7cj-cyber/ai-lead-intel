@@ -5,6 +5,7 @@ import crypto from "crypto";
 import { chargeOverage, overageRateCents, BLOCK_MINUTES } from "../../lib/stripe-overage.js";
 import { sendLeadCallAlert } from "../../lib/lead-call-alert.js";
 import { sendOwnerText, leadText } from "../../lib/lead-text-alert.js";
+import { claim, isNew, isRealCall } from "../../lib/free-week.js";
 
 // ─────────────────────────────────────────────
 // VERIFY THE REQUEST IS REALLY FROM VAPI
@@ -153,7 +154,11 @@ export default async function handler(req, res) {
     // kept separate from callData so the DB insert is unaffected.
     const structured = (message.analysis && message.analysis.structuredData) || {};
 
-    await sendClientEmail({ client, callData, leadAnalysis, structured });
+    // Their AI's first real customer call says so. Never their own test call.
+    let first = false;
+    try { first = isNew(client) && isRealCall(callData, client) && (await claim(client, "first")); }
+    catch (e) { console.error("FIRST CALL CHECK:", e.message); }
+    await sendClientEmail({ client, callData, leadAnalysis, structured, first });
 
     // ─────────────────────────────────────────────
     // PHONE PUSH ALERT (every captured lead)
@@ -499,7 +504,7 @@ async function sendUsageCapAlert({ client, plan, reason, totalCalls, usedMin, ca
 // EMAIL CLIENT
 // ─────────────────────────────────────────────
 
-async function sendClientEmail({ client, callData, leadAnalysis, structured = {} }) {
+async function sendClientEmail({ client, callData, leadAnalysis, structured = {}, first = false }) {
   const resendKey = process.env.RESEND_API_KEY;
   if (!resendKey) {
     console.log("NO RESEND KEY");
@@ -551,7 +556,7 @@ async function sendClientEmail({ client, callData, leadAnalysis, structured = {}
     <div style="max-width:600px;margin:0 auto;">
       <div style="background:#ffffff;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden;">
         <div style="padding:20px 24px;border-bottom:1px solid #f0f0f2;">
-          <div style="font-size:18px;font-weight:700;color:#111827;">🚨 New Lead Captured</div>
+          <div style="font-size:18px;font-weight:700;color:#111827;">${first ? "🎉 Your AI just caught its first customer call" : "🚨 New Lead Captured"}</div>
           <div style="font-size:13px;color:#6b7280;margin-top:2px;">${escapeHtml(biz)} · answered by your AI receptionist</div>
         </div>
         <div style="padding:20px 24px;">
@@ -591,7 +596,9 @@ async function sendClientEmail({ client, callData, leadAnalysis, structured = {}
   // Subject mirrors the lead's importance — the 🔥 is reserved for genuine
   // buying intent so it never cries wolf on spam or hang-ups.
   const subject =
-    priority === "High"
+    first
+      ? `Your AI caught its first customer call - ${leadName}`
+      : priority === "High"
       ? `🔥 New ${service} Lead - ${leadName}`
       : priority === "Medium"
         ? `New ${service} Lead - ${leadName}`

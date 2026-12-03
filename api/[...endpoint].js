@@ -34,6 +34,7 @@ import dispatchLeads from '../api-handlers/dispatch-leads.js';
 import dispatchSend from '../api-handlers/dispatch-send.js';
 import fbLeadsWebhook from '../api-handlers/fb-leads-webhook.js';
 import forgotPassword from '../api-handlers/forgot-password.js';
+import freeWeek from '../api-handlers/free-week.js';
 import generateMessage from '../api-handlers/generate-message.js';
 import healthCheck from '../api-handlers/health-check.js';
 import healthExtras from '../api-handlers/health-extras.js';
@@ -71,6 +72,7 @@ const routes = {
   'dispatch-send': dispatchSend,
   'fb-leads-webhook': fbLeadsWebhook,
   'forgot-password': forgotPassword,
+  'free-week': freeWeek,
   'generate-message': generateMessage,
   'health-check': healthCheck,
   'health-extras': healthExtras,
