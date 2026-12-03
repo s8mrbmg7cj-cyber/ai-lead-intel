@@ -153,6 +153,7 @@ $('f').addEventListener('submit', async (e) => {
       ...(noName ? { business_name: $('biz').value.trim(), industry: st.trade } : {}),
       jobs: on(st.jobs), service_area: $('area').value.trim(), ring: st.ring, tz: Intl.DateTimeFormat().resolvedOptions().timeZone, estimate: st.est, estimate_fee: fee, emergencies: on(st.emg), not_done: $('nope').value.trim(),
       sms_opt_in: $('sms').checked, sms_cell: digits($('cell').value) } }) });
+    if (r.status === 400) { const j = await r.json().catch(() => ({})); if (/phone number/.test(j.error || '')) { bad(j.error, 'cell'); $('go').disabled = false; $('go').textContent = 'Save and set up my phone'; return; } }
     if (!r.ok) throw new Error();
     return next();
   } catch (x) { bad("That didn't save. Check your signal and tap the button again."); }

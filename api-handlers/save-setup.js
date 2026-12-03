@@ -18,6 +18,7 @@ const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBL
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 
 import { sendOwnerText, welcomeText, toE164 } from '../lib/lead-text-alert.js';
+import { realPhone, BAD_PHONE } from '../lib/real-phone.js';
 import { readQuick, quickConfig, tradeKey, hasName, TRADES } from '../lib/quick-setup.js';
 
 const ALLOWED_FIELDS = [
@@ -82,7 +83,7 @@ export default async function handler(req, res) {
     // /finish: the questions asked after the card. Built into the same AI setup as sign-up.
     if (body.quick && typeof body.quick === 'object') {
       const k = SUPABASE_SERVICE_ROLE_KEY || SUPABASE_ANON_KEY;
-      const cr = await fetch(`${SUPABASE_URL}/rest/v1/clients?client_slug=eq.${encodeURIComponent(clientSlug)}&owner_user_id=eq.${encodeURIComponent(userId)}&select=business_name,business_type,alert_sms_number&limit=1`, {
+      const cr = await fetch(`${SUPABASE_URL}/rest/v1/clients?client_slug=eq.${encodeURIComponent(clientSlug)}&owner_user_id=eq.${encodeURIComponent(userId)}&select=business_name,business_type,alert_sms_number,forwarding_number&limit=1`, {
         headers: { apikey: k, Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY || token}` } });
       const row = cr.ok ? (await cr.json().catch(() => []))[0] : null;
       if (!row) { res.status(cr.ok ? 403 : 500).json({ error: 'Account not found' }); return; }
@@ -95,7 +96,10 @@ export default async function handler(req, res) {
       if (body.quick.sms_opt_in === true) {
         const cell = toE164(body.quick.sms_cell);
         if (!cell) { res.status(400).json({ error: 'Type the cell number to text.' }); return; }
+        if (!(await realPhone(cell))) { res.status(400).json({ error: BAD_PHONE }); return; }
         update.alert_sms_number = cell;
+        // The cell from sign-up can't be rung? Use this one for calls too.
+        if (!(await realPhone(row.forwarding_number))) update.forwarding_number = cell;
         newlyTexting = cell !== toE164(row.alert_sms_number);
         console.log('[save-setup] owner ticked the text box on /finish', clientSlug);
       } else if (body.quick.sms_opt_in === false) update.alert_sms_number = null;

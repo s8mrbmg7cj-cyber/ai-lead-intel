@@ -546,15 +546,25 @@ export default async function handler(req, res) {
       console.log('[provision] website scan skipped:', e.message);
     }
 
-    const assistantPayload = buildAssistantPayload(client);
+    // A phone number Vapi won't dial must never stop a paying customer getting their AI:
+    // set it up without live transfer (the prompt changes to match) and tell Andrew.
+    const saveAssistant = async (path, method) => {
+      try { return await vapi(path, method, buildAssistantPayload(client)); }
+      catch (e) {
+        if (!wantsLiveTransfer(client) || !/destinations|E\.164|phone number/i.test(e.message)) throw e;
+        console.error('[provision] transfer number refused, setting up without it:', clientSlug, e.message);
+        await notify(`${client.business_name || clientSlug}: their cell number isn't real, so their AI can't ring them. Ask them for the right one.`);
+        return vapi(path, method, buildAssistantPayload({ ...client, offer_urgent_transfer: false }));
+      }
+    };
 
     let assistantId = client.vapi_assistant_id;
     if (assistantId) {
       console.log('[provision] refreshing existing assistant', assistantId);
-      await vapi(`/assistant/${assistantId}`, 'PATCH', assistantPayload);
+      await saveAssistant(`/assistant/${assistantId}`, 'PATCH');
     } else {
       console.log('[provision] creating new assistant for', clientSlug);
-      const assistant = await vapi('/assistant', 'POST', assistantPayload);
+      const assistant = await saveAssistant('/assistant', 'POST');
       assistantId = assistant.id;
       await fetch(`${SUPABASE_URL}/rest/v1/clients?client_slug=eq.${enc(clientSlug)}${ownerFilter}`, {
         method: 'PATCH', headers: sbHeaders(token), body: JSON.stringify({ vapi_assistant_id: assistantId }),

@@ -1,4 +1,5 @@
 // api/onboarding-submit.js
+import { realPhone, BAD_PHONE } from "../lib/real-phone.js";
 import crypto from "crypto";
 import { rateLimit, getClientIp } from '../lib/rate-limit.js';
 import { Resend } from "resend";
@@ -395,6 +396,7 @@ export default async function handler(req, res) {
       data.notify_email = String(data.notify_email).trim().toLowerCase();
       if (!/^[^\s@,<>]+@[^\s@,<>]+\.[A-Za-z]{2,}$/.test(data.notify_email)) return res.status(400).json({ success: false, error: "That email doesn't look right." });
       if (String(data.transfer_primary).replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "").length !== 10) return res.status(400).json({ success: false, error: "Type your 10-digit cell number." });
+      if (!(await realPhone(data.transfer_primary))) return res.status(400).json({ success: false, error: BAD_PHONE });
       const l = String(body.l || ""), s = String(body.s || "");
       cancelUrl = "https://aileadintel.com/turn-on?canceled=1" + (l && (okStart(l, s) || okPhone(l, s)) ? `&l=${encodeURIComponent(l)}&s=${encodeURIComponent(s)}` : "");
     }

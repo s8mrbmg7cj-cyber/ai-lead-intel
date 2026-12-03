@@ -171,7 +171,7 @@ async function init() {
     if (!r || !r.ok) await new Promise((ok) => setTimeout(ok, 4000));
     C = (await find()) || C;
   }
-  if (!C.twilio_number) { $('loading').innerHTML = '<h1>Almost there</h1><p class="sub">Your AI\'s number is taking longer than it should. We\'ve been told, and we\'ll email it to you.</p><a class="btn alt" href="/phone-setup">Check again</a>'; return; }
+  if (!C.twilio_number) { $('loading').innerHTML = '<h1>Almost there</h1><p class="sub">Your AI\'s number is taking longer than it should. Tap below to try again. If it still isn\'t ready, email <a href="mailto:hello@aileadintel.com">hello@aileadintel.com</a> and we\'ll fix it.</p><a class="btn" href="/phone-setup?slug=' + encodeURIComponent(C.client_slug) + '">Try again</a>'; return; }
   AI = ten(C.twilio_number);
   $('ai').textContent = fmt(AI); $('aiCall').href = 'tel:+1' + AI; $('aiCopy').addEventListener('click', () => copy(AI, $('aiCopy')));
   $('biz').value = fmt(C.phone_number || C.forwarding_number || ''); $('done').href = '/dashboard/' + encodeURIComponent(C.client_slug);
