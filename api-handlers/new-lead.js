@@ -12,7 +12,7 @@ import { rateLimit, getClientIp } from '../lib/rate-limit.js';
 import { parseNotifyTo } from '../lib/notify-to.js';
 import { sb, signSlug } from '../lib/calendar-booking.js';
 import { tradeKey } from '../lib/quick-setup.js';
-import { processLead, getLead, okStart, okPhone, findByPhone, maskEmail, okOwner, ownerText, startUrl, firstName, toE164 } from '../lib/fb-lead.js';
+import { processLead, getLead, okStart, okPhone, findByPhone, maskEmail, okOwner, ownerText, stopEmails, startUrl, firstName, toE164 } from '../lib/fb-lead.js';
 
 // Only tokens minted by our own Apps Script project count. Empty = intake closed.
 const INTAKE_AUD = process.env.LEAD_INTAKE_AUD || '';
@@ -55,6 +55,14 @@ export default async function handler(req, res) {
       return res.status(200).json({ found: true, l: lead.id, s: signSlug(lead.id, 'leadphone'), name: firstName(lead.contact_name), business: lead.business_name || '' });
     }
     const id = String(req.query.l || ''), s = String(req.query.s || '');
+    if (action === 'stop') {
+      // Opening the link only shows a button: mail scanners open links by themselves.
+      if (!okStart(id, s)) return res.status(403).send('This link is not right. Reply to the email and I will stop.');
+      const done = req.method === 'POST' && await stopEmails(id);
+      const say = done ? "Done. I won't email you again." : req.method === 'POST' ? "That didn't work. Reply \"stop\" to the email and I'll take care of it." : '';
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      return res.status(200).send(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Emails | AI Lead Intel</title><body style="margin:0;background:#121217;color:#fff;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;text-align:center;padding:80px 20px"><h1 style="font-size:26px">${say || 'Stop emails from AI Lead Intel?'}</h1>${say ? '' : '<form method="post"><button style="background:#ff6a00;color:#111;font-weight:700;font-size:17px;border:0;border-radius:12px;padding:16px 28px">Yes, no more emails</button></form>'}</body>`);
+    }
     if (action === 'start' && req.method === 'GET') {
       const full = okStart(id, s);
       if (!full && !okPhone(id, s)) return res.status(403).json({ error: 'bad link' });
