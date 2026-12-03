@@ -179,6 +179,7 @@ async function lookupClientForCurrentUser() {
     .from('clients')
     .select('client_slug, plan, business_name, setup_complete')
     .eq('owner_user_id', session.user.id)
+    .order('created_at', { ascending: false }) // same account the other pages open
     .limit(1);
   if (error) {
     console.error('[signin] client lookup error:', error);
@@ -198,14 +199,14 @@ async function routeUserAfterSignIn() {
     window.location.assign('/account');
     return;
   }
+  // Emails and setup pages send people here to sign in; take them back there after.
+  const back = urlParams.get('redirect') || '';
+  if (/^\/(phone-setup|finish|setup)(\?slug=[a-z0-9-]+)?$/.test(back)) { window.location.assign(back); return; }
   // Pro — gate on setup_complete
   if (client.setup_complete !== true) {
     window.location.assign('/setup');
     return;
   }
-  // Emails link straight to phone setup; go back there after signing in.
-  const back = urlParams.get('redirect') || '';
-  if (/^\/phone-setup(\?slug=[a-z0-9-]+)?$/.test(back)) { window.location.assign(back); return; }
   window.location.assign('/dashboard/' + encodeURIComponent(client.client_slug));
 }
 // SIGN IN

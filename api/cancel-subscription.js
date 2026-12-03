@@ -253,6 +253,7 @@ export default async function handler(req, res) {
         vapi_phone_number_id: null,
         vapi_assistant_id: null,
         setup_complete: false,
+        provision_requested_at: null,
       }),
     });
 
@@ -267,7 +268,9 @@ export default async function handler(req, res) {
   }
 }
 
-async function sendCancelEmailToCustomer(client) {
+// Also used by the Stripe webhook, for cancellations that don't start on /account.
+// The off codes must match the on codes in public/phone-setup.html.
+export async function sendCancelEmailToCustomer(client) {
   const RESEND_API_KEY = process.env.RESEND_API_KEY;
   if (!RESEND_API_KEY || !client.notify_email) return;
   const biz = client.business_name || "your business";
@@ -280,12 +283,12 @@ async function sendCancelEmailToCustomer(client) {
         Your AI Lead Intel subscription for ${biz} has been cancelled and you won't be billed again. Your AI receptionist has stopped answering and its phone number has been released.
       </div>
       <div style="background:#fff8f3;border:1px solid #ffd9bd;border-radius:10px;padding:14px 16px;font-size:14px;line-height:1.6;color:#111827;margin-bottom:18px;">
-        <strong>Important — if you forwarded your business line to the AI:</strong> turn that forwarding OFF now, or calls to your business number will stop going through. Dial the code for your carrier from your business phone:
+        <strong>Important — if you forwarded your business line to the AI:</strong> turn that forwarding OFF now, or the calls you miss will go nowhere. Dial these from your business phone and press call:
         <div style="margin-top:10px;font-size:13.5px;color:#4b5563;">
-          • Verizon, US Cellular &amp; most landlines: <strong>*73</strong><br/>
-          • AT&amp;T: <strong>#21#</strong><br/>
-          • T-Mobile, Metro, Mint: <strong>##21#</strong><br/>
-          • Internet / VoIP phones: turn off call forwarding in your provider's app or settings
+          • Verizon, Visible, Xfinity &amp; Spectrum Mobile: <strong>*73</strong><br/>
+          • AT&amp;T, Cricket, T-Mobile, Metro, Mint: <strong>##61#</strong>, then <strong>##67#</strong>. If you sent every call to the AI, also dial <strong>##21#</strong><br/>
+          • Landline: <strong>*93</strong>, or <strong>*73</strong> if you sent every call<br/>
+          • Office or internet phones: turn off call forwarding in your provider's app or settings
         </div>
       </div>
       <div style="font-size:13.5px;line-height:1.6;color:#4b5563;">

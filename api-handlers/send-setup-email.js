@@ -152,7 +152,7 @@ export default async function handler(req, res) {
       </div>
       <h1 style="font-size:24px;font-weight:600;color:#111827;margin:0 0 14px 0;line-height:1.25;">Your AI Front Desk is almost ready</h1>
       <p style="margin:0 0 16px 0;font-size:15px;color:#374151;line-height:1.55;">Thanks for signing up.</p>
-      <p style="margin:0 0 18px 0;font-size:15px;color:#374151;line-height:1.55;">Your payment was received and we're preparing your account. Click below to create your password and access your account.</p>
+      <p style="margin:0 0 18px 0;font-size:15px;color:#374151;line-height:1.55;">You're signed up. Click below to create your password and open your account.</p>
       <div style="margin:28px 0;">
         <a href="${createPasswordUrl}" style="display:inline-block;background:linear-gradient(135deg,#ff6a00,#ff8533);color:#ffffff;font-weight:600;font-size:15px;padding:13px 26px;border-radius:10px;text-decoration:none;">Create My Password</a>
       </div>

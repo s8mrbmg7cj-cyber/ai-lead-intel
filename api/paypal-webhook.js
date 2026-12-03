@@ -273,6 +273,7 @@ async function releaseNumberAndCleanup(client) {
     vapi_phone_number_id: null,
     vapi_assistant_id: null,
     setup_complete: false,
+    provision_requested_at: null,
   });
 }
 

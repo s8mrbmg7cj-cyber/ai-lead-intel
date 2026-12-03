@@ -705,11 +705,13 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 <div class="toast" id="toast"></div>
 
 <script type="module">
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-
-const SUPABASE_URL = window.SUPABASE_URL;
-const SUPABASE_ANON_KEY = window.SUPABASE_ANON_KEY;
-const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+// Reads and writes go through /api/admin-clients: the browser's own key can't see other people's rows.
+async function adminClients(body) {
+  const r = await fetch('/api/admin-clients', body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.success) throw new Error(j.error || `HTTP ${r.status}`);
+  return j;
+}
 
 let allClients = [];
 let activeFilter = 'all';
@@ -757,12 +759,7 @@ async function loadClients() {
   const refreshBtn = document.getElementById('refresh-btn');
   refreshBtn.disabled = true;
   try {
-    const { data, error } = await supabase
-      .from('clients')
-      .select('*')
-      .order('created_at', { ascending: false });
-    if (error) throw error;
-    allClients = data || [];
+    allClients = (await adminClients()).clients;
     renderAll();
     document.getElementById('refresh-info').textContent = 'Updated ' + timeAgo(new Date().toISOString());
   } catch (e) {
@@ -847,7 +844,7 @@ function filteredClients() {
 function getAIChecks(c) {
   return {
     hasNumber: !!(c.setup_ai_number || c.twilio_number),
-    hasAssistant: !!c.assistant_id,
+    hasAssistant: !!c.vapi_assistant_id,
     hasVapiPhone: !!c.vapi_phone_number_id,
   };
 }
@@ -946,7 +943,7 @@ function renderDrawer(c) {
         ${renderCheck('AI phone number assigned', checks.hasNumber,
           aiNumberFormatted ? `Number: ${aiNumberFormatted}` : 'Buy a Twilio number and save to setup_ai_number')}
         ${renderCheck('Vapi assistant configured', checks.hasAssistant,
-          c.assistant_id ? `Assistant ID: ${String(c.assistant_id).slice(0, 12)}…` : 'Build the Vapi assistant and save its ID')}
+          c.vapi_assistant_id ? `Assistant ID: ${String(c.vapi_assistant_id).slice(0, 12)}…` : 'Build the Vapi assistant and save its ID')}
         ${renderCheck('Vapi phone number linked', checks.hasVapiPhone,
           c.vapi_phone_number_id ? `Phone linked to Vapi` : 'Connect Twilio number to Vapi assistant')}
       </div>
@@ -999,7 +996,7 @@ function renderDrawer(c) {
         </div>
         <div class="detail-row">
           <div class="detail-label">Industry</div>
-          <div class="detail-value ${c.industry ? '' : 'empty'}">${c.industry ? escapeHtml(c.industry) : '—'}</div>
+          <div class="detail-value ${c.business_type ? '' : 'empty'}">${c.business_type ? escapeHtml(c.business_type) : '—'}</div>
         </div>
         <div class="detail-row full">
           <div class="detail-label">Website</div>
@@ -1017,15 +1014,15 @@ function renderDrawer(c) {
         </div>
         <div class="detail-row">
           <div class="detail-label">Personality</div>
-          <div class="detail-value ${c.personality ? '' : 'empty'}">${c.personality ? escapeHtml(c.personality) : '—'}</div>
+          <div class="detail-value ${c.ai_personality ? '' : 'empty'}">${c.ai_personality ? escapeHtml(c.ai_personality) : '—'}</div>
         </div>
         <div class="detail-row full">
           <div class="detail-label">Transfer hours</div>
-          <div class="detail-value ${c.transfer_hours ? '' : 'empty'}">${c.transfer_hours ? escapeHtml(c.transfer_hours) : '—'}</div>
+          <div class="detail-value ${c.transfer_destination ? '' : 'empty'}">${c.transfer_destination ? escapeHtml(c.transfer_destination) : '—'}</div>
         </div>
         <div class="detail-row">
           <div class="detail-label">Primary transfer</div>
-          <div class="detail-value mono ${c.transfer_primary ? '' : 'empty'}">${c.transfer_primary ? escapeHtml(formatPhone(c.transfer_primary)) : '—'}</div>
+          <div class="detail-value mono ${c.forwarding_number ? '' : 'empty'}">${c.forwarding_number ? escapeHtml(formatPhone(c.forwarding_number)) : '—'}</div>
         </div>
         <div class="detail-row">
           <div class="detail-label">Backup transfer</div>
@@ -1134,11 +1131,7 @@ async function changeStatus(c, newStatus) {
   if (c.ai_setup_status === newStatus) return;
   if (!confirm(`Change status to ${newStatus.toUpperCase()}?`)) return;
   try {
-    const { error } = await supabase
-      .from('clients')
-      .update({ ai_setup_status: newStatus })
-      .eq('id', c.id);
-    if (error) throw error;
+    await adminClients({ id: c.id, ai_setup_status: newStatus });
     showToast(`Status changed to ${newStatus}`, 'success');
     await loadClients();
   } catch (e) {

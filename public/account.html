@@ -173,13 +173,7 @@ function starterHelpBlock(c) {
 
   const forwardBody = digits ? `
     <div class="help-item-body">
-      Point your existing business number at your AI so it answers every call. From your business phone, dial the code for your carrier, then press call:
-      <ul class="help-list">
-        <li>Verizon, US Cellular &amp; most landlines: <code>*72${digits}</code> &nbsp;(turn off: <code>*73</code>)</li>
-        <li>AT&amp;T: <code>*21*${digits}#</code> &nbsp;(turn off: <code>#21#</code>)</li>
-        <li>T-Mobile, Metro, Mint: <code>**21*${digits}#</code> &nbsp;(turn off: <code>##21#</code>)</li>
-        <li>Internet / VoIP (Spectrum, Xfinity, RingCentral): turn on call forwarding in your provider's app.</li>
-      </ul>
+      Send the calls you miss to your AI. <a href="/phone-setup?slug=${encodeURIComponent(c.client_slug || '')}" style="color:var(--brand-2);">Open phone setup</a>, tap your kind of phone, and it shows your exact steps, how to turn it off, and checks that it worked.<br><br>
       Or skip forwarding and use <strong>${esc(num)}</strong> directly as your business line on Google, your website, and your cards.
     </div>` : `
     <div class="help-item-body">Once your AI number is assigned, this section will show the exact code to forward your existing business line to it.</div>`;

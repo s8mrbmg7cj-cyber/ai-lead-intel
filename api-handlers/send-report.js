@@ -92,10 +92,12 @@ function aggregateStats(calls) {
 
   for (const c of calls) {
     const outcome = String(c.outcome || "").toLowerCase();
-    const isLead = c.is_lead === true || outcome.includes("lead");
+    // lead_score is 0-3 (api/vapi/call-ended.js): 2 is warm, 3 is hot ("Ready to buy").
+    const isLead = c.is_lead === true || Number(c.lead_score) >= 2 || outcome.includes("lead");
     const isMissed = c.is_missed === true || outcome.includes("missed");
     const isCallback = c.is_callback === true || outcome.includes("callback");
-    const isBooking = c.is_booking === true || outcome.includes("book") || outcome.includes("appointment");
+    const isBooking = c.is_booking === true || outcome.includes("book") || outcome.includes("appointment")
+      || !!String(c.raw_payload?.message?.analysis?.structuredData?.appointment || "").trim();
 
     if (isLead) leadsCaptured++;
     if (isMissed) missedCalls++;
@@ -176,7 +178,7 @@ function buildReportEmail(client, stats, windowInfo) {
           </div>
         ` : `
           <p style="margin:0 0 12px 0;font-size:14.5px;color:#374151;line-height:1.6;">Here's how your AI front desk performed ${windowInfo.period}. Every call answered, every lead captured.</p>
-          <p style="margin:0;font-size:13.5px;color:#6b7280;line-height:1.6;">${stats.bookings > 0 ? `<strong style="color:#10b981;">${stats.bookings} booking${stats.bookings === 1 ? "" : "s"}</strong> went straight from call to calendar. ` : ""}${stats.callbackRequests > 0 ? `<strong>${stats.callbackRequests}</strong> caller${stats.callbackRequests === 1 ? "" : "s"} asked for a callback — check the lead details. ` : ""}Reply to this email if you want to upgrade to <strong>Pro</strong> for live dashboard access and call recordings.</p>
+          <p style="margin:0;font-size:13.5px;color:#6b7280;line-height:1.6;">${stats.bookings > 0 ? `<strong style="color:#10b981;">${stats.bookings} booking${stats.bookings === 1 ? "" : "s"}</strong> went straight from call to calendar. ` : ""}${stats.callbackRequests > 0 ? `<strong>${stats.callbackRequests}</strong> caller${stats.callbackRequests === 1 ? "" : "s"} asked for a callback — check the lead details. ` : ""}See every call at <a href="https://aileadintel.com/sign-in" style="color:#ff6a00;">aileadintel.com</a>.</p>
         `}
       </div>
     </div>

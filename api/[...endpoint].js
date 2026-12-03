@@ -22,6 +22,7 @@
 // to `routes`. Do NOT add new files to api/ unless they need `config`.
 
 import adminCheck from '../api-handlers/admin-check.js';
+import adminClients from '../api-handlers/admin-clients.js';
 import adminLogin from '../api-handlers/admin-login.js';
 import adminMetrics from '../api-handlers/admin-metrics.js';
 import adminScanner from '../api-handlers/admin-scanner.js';
@@ -54,8 +55,12 @@ import sendReport from '../api-handlers/send-report.js';
 import sendSetupEmail from '../api-handlers/send-setup-email.js';
 import supabaseWebhook from '../api-handlers/supabase-webhook.js';
 
+import zzSelftest from '../api-handlers/zz-selftest.js';
+
 const routes = {
+  'zz-selftest': zzSelftest,
   'admin-check': adminCheck,
+  'admin-clients': adminClients,
   'admin-login': adminLogin,
   'admin-metrics': adminMetrics,
   'admin-scanner': adminScanner,

@@ -1111,6 +1111,7 @@ async function init() {
       .from('clients')
       .select('*')
       .eq('owner_user_id', session.user.id)
+      .order('created_at', { ascending: false })
       .limit(1);
     if (error) console.error('[dashboard] owner fetch error:', error);
     const own = rows && rows[0] ? rows[0] : null;

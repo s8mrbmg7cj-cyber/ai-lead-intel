@@ -19,6 +19,7 @@
 
 import { siteLeadPaid } from '../lib/fb-lead.js';
 import { connectUrl } from '../lib/calendar-booking.js';
+import { sendCancelEmailToCustomer } from './cancel-subscription.js';
 import crypto from 'crypto';
 
 // Stripe signature verification needs the RAW request body, so turn off
@@ -131,14 +132,19 @@ async function fetchSubscriptionSlug(subscriptionId) {
 }
 
 // Pull { slug, externalId, subscriptionId } out of whatever object this event carries.
-function extractIds(eventType, obj) {
-  const meta = obj.metadata || {};
+// Newer Stripe API versions moved an invoice's subscription (and its metadata)
+// under parent.subscription_details. Until 2026-12-02 we only read the old spot,
+// so no renewal or failed payment ever matched a client.
+export function extractIds(eventType, obj) {
+  const subInfo = (obj.parent && obj.parent.subscription_details) || obj.subscription_details || {};
+  const meta = { ...(subInfo.metadata || {}), ...(obj.metadata || {}) };
   let slug = meta.client_slug || obj.client_reference_id || '';
   let subscriptionId = '';
   if (eventType === 'checkout.session.completed') {
     subscriptionId = typeof obj.subscription === 'string' ? obj.subscription : (obj.subscription && obj.subscription.id) || '';
   } else if (eventType.startsWith('invoice.')) {
-    subscriptionId = typeof obj.subscription === 'string' ? obj.subscription : (obj.subscription && obj.subscription.id) || '';
+    const s = obj.subscription || subInfo.subscription;
+    subscriptionId = typeof s === 'string' ? s : (s && s.id) || '';
   } else if (eventType.startsWith('customer.subscription.')) {
     subscriptionId = obj.id || '';
   }
@@ -185,6 +191,22 @@ export default async function handler(req, res) {
       return res.status(200).json({ received: true, matched: false });
     }
     console.log('[stripe-webhook] matched client', client.client_slug, 'by', by);
+
+    // Invoices can land after someone cancels (a final bill, or a late delivery), or
+    // belong to an older subscription. Those must never switch an account on or off.
+    if (eventType.startsWith('invoice.')) {
+      const cancelled = /^cancell?ed$/.test(String(client.status || '').toLowerCase());
+      const onFile = String(client.payment_external_id || '');
+      if (cancelled || (onFile.startsWith('sub_') && subscriptionId && onFile !== subscriptionId)) {
+        console.log('[stripe-webhook] invoice ignored for', client.client_slug, cancelled ? '(cancelled)' : '(older subscription)');
+        return res.status(200).json({ received: true, ignored: 'stale invoice' });
+      }
+      // The first invoice arrives together with checkout.session.completed, which does the setup.
+      if (PAID_EVENTS.has(eventType)) {
+        await patchClient(client.id, { payment_status: 'paid', payment_pending: false, status: 'active', active: true });
+        return res.status(200).json({ received: true, processed: eventType });
+      }
+    }
 
     if (PAID_EVENTS.has(eventType)) {
       const patch = {
@@ -257,6 +279,7 @@ export default async function handler(req, res) {
       // (that path already sent the alert).
       if ((client.status || '').toLowerCase() !== 'cancelled') {
         await sendCancelAlert(client, eventType);
+        if (isCancel) await sendCancelEmailToCustomer(client);
       }
     }
 
@@ -305,6 +328,7 @@ async function releaseNumberAndCleanup(client) {
     vapi_phone_number_id: null,
     vapi_assistant_id: null,
     setup_complete: false,
+    provision_requested_at: null, // so they get a new number if they ever come back
   });
 }
 
